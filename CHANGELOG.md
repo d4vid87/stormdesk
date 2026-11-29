@@ -6,10 +6,13 @@ and the format loosely follows [Keep a Changelog](https://keepachangelog.com/en/
 Every release ships desktop installers (Linux `.deb`, Windows, macOS), an arm64 `.deb` for the
 Raspberry Pi, an Android APK, and the `ghcr.io/d4vid87/stormdesk` container image.
 
-## Unreleased
+## [4.13.2] - 2026-11-29
 
+### Fixed
 - Restore the credential-free `/public` dashboard for shared screens and reverse proxies.
 - Fall back to an official National Weather Service image when a HookEcho radar snapshot is unavailable.
+
+### Added
 - Resize or hide Weather panels and gauges in Customize desk.
 - Add a native dashboard reload and an option to open the desktop dashboard in a browser without restarting collection.
 - Document a Home Assistant radar card and Synology setup with Portainer or Dockhand.

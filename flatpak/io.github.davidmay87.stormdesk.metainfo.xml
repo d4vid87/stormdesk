@@ -27,6 +27,7 @@
   <url type="bugtracker">https://github.com/d4vid87/stormdesk/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.13.2" date="2026-11-29"><description><p>Adds panel and gauge sizing, restores read-only sharing, and keeps still radar available using a National Weather Service fallback.</p></description></release>
     <release version="4.13.1" date="2026-11-29"><description><p>Read complete weather bulletins from Home and see fresh rain, wind and lightning activity on the gauges.</p></description></release>
     <release version="4.12.1" date="2026-11-18"><description><p>Fixes station switching, live-data ordering, settings races, historical daylight-saving dates and stale charts. Keeps the server responsive during cold archive summaries, caches hurricane feeds and reduces unnecessary hidden-view work. Includes refreshed demonstrations of desk layouts, movable gauges and menus, twenty themes and HookEcho radar.</p></description></release>
     <release version="4.12.0" date="2026-11-18"><description><p>Adds Customize desk beside Gauge style, with five coordinated desk looks and all twenty theme choices. Arrange navigation, header items, gauges and weather panels to suit each screen, with preferences saved locally. Preserves Sky Theater forecasts, full HookEcho radar, station history and motion settings.</p></description></release>

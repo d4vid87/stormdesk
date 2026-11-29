@@ -4,7 +4,7 @@
 
 **Your forecast. Your sky.** StormDesk opens with Observatory: a full-width row of ten aligned forecast cards, larger live gauges, hourly weather, and compact astronomy. The desktop view keeps everyday weather together, with deeper details in dialogs and a layout that reflows on smaller screens. The full [HookEcho](https://hookecho.io/) radar viewer and station history are one click away. Start with a location; connect a personal weather station when you’re ready. Free and open source, with no StormDesk account, ads, or subscription.
 
-[Open the app](https://app.mystormdesk.com/) · [Download 4.13.1](https://github.com/d4vid87/stormdesk/releases/tag/v4.13.1) · [Website](https://mystormdesk.com/) · [Setup & help](https://mystormdesk.com/help.html) · [Release notes](CHANGELOG.md)
+[Open the app](https://app.mystormdesk.com/) · [Download 4.13.2](https://github.com/d4vid87/stormdesk/releases/tag/v4.13.2) · [Website](https://mystormdesk.com/) · [Setup & help](https://mystormdesk.com/help.html) · [Release notes](CHANGELOG.md)
 
 [![StormDesk 4.13.1 animated demonstration of the Home alert panel, live gauge activity and theme selection](docs/stormdesk-4131-hero.gif)](https://mystormdesk.com/#watch)
 
@@ -12,7 +12,14 @@
 
 [Watch the 30-second narrated tour](https://mystormdesk.com/#watch) · [Download the video](https://github.com/d4vid87/stormdesk/releases/download/v4.13.1/stormdesk-4131-promo.mp4). The tour uses AI-generated narration; captions and a transcript are available on the website.
 
-### What’s new in 4.13.1
+### What’s new in 4.13.2
+
+- **Resize or hide panels and gauges** in Customize desk, with preferences saved separately for each screen.
+- **Share a read-only display** at `/public` on a desktop or Docker host without pairing.
+- **Keep still radar visible** with a National Weather Service fallback if a HookEcho snapshot fails.
+- **Reload the desktop dashboard** or open it in your browser from the tray menu while station collection continues.
+
+### Weather alerts and live gauge activity (4.13.1)
 
 - **Read weather alerts on Home.** The alert card shows what’s active, where it applies, when it expires, and any official instructions available. Select **Read alert** for the complete bulletin and any other active watches or advisories.
 - **Stay on your forecast.** A warning keeps Home in view. Open HookEcho from the alert or the Radar tab, or turn on automatic radar for this screen in Settings.
