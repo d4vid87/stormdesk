@@ -16,9 +16,16 @@ localStorage.setItem('wd.settings', JSON.stringify({stationSource:'ecowitt',stat
 localStorage.setItem('wd.setupComplete', '1');
 localStorage.setItem('wd.cache.forecast:ecowitt::32.75:-97.33:imperial::auto:["","","","",""]',JSON.stringify(fc));
 window.requests = [];
+if (window.__WD_PUBLIC) {
+  const owner = JSON.parse(localStorage.getItem('wd.settings'));
+  localStorage.setItem('wd.settings', JSON.stringify({...owner, token:'owner-token'}));
+  localStorage.setItem('wd.editorToken','stored-editor-token');
+  window.ownerSettings = localStorage.getItem('wd.settings');
+}
 window.fetch = async (input) => {
   const url = new URL(input, location.href); requests.push(url.href);
   const reply = j => new Response(JSON.stringify(j), {headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+  if(url.pathname === '/config-public') return reply({settings:{stationName:'Shared station',lat:32.75,lon:-97.33}});
   if(url.pathname === '/alerts/active') return window.failAlerts ? new Response('{}',{status:503}) : reply({features:window.alertFixture || []});
   if(url.pathname.endsWith('sites.json')) return reply([]);
   if(url.pathname === '/history/tuples') {
@@ -34,9 +41,10 @@ window.fetch = async (input) => {
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   try {
-    const file = path === '/fixtures/weather-check.js' ? join(root, 'scripts', path) : join(root, 'site', path === '/' ? 'index.html' : path);
+    const file = path === '/fixtures/weather-check.js' ? join(root, 'scripts', path) : join(root, 'site', path === '/' || path === '/public' ? 'index.html' : path);
     let body = await readFile(file);
     if(path === '/') body = Buffer.from(body.toString().replace('</head>',seed+'</head>').replace('</body>','<script type="module" src="/fixtures/weather-check.js"></script></body>'));
+    if(path === '/public') body = Buffer.from(body.toString().replace('</head>','<script>window.__WD_PUBLIC=true;</script>'+seed+'</head>'));
     res.setHeader('Content-Type',path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':'text/html');
     res.end(body);
   } catch { res.writeHead(404).end(); }
@@ -81,11 +89,31 @@ try {
       const shot=await send('Page.captureScreenshot',{format:'png'});
       await writeFile(join(root,'shots','weather-'+size.replace(',','x')+'.png'),Buffer.from(shot.data,'base64'));
       assert.equal(status,'ok');
+      await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/public'});
+      let viewer;
+      for(let i=0;i<100;i++) {
+        const result=await send('Runtime.evaluate',{expression:`(() => {
+          if (!window.__WD_PUBLIC || !document.body?.classList.contains('public')) return;
+          const saved = JSON.parse(localStorage.getItem('wd.publicSettings') || '{}');
+          if (saved.stationName !== 'Shared station') return;
+          return {
+            settingsHidden: document.getElementById('btn-settings').hidden,
+            pairingHidden: document.getElementById('pair-viewer').hidden,
+            ownerUnchanged: localStorage.getItem('wd.settings') === ownerSettings,
+            publicReads: requests.filter(url => new URL(url).pathname === '/config-public').length,
+            privateReads: requests.filter(url => new URL(url).pathname === '/config').length
+          };
+        })()`,returnByValue:true});
+        viewer=result.result.value;
+        if(viewer) break;
+        await pause();
+      }
+      assert.deepEqual(viewer,{settingsHidden:true,pairingHidden:true,ownerUnchanged:true,publicReads:1,privateReads:0});
     } finally {
       clearTimeout(timer); socket?.close();
       const closed = new Promise(resolve => browser.once('close', resolve));
       if (browser.exitCode == null) { browser.kill(); await closed; }
     }
   }
-  console.log('Weather UI: saved boot, lazy analysis, reading sources, model coverage, history comparisons, Home alert details, radar opt-in and gauge events passed at three viewport sizes.');
+  console.log('Weather UI: saved boot, data and alert details, radar opt-in, gauge events, customization and read-only sharing passed at three viewport sizes.');
 } finally { server.close(); await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100}); }

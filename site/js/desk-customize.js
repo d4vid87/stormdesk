@@ -1,6 +1,6 @@
 import { settings, saveSettings } from './app.js';
 import { DESK_STYLES, availableThemes, currentTheme, applyDeskStyle, applyDeskTheme, applyDeskMatchGauges, initDeskAppearance } from './desk-appearance.js';
-import { DESK_ZONES, DESK_PANELS, DESK_GROUPS, defaultDeskLayout, normalizeDeskLayout, reorderDeskItem, moveDeskPanel, placeDeskItem, applyDeskLayout } from './desk-layout.js';
+import { DESK_ZONES, DESK_PANELS, DESK_GROUPS, DESK_DISPLAY, defaultDeskLayout, normalizeDeskLayout, reorderDeskItem, moveDeskPanel, placeDeskItem, applyDeskLayout } from './desk-layout.js';
 
 const node = (tag, cls = '', text) => {
   const el = document.createElement(tag); el.className = cls;
@@ -81,6 +81,19 @@ export function initDeskCustomize() {
         };
         row.append(target);
       }
+      if (item.zone || kind === 'gauges') {
+        const display = select(`Display for ${item.label}`, DESK_DISPLAY);
+        display.dataset.displaySelect = '';
+        display.value = value.display[item.id] || 'standard';
+        display.onchange = () => {
+          const next = layout();
+          if (display.value === 'standard') delete next.display[item.id];
+          else next.display[item.id] = display.value;
+          commitLayout(next, `${item.label} · ${DESK_DISPLAY[display.value]}`);
+          rows.querySelector(`[data-item="${item.id}"] [data-display-select]`)?.focus({preventScroll:true});
+        };
+        row.append(display);
+      }
       const arrows = node('span', 'customize-arrows');
       for (const delta of [-1, 1]) {
         const move = button(delta < 0 ? '↑' : '↓');
@@ -96,7 +109,9 @@ export function initDeskCustomize() {
       }
       row.append(arrows); rows.append(row);
     }
-    hint.textContent = kind === 'panels' ? 'Choose an area, then arrange panels within it. Smaller screens stack the columns.' : 'Order runs left to right, or top to bottom in a rail.';
+    hint.textContent = kind === 'panels' ? 'Choose an area. Expanded gives a panel more room and Hidden removes it from the Weather view.' :
+      kind === 'gauges' ? 'Expanded spans two columns where space allows. Hidden gauges can be restored here.' :
+      'Order runs left to right, or top to bottom in a rail.';
   }
   let dragging = null;
   rows.addEventListener('dragstart', e => {

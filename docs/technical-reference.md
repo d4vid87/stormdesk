@@ -495,6 +495,44 @@ Everything lands in `/data`: `config.json` and `stormdesk.db`. The image is buil
 A local build of the same thing: `cargo build --release --no-default-features` in `src-tauri/`,
 then run `stormdesk --headless`.
 
+#### Synology with Portainer or Dockhand
+
+1. Install Synology Container Manager on a supported 64-bit NAS and select that NAS as the Docker
+   environment in your stack manager. The StormDesk image supports **amd64** and **arm64**.
+2. Create a dedicated `docker/stormdesk/data` folder in File Station. Use the NAS's actual volume
+   path in the Compose file below. StormDesk keeps its settings and archive in this folder.
+3. In [Portainer](https://docs.portainer.io/user/docker/stacks/add), open **Stacks → Add stack →
+   Web editor**. In [Dockhand](https://dockhand.pro/manual/), create a managed Compose stack from
+   **Stacks**. Name it `stormdesk`, paste the YAML and deploy. If the NAS has an older
+   `latest` image cached, pull the current image before deploying.
+
+```yaml
+services:
+  stormdesk:
+    image: ghcr.io/d4vid87/stormdesk:latest
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /volume1/docker/stormdesk/data:/data
+```
+
+4. For first-time setup on a headless NAS, open an SSH tunnel from your computer, then visit
+   `http://127.0.0.1:18088/` while the tunnel is running. This opens the owner dashboard. Enable
+   and configure SSH in DSM if needed, and replace the username and hostname in the example.
+
+   ```sh
+   ssh -N -L 127.0.0.1:18088:127.0.0.1:8088 your-nas-user@your-nas
+   ```
+
+5. Configure the station. To edit from another trusted browser, generate a pairing code from
+   **Settings → Access** on the owner dashboard. Other devices can view the dashboard at
+   `http://your-nas:8088/`.
+
+Host networking lets the Tempest hub reach UDP port 50222. The Compose stack needs no published
+ports. If the dashboard cannot be reached, check the stack logs for the bound HTTP port and allow
+it through the DSM firewall for your LAN. To update, pull the new image and redeploy with the same
+data path.
+
 ### Flatpak and AUR
 
 `flatpak/io.github.davidmay87.stormdesk.yml` builds the Flathub package (regenerate
@@ -514,9 +552,10 @@ configuration; protected settings and maintenance routes require the local owner
 editor. Generate a pairing code on the owner screen, then use it on a trusted household screen.
 An editor can read station and integration credentials and change settings.
 
-`/public` redirects to `/`. It does not make an already-paired browser read-only. Existing hosts
-from before pairing may retain `legacyLanAccess: true`, which permits LAN administration without
-pairing. Disable that compatibility setting after pairing trusted editors.
+`/public` opens the read-only dashboard directly, including in a browser that was previously
+paired. Share that URL for guest screens and wall tablets. Use `/public#lab` to open directly on
+Radar. Existing hosts from before pairing may retain `legacyLanAccess: true`, which permits LAN
+administration without pairing. Disable that compatibility setting after pairing trusted editors.
 
 The local owner must connect through `localhost` or a literal loopback IP. Custom reverse-proxy
 hostnames use paired editor credentials instead of inheriting the proxy's loopback privileges.

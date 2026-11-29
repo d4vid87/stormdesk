@@ -104,8 +104,9 @@ const DEFAULTS = {
 };
 
 // New installations use the defaults; existing screens keep their saved choices.
-const FIRST_RUN = localStorage.getItem('wd.settings') == null;
-let _settings = load('wd.settings', { ...DEFAULTS, palette: FIRST_RUN ? 'graphite' : '' });
+const SETTINGS_KEY = window.__WD_PUBLIC ? 'wd.publicSettings' : 'wd.settings';
+const FIRST_RUN = localStorage.getItem(SETTINGS_KEY) == null;
+let _settings = load(SETTINGS_KEY, { ...DEFAULTS, palette: FIRST_RUN ? 'graphite' : '' });
 // A new session always opens on the forecast, including upgrades from radar-first versions.
 _settings.deskRadar = false;
 
@@ -122,7 +123,7 @@ export function settings() { return _settings; }
 
 export function saveSettings(patch) {
   _settings = { ..._settings, ...patch };
-  store('wd.settings', _settings);
+  store(SETTINGS_KEY, _settings);
   window.dispatchEvent(new CustomEvent('wd:settings', { detail: patch }));
   return _settings;
 }

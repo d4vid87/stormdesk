@@ -17,8 +17,8 @@ StormDesk is a household dashboard with a local owner, paired editors, and read-
 - Existing pre-pairing configurations migrate with `legacyLanAccess: true` to preserve household
   compatibility. That explicit mode trusts LAN clients with credentials and administration.
   Disable it after pairing the screens that need editing access.
-- `/public` redirects to `/`; it is **not** an authorization boundary or a way to downgrade a
-  browser that already has editor credentials. A reverse proxy must preserve the public Host,
+- `/public` opens a read-only dashboard and uses only redacted configuration. API authorization
+  still applies independently of the dashboard URL. A reverse proxy must preserve the public Host,
   use paired credentials for administration, and enforce any additional restrictions required
   for internet exposure. Do not rewrite every incoming request to `Host: localhost` and thereby
   make the proxy an implicit owner. Use TLS for paired credentials outside trusted loopback.

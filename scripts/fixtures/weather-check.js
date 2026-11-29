@@ -143,6 +143,26 @@ try {
   check(gaugeBadge('g-ltg')?.includes('6.2 mi') && $('g-ltg').textContent.includes('6.2 mi'), 'Lightning distance appears immediately on Home');
   check(document.querySelectorAll('#gauges [data-weather-active]').length === 3, 'Only the active gauges get emphasis');
   check(!document.querySelector('[data-panel="g-wind"]').getAnimations({subtree:true}).some(a => a.playState === 'running'), 'Motion-off mode keeps highlights still');
+  const choose = (label, value) => {
+    const select = document.querySelector(`#desk-customize-dialog select[aria-label="${label}"]`);
+    check(!!select, `Missing customization control ${label}`);
+    select.value = value;
+    select.dispatchEvent(new Event('change', {bubbles:true}));
+  };
+  $('desk-customize').click();
+  choose('Display for Winter impact', 'hidden');
+  check(getComputedStyle($('balanced-winter')).display === 'none', 'A hidden panel leaves the layout');
+  choose('Display for Precipitation outlook', 'expanded');
+  check($('forecast-precip').getBoundingClientRect().height >= 288, 'Expanded panels gain room');
+  choose('Arrange', 'gauges');
+  choose('Display for Wind', 'expanded');
+  check(getComputedStyle(document.querySelector('[data-panel="g-wind"]')).gridColumnStart === 'span 2', 'Expanded gauge spans two columns');
+  choose('Display for Humidity', 'hidden');
+  check(getComputedStyle(document.querySelector('[data-panel="g-hum"]')).display === 'none', 'A hidden gauge leaves the layout');
+  check(settings().deskLayout.display['g-hum'] === 'hidden', 'The display preference is saved');
+  [...$('desk-customize-dialog').querySelectorAll('button')].find(b => b.textContent === 'Restore default layout').click();
+  check(getComputedStyle($('balanced-winter')).display !== 'none', 'Reset restores hidden weather panels');
+  $('desk-customize-dialog').close();
   $('desk').scrollTop = 0;
   check(document.documentElement.scrollWidth <= innerWidth, 'Weather layout fits the viewport');
   document.body.dataset.weatherCheck='ok';

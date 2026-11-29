@@ -161,9 +161,9 @@ address on another device connected to the same Wi-Fi. Leave StormDesk running o
 computer so the other screens can reach it.
 
 New installations give unpaired household screens read-only access. Pair a screen with the local
-owner when it needs to edit settings. `/public` is a compatibility redirect to the same dashboard;
-it does not remove a browser's existing editor permission. Older hosts may still have legacy LAN
-editing enabled; see [access and sharing](docs/technical-reference.md#sharing-a-read-only-dashboard).
+owner when it needs to edit settings. Open `/public` on a guest device or wall tablet to view
+weather without pairing. Older hosts may still have legacy LAN editing enabled. See
+[access and sharing](docs/technical-reference.md#sharing-a-read-only-dashboard).
 
 ## What you get
 
@@ -208,7 +208,7 @@ Under **Settings → More tools → Weather sources, sensors & camera**, choose 
 
 ### Make the layout your own
 
-Open **Customize desk** beside **Gauge style**. Pick a coordinated look, move navigation to any edge, reorder tabs, header items and gauges, and place weather panels in the top row, main column, sidebar or bottom row. Choose icon placement and any of the twenty themes. Each screen remembers its preferences; the default arrangement is always available to restore.
+Open **Customize desk** beside **Gauge style**. Pick a coordinated look, move navigation to any edge, reorder tabs, header items and gauges, and place weather panels in the top row, main column, sidebar or bottom row. Under **Layout**, set a weather panel or gauge to **Expanded** or **Hidden**. Choose **Standard** to restore its original size and visibility. Each screen remembers its preferences, and **Restore default layout** resets the arrangement.
 
 | Choose a layout | Arrange gauges and menus |
 | --- | --- |
@@ -278,6 +278,7 @@ services, read-only sharing, station upload formats, building from source, data 
 and troubleshooting.
 
 - [Home Assistant guide](docs/homeassistant.md)
+- [Synology setup with Portainer or Dockhand](docs/technical-reference.md#synology-with-portainer-or-dockhand)
 - [WeeWX guide](docs/weewx.md)
 - [Security policy](SECURITY.md)
 - [Changes in each release](CHANGELOG.md)

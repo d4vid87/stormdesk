@@ -1031,9 +1031,6 @@ fn handle(state: &Arc<State>, mut req: Request) {
         "/lite" => Response::empty(302)
             .with_header(header("Location", "/lite/"))
             .boxed(),
-        "/public" => Response::empty(302)
-            .with_header(header("Location", "/"))
-            .boxed(),
         "/pair/start" => {
             if *req.method() != tiny_http::Method::Post { return drop(req.respond(Response::empty(405))); }
             let Some(raw) = random_hex(4) else { return drop(req.respond(Response::empty(503))); };
@@ -1443,16 +1440,19 @@ fn handle(state: &Arc<State>, mut req: Request) {
                 .boxed(),
             _ => Response::empty(405).boxed(),
         },
-        _ => match asset(&path) {
+        _ => match asset(if matches!(path.as_str(), "/public" | "/public/") { "/" } else { &path }) {
             // The page has no other way to know what it is: the site is baked in and the
             // version lives in the binary.
             Some((bytes, "text/html")) => {
+                let public = matches!(path.as_str(), "/public" | "/public/");
                 let page = String::from_utf8_lossy(&bytes).replace(
                     "<head>",
                     &format!(
-                        "<head><script>{}{}</script>",
+                        "<head>{}<script>{}{}{}</script>",
+                        if path == "/public/" { "<base href=\"../\">" } else { "" },
                         srv_script(&req),
-                        ver_script()
+                        ver_script(),
+                        if public { "window.__WD_PUBLIC=true;" } else { "" },
                     ),
                 );
                 let tag = etag(page.len());

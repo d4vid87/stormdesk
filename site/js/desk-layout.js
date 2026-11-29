@@ -6,8 +6,9 @@ export const DESK_GROUPS = Object.freeze({
   header:{place:'Location & date', temp:'Temperature', conditions:'Current conditions', clock:'Clock', view:'Radar / forecast switch'},
   gauges:{'g-rain':'Rain today', 'g-ltg':'Lightning', 'g-wind':'Wind', 'g-wbgt':'WBGT', 'g-uv':'UV index', 'g-press':'Pressure', 'g-hum':'Humidity', 'g-dew':'Dew point'},
 });
+export const DESK_DISPLAY = Object.freeze({standard:'Standard', expanded:'Expanded', hidden:'Hidden'});
 export function defaultDeskLayout() {
-  return {nav:'top', icons:'left', navigation:Object.keys(DESK_GROUPS.navigation), header:Object.keys(DESK_GROUPS.header), gauges:Object.keys(DESK_GROUPS.gauges), zones:{top:['gauges','forecast'], main:['hourly'], side:['precip','sky'], bottom:['hazards','air','changes','winter']}};
+  return {nav:'top', icons:'left', display:{}, navigation:Object.keys(DESK_GROUPS.navigation), header:Object.keys(DESK_GROUPS.header), gauges:Object.keys(DESK_GROUPS.gauges), zones:{top:['gauges','forecast'], main:['hourly'], side:['precip','sky'], bottom:['hazards','air','changes','winter']}};
 }
 function completeOrder(saved, defaults) {
   const allowed = Array.isArray(saved) ? saved.filter(id => typeof id === 'string' && defaults.includes(id)) : [];
@@ -19,6 +20,10 @@ export function normalizeDeskLayout(saved) {
   if (['top','left','right','bottom'].includes(saved.nav)) layout.nav = saved.nav;
   if (['left','right','above'].includes(saved.icons)) layout.icons = saved.icons;
   for (const group of Object.keys(DESK_GROUPS)) layout[group] = completeOrder(saved[group], layout[group]);
+  for (const id of [...Object.keys(DESK_PANELS), ...layout.gauges]) {
+    const display = saved.display?.[id];
+    if (display === 'expanded' || display === 'hidden') layout.display[id] = display;
+  }
   const seen = new Set(), zones = {};
   for (const zone of Object.keys(DESK_ZONES)) {
     zones[zone] = (Array.isArray(saved.zones?.[zone]) ? saved.zones[zone] : []).filter(id => {
@@ -111,7 +116,11 @@ function applyForecast(ctx) {
   ctx.forecastActive = active;
   ctx.desk.classList.toggle('desk-layout-active',active);
   const standard = defaultDeskLayout().zones;
-  const customPanels = active && Object.keys(DESK_ZONES).some(zone => current.zones[zone].join() !== standard[zone].join());
+  const visible = id => current.display[id] !== 'hidden' && (id !== 'gauges' || current.gauges.some(gauge => current.display[gauge] !== 'hidden'));
+  const customPanels = active && (
+    Object.keys(DESK_ZONES).some(zone => current.zones[zone].join() !== standard[zone].join()) ||
+    Object.keys(DESK_PANELS).some(id => !visible(id) || current.display[id] === 'expanded')
+  );
   const customHeader = active && current.header.join() !== defaultDeskLayout().header.join();
   ctx.desk.classList.toggle('desk-panels-custom',customPanels);
   ctx.desk.classList.toggle('desk-header-custom',customHeader);
@@ -123,14 +132,19 @@ function applyForecast(ctx) {
   if (customPanels) {
     for (const [zone,ids] of Object.entries(current.zones)) {
       orderNodes(ctx.zones[zone],ids.map(id => ctx.blocks[id]));
-      ctx.zones[zone].hidden = !ids.length;
+      ctx.zones[zone].hidden = !ids.some(visible);
     }
   } else {
     // Preserve Balanced Desk's existing viewport-fit row sizing for the default arrangement.
     restorePositions(ctx.blockPositions);
     for (const node of Object.values(ctx.zones)) node.hidden = true;
   }
-  ctx.grid.dataset.deskColumns = current.zones.main.length && current.zones.side.length ? 'both' : 'single';
+  ctx.grid.dataset.deskColumns = current.zones.main.some(visible) && current.zones.side.some(visible) ? 'both' : 'single';
+  for (const [id, node] of Object.entries({...ctx.blocks,...ctx.gauges})) {
+    const display = visible(id) ? current.display[id] : 'hidden';
+    if (display) node.dataset.deskDisplay = display;
+    else delete node.dataset.deskDisplay;
+  }
   if (customHeader) {
     // Alerts stay visible and last in the header, outside personal ordering.
     orderNodes(ctx.head,[...current.header.map(id => ctx.parts[id]),...([...ctx.head.children].filter(node => !Object.values(ctx.parts).includes(node)))]);

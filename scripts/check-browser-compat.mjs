@@ -12,17 +12,19 @@ assert.equal(safeMode('Mozilla/5.0 (X11; CrOS x86_64) Chrome/130', ''), false);
 const html = readFileSync('site/index.html', 'utf8');
 const bootstrap = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(bootstrap, 'compatibility bootstrap loads before the dashboard modules');
-function start(userAgent, search = '', pending = null, capacity = {}) {
+function start(userAgent, search = '', pending = null, capacity = {}, publicView = false) {
   const memory = new Map(pending ? [['wd.boot.pending', JSON.stringify(pending)]] : []);
   let destination = '';
-  const location = { pathname: '/', search, href: `https://app.mystormdesk.com/${search}`,
+  const pathname = publicView ? '/public/' : '/';
+  const location = { pathname, search, href: `https://app.mystormdesk.com${pathname}${search}`,
     replace: (url) => { destination = String(url); } };
   runInNewContext(bootstrap, { URL, URLSearchParams, Date, JSON, location, navigator: { userAgent, ...capacity },
     localStorage: { getItem: (key) => memory.get(key) || null, setItem: (key, value) => memory.set(key, value),
-      removeItem: (key) => memory.delete(key) }, window: {} });
+      removeItem: (key) => memory.delete(key) }, window: { __WD_PUBLIC: publicView } });
   return { destination, memory };
 }
 assert.match(start('Mozilla/5.0 (Linux; Tizen) Family Hub').destination, /\/lite\//);
+assert.equal(start('Mozilla/5.0 (Linux; Tizen) Family Hub', '', null, {}, true).destination, '', 'Public displays keep their read-only route');
 assert.equal(start('Mozilla/5.0 (X11; CrOS x86_64)').destination, '', 'Chromebooks open the full dashboard');
 assert.equal(start('Mozilla/5.0 Android SamsungBrowser/25.0').destination, '');
 const interrupted = start('Mozilla/5.0 Chrome/130', '', { started: Date.now() });

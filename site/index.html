@@ -9,7 +9,7 @@
   // Only appliance browsers default to Lite; other browsers open the full dashboard.
   // ?full=1 keeps the full UI available on appliances too.
   (function () {
-    if (!/(\/|\/index\.html)$/.test(location.pathname)) return;
+    if (window.__WD_PUBLIC || !/(\/|\/index\.html)$/.test(location.pathname)) return;
     var forcedFull = new URLSearchParams(location.search).get('full') === '1';
     var appliance = /Family\s*Hub|Tizen|SMART-TV|Smart\s*Hub/i.test(navigator.userAgent)
       || (/SamsungBrowser/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent));
@@ -180,7 +180,7 @@
   .aqi-usg, .aqi-bad, .aqi-vbad { color: var(--bad); }
 
   /* the public dashboard hides the drawer rather than removing it — see boot.js */
-  #drawer[hidden], #btn-settings[hidden] { display: none; }
+  #drawer[hidden], #btn-settings[hidden] { display: none!important; }
 
   /* settings drawer */
   #drawer {
@@ -439,6 +439,7 @@
   #desk-radar-still { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
   #desk-radar-caption { position: absolute; inset: auto 0 0 0; padding: 6px 10px; font-size: 12px;
     background: var(--panel2); pointer-events: none; }
+  #desk-radar-caption a { pointer-events: auto; }
   #desk-radar.unreachable::after { content: 'Radar unreachable'; position: absolute; inset: auto 0 0 0;
     padding: 6px 10px; font-size: 13px; color: var(--muted); background: var(--panel2); }
   /* Loaded in HookEcho's `?embed` mode: chromeless, and holding one frame a minute until it is

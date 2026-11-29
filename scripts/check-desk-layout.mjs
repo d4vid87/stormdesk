@@ -12,6 +12,7 @@ assert.equal(restored.gauges[0],'g-wind');
 assert.equal(restored.gauges.length,Object.keys(DESK_GROUPS.gauges).length);
 assert.deepEqual(Object.values(restored.zones).flat().sort(),Object.keys(DESK_PANELS).sort(),'all data panels occur exactly once after restoring old or malformed preferences');
 assert.deepEqual(restored.zones.top,['sky','gauges']);
+assert.deepEqual(normalizeDeskLayout({display:{sky:'expanded', 'g-wind':'hidden', hourly:'invalid', bogus:'hidden'}}).display,{sky:'expanded','g-wind':'hidden'});
 assert.deepEqual(normalizeDeskLayout(null),defaults);
 assert.deepEqual(normalizeDeskLayout([]),defaults);
 assert.deepEqual(normalizeDeskLayout({}),defaults);
@@ -99,6 +100,11 @@ assert.equal(iframe.src,'https://hookecho.io/','customization never reloads rada
 const afterFirst=moves;
 applyDeskLayout(custom);
 assert.equal(moves,afterFirst,'applying unchanged preferences does not move live DOM again');
+custom.display = {forecast:'expanded',sky:'hidden','g-dew':'expanded','g-hum':'hidden'};
+applyDeskLayout(custom);
+assert.equal(forecast.dataset.deskDisplay,'expanded');
+assert.equal(gauges.children[0].dataset.deskDisplay,'expanded');
+assert.equal(sidebar.children.length,0,'forecast cards still belong to their chosen zones');
 desk.classList.toggle('outlook-view',false);for(const notify of observers)notify();
 assert.equal(gauges.parentNode,shelf,'radar restores its integrated gauge shelf');
 assert.equal(temperature.parentNode,heroNow,'radar restores the original hero structure');
@@ -117,5 +123,7 @@ assert.equal(nav.parentNode,header,'reset returns navigation to the original hea
 assert.equal(forecast.parentNode,grid,'default panels retain the original Balanced Desk viewport-fit containers');
 assert.equal(gauges.parentNode,shelf);
 assert.equal(desk.classList.contains('desk-panels-custom'),false);
+assert.equal(forecast.dataset.deskDisplay,undefined);
+assert.ok(gauges.children.every(gauge => !gauge.dataset.deskDisplay),'reset restores all gauges');
 assert.equal(temperature.parentNode,heroNow,'default header restores the compact original hero structure');
 console.log('desk layout: saved-state repair, movement, DOM identity, handlers, idempotence and radar round trip passed');

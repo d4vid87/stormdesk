@@ -8,6 +8,7 @@ to be open, and none of it needs a cloud account.
 - [Publishing the station](#publishing-the-station)
 - [The entities](#the-entities)
 - [Alerts](#alerts)
+- [Radar card](#radar-card)
 - [Reading Home Assistant back](#reading-home-assistant-back)
 - [Blueprints](#blueprints)
 - [The JSON API](#the-json-api)
@@ -106,6 +107,26 @@ the alerts do tests nothing.
 
 Static self-hosts — the site served by a plain web server with no StormDesk process behind it —
 have no server to do this, and the page keeps evaluating rules itself while it is open.
+
+## Radar card
+
+Add a [Picture card](https://www.home-assistant.io/dashboards/picture/) in your dashboard editor
+and paste this configuration in **Show code editor**. The card displays a still image and opens
+StormDesk's Radar tab when tapped, so it works in narrow mobile layouts.
+
+```yaml
+type: picture
+image: https://radar.weather.gov/ridge/standard/KLWX_0.gif
+alt_text: Latest National Weather Service radar for Sterling, Virginia
+tap_action:
+  action: url
+  url_path: "http://stormdesk-nas:8088/#lab"
+```
+
+Replace `KLWX` with [your NWS radar station](https://radar.weather.gov/) and update the alt text.
+Use the StormDesk address your phone can reach. For access away from home, use your existing
+HTTPS proxy or VPN. Reload the Home Assistant dashboard to request a fresh image. The image
+shows the scan timestamp, and the interactive radar opens in StormDesk.
 
 ## Reading Home Assistant back
 

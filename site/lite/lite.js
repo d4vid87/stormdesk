@@ -1,6 +1,7 @@
 import { settings, saveSettings, coords, U, msToWind, windToMs, deg2compass, num, timeStr, dayStr, expires } from '../js/app.js';
 import * as api from '../js/api.js';
 import { safeMode } from '../js/compat.js';
+import { hookEchoSnapshot, loadRadarSnapshot } from '../js/radar-snapshot.js';
 import { historyContext, rememberHistory, stationContext } from './history-cache.js';
 
 const $ = (s) => document.querySelector(s);
@@ -299,14 +300,11 @@ function loadRadarStill() {
   if (radarLoaded || coords().lat == null) return;
   radarLoaded = true;
   const site = nearestSite();
-  if (!site) return;
-  $('#radarStill').onerror = () => {
-    $('#radarStill').hidden = true;
-    $('.radar-label').textContent = safeMode() ? 'Radar snapshot unavailable' : 'Radar snapshot unavailable · press Play for live radar';
-  };
-  $('#radarStill').onload = () => { $('#radarStill').hidden = false; };
-  $('#radarStill').src = `https://img.hookecho.io/snapshot.png?${new URLSearchParams({ site, size: '768', zoom: '6.5', basemap: 'dark', t: Math.floor(Date.now() / 300000) })}`;
-  $('.radar-label').textContent = `Latest radar · ${site}`;
+  const img = $('#radarStill');
+  loadRadarSnapshot(img, site ? hookEchoSnapshot({site}) : '', site, status => {
+    img.hidden = !status || !$('#radarViewer').hidden;
+    $('.radar-label').textContent = status ?? (safeMode() ? 'Radar snapshot unavailable' : 'Radar snapshot unavailable · press Play for live radar');
+  });
 }
 
 function playRadar() {

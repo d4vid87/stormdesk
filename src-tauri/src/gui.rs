@@ -219,18 +219,20 @@ pub fn run() {
                 { fallback_port = port; }
 
                 let show = MenuItem::with_id(app, "show", "Show StormDesk", true, None::<&str>)?;
-                let refresh = MenuItem::with_id(app, "refresh", "Refresh", true, None::<&str>)?;
+                let refresh = MenuItem::with_id(app, "refresh", "Reload dashboard", true, None::<&str>)?;
+                let browser = MenuItem::with_id(app, "browser", "Open dashboard in browser", port != 0, None::<&str>)?;
                 let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-                let menu = Menu::with_items(app, &[&show, &refresh, &quit])?;
+                let menu = Menu::with_items(app, &[&show, &refresh, &browser, &quit])?;
                 let tray = TrayIconBuilder::new()
                     .icon(app.default_window_icon().cloned().unwrap())
                     .menu(&menu)
                     .tooltip("StormDesk")
-                    .on_menu_event(|app, event| match event.id.as_ref() {
+                    .on_menu_event(move |app, event| match event.id.as_ref() {
                         "quit" => app.exit(0),
+                        "browser" => { let _ = crate::open_browser(port); }
                         "refresh" => {
                             if let Some(w) = app.get_webview_window("main") {
-                                let _ = w.eval("location.reload()");
+                                let _ = w.reload();
                             }
                         }
                         _ => {

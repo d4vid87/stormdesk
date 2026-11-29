@@ -60,6 +60,15 @@ try {
     await pause(50);
   }
   assert.ok(ready, 'Isolated server did not start on its reserved port: ' + childOutput);
+  for (const path of ['/public', '/public/', '/']) {
+    const response = await fetch(base + path, { redirect: 'manual', headers: { Host: 'weather.example.test' } });
+    assert.equal(response.status, 200, `${path} should serve the app without redirects`);
+    const html = await response.text();
+    assert.equal(html.includes('window.__WD_PUBLIC=true;'), path !== '/');
+    assert.equal(html.includes('<base href="../">'), path === '/public/');
+    assert.match(html, /src="js\/boot\.js"/);
+    assert.ok(secrets.every(secret => !html.includes(secret)), 'HTML must not include credentials');
+  }
   const request = async (path, { method = 'GET', body, raw, status = 200, headers = {} } = {}) => {
     const response = await fetch(base + path, { method, signal: AbortSignal.timeout(5000),
       headers: { ...(body !== undefined || raw !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },

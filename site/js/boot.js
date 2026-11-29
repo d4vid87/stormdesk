@@ -21,11 +21,13 @@ import { initDetail } from './detail.js';
 import { initEnvironmentDashboard } from './environment-dashboard.js';
 import { timelineSettings } from './timeline-settings.js';
 import { applyMotion } from './motion.js';
+import { hookEchoSnapshot, loadRadarSnapshot } from './radar-snapshot.js';
 
 const $ = (id) => document.getElementById(id);
 let historyModules;
 let homeModule;
 function initHome() {
+  if (window.__WD_PUBLIC) return;
   const s = settings();
   if (!homeModule && !s.mqttUrl && !s.haUrl && !(s.mqttSubs || []).length) return;
   if (!homeModule) homeModule = import('./home.js');
@@ -80,7 +82,7 @@ const SAVED_HOST = localStorage.getItem('wd.hostUrl') || '';
 const SRV = window.__WD_SRV || (window.__TAURI__ ? SAVED_HOST : '');
 let syncing = false;
 
-const EDITOR_TOKEN = localStorage.getItem('wd.editorToken') || '';
+const EDITOR_TOKEN = window.__WD_PUBLIC ? '' : localStorage.getItem('wd.editorToken') || '';
 const nativeFetch = window.fetch.bind(window);
 window.fetch = (input, init = {}) => {
   if (!EDITOR_TOKEN) return nativeFetch(input, init);
@@ -115,8 +117,8 @@ function applyRemoteConfig(j) {
 async function pullConfig() {
   const sequence = ++pullSequence;
   try {
-    let r = await fetch(`${SRV}/config`, { signal: expires(2000) });
-    if (r.status === 401) {
+    let r = await fetch(`${SRV}${window.__WD_PUBLIC ? '/config-public' : '/config'}`, { signal: expires(2000) });
+    if (!window.__WD_PUBLIC && r.status === 401) {
       PUBLIC = true;
       r = await fetch(`${SRV}/config-public`, { signal: expires(2000) });
       markViewer();
@@ -127,7 +129,7 @@ async function pullConfig() {
     applyRemoteConfig(j);
     // One-time migration for an existing household layout; after this, every device owns its
     // presentation and a host pull never rearranges another screen.
-    if (j.layout && localStorage.getItem('wd.layout.before-fixed') == null)
+    if (!PUBLIC && j.layout && localStorage.getItem('wd.layout.before-fixed') == null)
       localStorage.setItem('wd.layout.before-fixed', JSON.stringify(j.layout));
   } catch {
     // no config server (static host, or app not running) — nothing to sync
@@ -139,7 +141,7 @@ function markViewer() {
   $('btn-settings').hidden = true;
   $('drawer').hidden = true;
   $('btn-save').disabled = true;
-  $('pair-viewer').hidden = false;
+  $('pair-viewer').hidden = !!window.__WD_PUBLIC;
   $('pair-host').value = SRV;
 }
 
@@ -209,7 +211,7 @@ window.addEventListener('wd:layout', () => {
 });
 
 window.addEventListener('wd:settings', (e) => {
-  if (syncing) return;
+  if (syncing || PUBLIC) return;
   for (const [k, v] of Object.entries(e.detail || {})) if (!LOCAL_SETTING_KEYS.has(k)) pendingSettings[k] = v;
   if (!Object.keys(pendingSettings).length) return;
   clearTimeout(pushTimer);
@@ -543,7 +545,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-$('btn-settings').onclick = () => { fillDrawer(); openDrawer(true); };
+$('btn-settings').onclick = () => { if (!PUBLIC) { fillDrawer(); openDrawer(true); } };
 $('set-source').onchange = showSourceFields;
 $('set-ingest-key').oninput = showSourceFields;
 $('btn-close').onclick = () => { openDrawer(false); loadDeskRadar(); };
@@ -1458,7 +1460,7 @@ window.addEventListener('wd:radar-focus', ({ detail: p }) => {
   radarView = { lat: p.lat, lon: p.lon, zoom: 7, site: nearestSite(p.lat, p.lon)?.id || radarSite(), basemap: 'dark' };
   store('wd.radar', radarView);
   document.querySelector('.tab[data-section="lab"]')?.click();
-  if (safeMode()) { if ($('lab-radar-still')) $('lab-radar-still').src = stillUrl(); }
+  if (safeMode()) { if ($('lab-radar-still')) updateRadarStill($('lab-radar-still'), $('lab-radar-caption')); }
   else $('lab-frame').src = radarUrl(7, false);
   document.querySelector('.tab[data-section="lab"]')?.focus();
 });
@@ -1565,12 +1567,10 @@ function loadLabRadar() {
       caption.id = 'lab-radar-caption';
       caption.className = 'radar-safe-caption';
       f.parentElement.append(img, caption);
-      img.onerror = () => { caption.textContent = 'Radar snapshot unavailable · retrying in 5 minutes'; };
-      img.onload = () => { caption.textContent = `Snapshot received ${new Date().toLocaleTimeString()} · refreshes every 5 min · scan time unavailable`; };
     }
     img.hidden = caption.hidden = false;
     caption.textContent = 'Radar snapshot · refreshes every 5 minutes';
-    every('lab-radar-still', 300, () => { img.src = stillUrl(); });
+    every('lab-radar-still', 300, () => updateRadarStill(img, caption));
     return;
   }
   clearJob('lab-radar-still');
@@ -1619,7 +1619,7 @@ document.addEventListener('visibilitychange', () => {
 // the panel to actually be on screen, and for the main thread to go idle.
 // A live radar is megabytes of wasm repainting itself; on the boxes that already run Lite (a
 // wall tablet, a Celeron Chromebook) that is the single most expensive thing on the page. They
-// get a picture instead — same map, five minutes stale, one PNG. Motion=Full puts the live map
+// get a picture instead, refreshed every five minutes. Motion=Full puts the live map
 // back on any box, which is why this needs no setting of its own.
 function stillRadar() {
   return ecoOn() || motionLevel() !== 'full';
@@ -1629,12 +1629,22 @@ function stillRadar() {
 // to four hours, so without a changing URL the panel would show one frame all afternoon.
 function stillUrl() {
   const v = radarView ?? load('wd.radar', null);
-  const q = new URLSearchParams({
-    site: v?.site || radarSite(), size: '768', zoom: String(v?.zoom ?? 6.5),
-    t: String(Math.floor(Date.now() / 300000)),
+  const site = v?.site || radarSite();
+  return site ? hookEchoSnapshot({site, zoom: v?.zoom, basemap: v?.basemap}) : '';
+}
+
+function updateRadarStill(img, caption) {
+  const v = radarView ?? load('wd.radar', null);
+  loadRadarSnapshot(img, stillUrl(), v?.site || radarSite(), status => {
+    caption.textContent = status ?? 'Radar snapshot unavailable · retrying in 5 minutes';
+    if (status) return;
+    const link = document.createElement('a');
+    link.href = radarUrl(6.5, false);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open HookEcho';
+    caption.append(' · ', link);
   });
-  q.set('basemap', v?.basemap || 'dark');
-  return `https://img.hookecho.io/snapshot.png?${q}`;
 }
 
 function showStill(panel) {
@@ -1642,14 +1652,10 @@ function showStill(panel) {
   if (f.src) { f.src = 'about:blank'; f.removeAttribute('src'); }
   img.hidden = false;
   $('desk-radar-caption').hidden = false;
-  if (safeMode()) $('desk-radar-caption').textContent = 'Radar snapshot · 5 min · tap to enlarge';
-  panel.classList.add('loaded');
-  const refresh = () => { img.src = stillUrl(); };
-  img.onerror = () => { panel.classList.add('unreachable'); $('desk-radar-caption').textContent = 'Radar snapshot unavailable · retrying in 5 minutes'; };
-  img.onload = () => { panel.classList.remove('unreachable'); $('desk-radar-caption').textContent = `Snapshot received ${new Date().toLocaleTimeString()} · scan time unavailable · tap for live map`; };
+  $('desk-radar-caption').textContent = 'Loading radar snapshot…';
+  panel.classList.remove('loaded');
   img.onclick = () => document.querySelector('.tab[data-section="lab"]')?.click();
-  refresh();
-  every('radar-still', 300, refresh);
+  every('radar-still', 300, () => updateRadarStill(img, $('desk-radar-caption')));
 }
 
 function loadDeskRadar() {
@@ -1815,7 +1821,7 @@ changelog();
 // Anything the pulled config decides: the wizard (showing it before the pull flashed it on an
 // install that is configured on the server), and the settings-driven chrome.
 pulled.then(() => {
-  if (settings().legacyLanAccess && !sessionStorage.getItem('wd.legacyPrompted')) {
+  if (!window.__WD_PUBLIC && settings().legacyLanAccess && !sessionStorage.getItem('wd.legacyPrompted')) {
     sessionStorage.setItem('wd.legacyPrompted', '1');
     notify({ title: 'Household access upgrade', body: 'Pair editor devices, then turn off legacy LAN editing in Settings → Household access.' });
   }

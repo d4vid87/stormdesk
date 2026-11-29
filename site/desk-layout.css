@@ -1,4 +1,7 @@
 /* User arrangements move the original cards. Containers adapt to their new width. */
+#desk.outlook-view [data-desk-display="hidden"],
+#desk.outlook-view #gauges > [data-desk-display="hidden"] { display:none!important; }
+#desk.outlook-view #gauges > [data-desk-display="expanded"] { grid-column:span 2!important; }
 #desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view #observatory-grid { display:grid; flex:none; height:auto; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); grid-template-rows:max-content max-content minmax(min-content,1fr) max-content; gap:10px; }
 #desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view #observatory-radar { grid-column:1/-1; grid-row:1; height:auto; min-height:min-content; max-height:none; flex:none; }
 #desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view :is(#observatory-left,#forecast-sidebar,#balanced-contexts) { display:none!important; }
@@ -14,6 +17,8 @@
 #desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view .desk-zone > .balanced-card { min-height:130px; padding:15px 18px; }
 #desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view .desk-zone-main > #forecast-hourly { flex:1 0 auto; }
 #desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view .desk-zone-side > :is(#forecast-precip,#outlook-astronomy) { flex:1 0 auto; }
+#desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view .desk-zone > [data-desk-display="expanded"] { min-height:18rem; }
+#desk.balanced-desk.desk-layout-active.desk-panels-custom.outlook-view .desk-zone-bottom > [data-desk-display="expanded"] { grid-column:1/-1; }
 body[data-desk-nav] #desk #gauges > .gauge { order:0; }
 #desk.balanced-desk.desk-layout-active.desk-header-custom.outlook-view #observatory-heading { display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; }
 #desk.balanced-desk.desk-layout-active.desk-header-custom.outlook-view #observatory-heading > [data-desk-header] { order:0; min-width:0; }

@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const boot = readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8');
 const code = boot.slice(boot.indexOf('let rev = null;'), boot.indexOf('// Where a console is told')).replaceAll('export ', '');
-function harness() {
+function harness(publicView = false) {
   const listeners = {}, requests = [], timers = new Map();
   let prefs = { stationId: 'A', units: 'imperial' }, timer = 0;
   const context = vm.createContext({
-    PUBLIC: false, SRV: '', syncing: false, expires: () => undefined,
-    window: { addEventListener: (name, fn) => { listeners[name] = fn; }, dispatchEvent: e => listeners[e.type]?.(e) },
+    PUBLIC: publicView, SRV: '', syncing: false, expires: () => undefined,
+    window: { __WD_PUBLIC: publicView, addEventListener: (name, fn) => { listeners[name] = fn; }, dispatchEvent: e => listeners[e.type]?.(e) },
     CustomEvent: class { constructor(type, { detail }) { this.type = type; this.detail = detail; } },
     LOCAL_SETTING_KEYS: new Set(['palette']), configured: () => true,
     localStorage: { getItem: () => 'migrated' },
@@ -25,6 +25,16 @@ function harness() {
   };
   return { context, requests, timers, respond, prefs: () => prefs, revision: () => vm.runInContext('rev', context) };
 }
+const viewer = harness(true);
+const publicPull = viewer.context.pullConfig();
+assert.equal(viewer.requests[0].url, '/config-public', 'explicit viewers go directly to redacted config');
+await viewer.respond(0, 1, { stationId: 'Public station' });
+await publicPull;
+assert.equal(viewer.prefs().stationId, 'Public station');
+viewer.context.saveSettings({ units: 'metric' });
+assert.equal(await viewer.context.pushConfig(), false);
+assert.equal(viewer.requests.length, 1, 'viewers never write settings to the host');
+assert.equal(viewer.timers.size, 0, 'viewers do not even schedule a write');
 const a = harness();
 const pull = a.context.pullConfig();
 a.context.saveSettings({ stationId: 'B', units: 'metric', palette: 'eink' });

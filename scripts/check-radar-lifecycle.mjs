@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { hookEchoSnapshot, loadRadarSnapshot } from '../site/js/radar-snapshot.js';
 const source = readFileSync(new URL('../site/js/boot.js',import.meta.url),'utf8');
 function harness() {
   const listeners={}, observers=new Set(), idle=new Map(), jobs=new Map();
@@ -9,11 +10,12 @@ function harness() {
   const nodes=Object.fromEntries(['desk-radar','desk-radar-frame','desk-radar-still','desk-radar-caption','desk','lab','lab-frame','drawer','wizard','outlook-astronomy'].map(id=>[id,{id,src:'',hidden:true,style:{},classList:{classes:new Set(id==='desk'?['active']:[]),contains(c){return this.classes.has(c)},add(c){this.classes.add(c)},remove(c){this.classes.delete(c)},toggle(c,v){v?this.classes.add(c):this.classes.delete(c)}},removeAttribute(name){this[name]=''},toggleAttribute(name,value){this[name]=value}}]));
   nodes['desk-radar'].hidden=false;
   nodes['lab-frame'].parentElement={append(...children){for(const child of children)nodes[child.id]=child}};
-  const document={documentElement:{dataset:{motion:'full'}},createElement:()=>({hidden:false}),querySelector:()=>null,hidden:false,addEventListener:(name,fn)=>{listeners[name]=fn},querySelectorAll:()=>[]};
+  const document={documentElement:{dataset:{motion:'full'}},createElement:()=>({hidden:false,style:{}}),querySelector:()=>null,hidden:false,addEventListener:(name,fn)=>{listeners[name]=fn},querySelectorAll:()=>[]};
   const context=vm.createContext({console,Date,URLSearchParams,document,window:{addEventListener:(name,fn)=>{listeners[name]=fn},dispatchEvent:e=>listeners[e.type]?.(e),requestIdleCallback:true},
     CustomEvent:class {constructor(type,{detail}={}){this.type=type;this.detail=detail}}, location:{search:''}, REDUCED:{matches:false}, radarView:null, load:()=>null, radarSite:()=> 'KFWS',
     $:id=>nodes[id],settings:()=>prefs,stormOverride:false,ecoOn:()=>prefs.eco==='on',safeMode:()=>false,
     radarAlive:()=>{},radarWatchdog:()=>{},radarUrl:()=> 'https://app.hookecho.io/?embed#goto=KFWS,-97,32,7',
+    hookEchoSnapshot, loadRadarSnapshot,
     every:(name,seconds,fn)=>{jobs.set(name,fn);if(!document.hidden)fn()},clearJob:name=>jobs.delete(name),
     requestIdleCallback:fn=>{idle.set(++serial,fn);return serial},cancelIdleCallback:id=>idle.delete(id),
     setTimeout:fn=>{idle.set(++serial,fn);return serial},clearTimeout:id=>idle.delete(id),
@@ -74,6 +76,15 @@ b.prefs.palette='eink'; b.context.applyMotion();
 assert.equal(b.nodes['desk-radar-frame'].src,'','e-ink selection immediately releases live radar');
 assert.equal(b.nodes['desk-radar-still'].hidden,false);
 assert.equal(b.jobs.has('radar-still'),true);
+const still = b.nodes['desk-radar-still'];
+assert.match(still.src, /^https:\/\/img\.hookecho\.io\/snapshot\.png\?site=KFWS/);
+still.onerror();
+assert.match(still.src, /^https:\/\/radar\.weather\.gov\/ridge\/standard\/KFWS_0\.gif/);
+assert.equal(still.style.objectFit, 'contain', 'fallback keeps map labels and scan timestamp in frame');
+still.onload();
+assert.match(b.nodes['desk-radar-caption'].textContent, /NWS KFWS radar/);
+b.jobs.get('radar-still')();
+assert.match(still.src, /img\.hookecho\.io/, 'a periodic refresh can recover the preferred service');
 b.prefs.palette='graphite'; b.context.applyMotion();
 assert.equal(b.jobs.has('radar-still'),false);
 [...b.observers][0].fn([{isIntersecting:true}]);
@@ -97,3 +108,11 @@ const labCamera=b.nodes['lab-frame'].src;
 b.prefs.palette='another-dark-theme'; b.listeners['wd:settings']();
 assert.equal(b.nodes['lab-frame'].src,labCamera,'cosmetic themes do not restart radar');
 console.log('Radar policy: e-ink, OS reduced motion, eco, queued startup, Lab restoration, and cosmetic stability passed.');
+
+const image = {style:{}}, statuses = [];
+loadRadarSnapshot(image, '', 'TLWX', status => statuses.push(status));
+assert.match(image.src, /\/CONUS_0\.gif/);
+const fallback = image.src;
+image.onerror();
+assert.deepEqual(statuses, [null]);
+assert.equal(image.src, fallback, 'failed fallback terminates instead of retrying in a loop');
