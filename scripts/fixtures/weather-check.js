@@ -163,6 +163,60 @@ try {
   [...$('desk-customize-dialog').querySelectorAll('button')].find(b => b.textContent === 'Restore default layout').click();
   check(getComputedStyle($('balanced-winter')).display !== 'none', 'Reset restores hidden weather panels');
   $('desk-customize-dialog').close();
+  const firstScene = document.querySelector('#daycards .daycard:first-child .sf-scene');
+  const rainScene = document.querySelector('#daycards .daycard:nth-child(2) .sf-scene');
+  const thirdScene = document.querySelector('#daycards .daycard:nth-child(3) .sf-scene');
+  const laterRain = document.querySelector('#daycards .daycard:nth-child(4) .sf-rainfall');
+  const stormCard = laterRain.closest('.daycard');
+  const bolt = stormCard.querySelector('.sf-lightning');
+  const gaugeIcon = document.querySelector('#gauges .wx-icon:not(.wx-unavailable)');
+  const anim = (scene, selector) => getComputedStyle(scene.querySelector(selector)).animationName;
+  rainScene.closest('.daycard').scrollIntoView();
+  saveSettings({motion:'full'});
+  await wait();
+  check(anim(firstScene,'.sf-sun') === 'st-compat-sun', 'Compatibility renderer visibly animates the sun in the first forecast');
+  const rainLayer = $('forecast-rain');
+  check(rainLayer && !rainLayer.hidden, 'Compatibility renderer starts a shared rain layer');
+  const rainCanvas = rainLayer.querySelector('canvas');
+  const pixels = rainCanvas.getContext('2d');
+  for (const [group, condition] of [[rainScene.querySelector('.sf-rainfall'), 'rain'], [laterRain, 'thunderstorms']]) {
+    check(getComputedStyle(group.querySelector('.sf-drop')).visibility === 'hidden', 'Animated drops replace the static artwork');
+    const source = group.getBoundingClientRect(), layer = rainCanvas.getBoundingClientRect();
+    const scale = rainCanvas.width / layer.width;
+    const capture = () => pixels.getImageData(Math.round((source.left - layer.left) * scale), Math.round((source.top - layer.top) * scale),
+      Math.round(source.width * scale), Math.round(source.height * scale)).data;
+    const before = capture();
+    await wait();
+    const after = capture();
+    check(before.some((sample, i) => sample !== after[i]), `Falling drops visibly move on ${condition} days`);
+  }
+  const waitForBolt = async (flashing, limit) => {
+    const start = performance.now();
+    do {
+      await new Promise(requestAnimationFrame);
+      if ((Number(getComputedStyle(bolt).opacity) > 0.8) === flashing) return performance.now();
+    } while (performance.now() - start < limit);
+    throw Error(flashing ? 'The forecast bolt should flash promptly' : 'The forecast bolt should dim within 250ms');
+  };
+  await waitForBolt(false, 1200);
+  const flash = await waitForBolt(true, 2000);
+  check((await waitForBolt(false, 250)) - flash < 250, 'Lightning is a short flash');
+  check((await waitForBolt(true, 2000)) - flash < 2000, 'The next flash arrives within two seconds');
+  check(anim(thirdScene,'.sf-cloud') === 'none', 'Compatibility renderer avoids parallel forecast layers');
+  check(getComputedStyle(gaugeIcon,'::after').animationName === 'none', 'Compatibility renderer avoids idle gauge effects');
+  gaugeIcon.closest('.gauge').focus({preventScroll:true});
+  check(anim(gaugeIcon,'svg') === 'wx-compat-accent' && anim(firstScene,'.sf-sun') === 'none', 'A focused gauge animates in place of the forecast');
+  thirdScene.closest('button').focus({preventScroll:true});
+  check(anim(thirdScene,'.sf-cloud') === 'st-compat-drift', 'Keyboard focus brings the selected forecast to life');
+  check(anim(firstScene,'.sf-sun') === 'none' && !rainLayer.hidden, 'A focused forecast still shows wet days moving');
+  thirdScene.closest('button').blur();
+  saveSettings({motion:'off'});
+  await wait();
+  check(anim(firstScene,'.sf-sun') === 'none' && rainLayer.hidden && !stormCard.hasAttribute('data-storm-lit'), 'Turning off motion stops the compatibility animations');
+  window.__WD_SOFTWARE_RENDERER = false;
+  saveSettings({motion:'full'});
+  check(getComputedStyle(thirdScene.querySelector('.sf-cloud')).animationName === 'st-cloud-drift', 'Full motion keeps layered forecasts on other renderers');
+  saveSettings({motion:'off'});
   $('desk').scrollTop = 0;
   check(document.documentElement.scrollWidth <= innerWidth, 'Weather layout fits the viewport');
   document.body.dataset.weatherCheck='ok';

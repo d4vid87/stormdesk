@@ -10,6 +10,8 @@ const weather = (await readFile(join(root, '.github/ci/fixture.js'), 'utf8')).sp
 const seed = `<script>${weather}
 fc.current_conditions.wind_gust = 150;
 fc.forecast.daily[0].air_temp_low = 0;
+['clear-day','rainy','cloudy','thunderstorm'].forEach((icon,i) => { fc.forecast.daily[i].icon = icon; });
+window.__WD_SOFTWARE_RENDERER = true;
 fc.forecast.hourly[0].conditions = 'Snow';
 window.fixtureForecast = fc;
 localStorage.setItem('wd.settings', JSON.stringify({stationSource:'ecowitt',stationName:'Test station',lat:32.75,lon:-97.33,units:'imperial',deskRadar:false,stormAuto:true,eco:'off',motion:'off'}));

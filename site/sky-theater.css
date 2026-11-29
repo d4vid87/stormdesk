@@ -56,6 +56,10 @@ html #desk.outlook-view #daycards .dc-wind { order:5; margin:1px 0 0; font-size:
 #daycards .storm { --st-cloud-hi:#d6e4ed; --st-cloud-mid:#8ca7b8; --st-cloud-low:#586f85; }
 #daycards .storm .sf-lightning { display:block; }
 #daycards .storm .sf-drop:nth-child(2) { display:none; }
+#observatory-forecast:has(> #forecast-rain) { position:relative; }
+#forecast-rain { position:absolute; pointer-events:none; z-index:2; transform:translateZ(0); overflow:hidden; }
+#forecast-rain canvas { display:block; width:100%; height:100%; }
+#daycards[data-rain-motion] :is(.rain,.showers,.storm) .sf-drop { visibility:hidden; }
 #daycards .sunny .sf-aura { background:radial-gradient(ellipse,#ffc7602b,transparent 72%); }
 #daycards .sf-moon { display:none; left:36%; top:12%; width:30%; aspect-ratio:1; border-radius:50%; box-shadow:inset 9px -4px #d7e9ff; transform:rotate(-25deg); }
 #daycards .night:is(.sunny,.partly,.showers) .sf-sun { display:none; }
@@ -80,7 +84,7 @@ html #desk.outlook-view #daycards .dc-wind { order:5; margin:1px 0 0; font-size:
   html[data-motion="full"] #desk.outlook-view #daycards .sf-rays { animation:st-sun-spin 36s linear infinite; }
   html[data-motion="full"] #desk.outlook-view #daycards .sf-cloud { animation:st-cloud-drift 7s ease-in-out infinite; }
   html[data-motion="full"] #desk.outlook-view #daycards .sf-cloud-back { animation:st-cloud-drift 9s ease-in-out reverse infinite; }
-  html[data-motion="full"] #desk.outlook-view #daycards .sf-drop { animation:st-rain-fall 1.2s linear infinite; top:-12px; }
+  html[data-motion="full"]:not([data-motion-renderer="limited"]) #desk.outlook-view #daycards .sf-drop { animation:st-rain-fall 1.2s linear infinite; top:-12px; }
   html[data-motion="full"] #desk.outlook-view #daycards .sf-drop:nth-child(2) { animation-delay:-.8s; }
   html[data-motion="full"] #desk.outlook-view #daycards .sf-drop:nth-child(3) { animation-delay:-.4s; }
   html[data-motion="full"] #desk.outlook-view #daycards .sf-lightning { animation:st-storm-glow 6.5s ease-in-out infinite; }
@@ -90,6 +94,40 @@ html #desk.outlook-view #daycards .dc-wind { order:5; margin:1px 0 0; font-size:
   html[data-motion="full"] #desk.outlook-view #daycards :is(.sf-fog,.sf-wind-lines) { animation:st-cloud-drift 5s ease-in-out infinite; }
 }
 html[data-gauges-paused] #daycards .sf-scene * { animation-play-state:paused!important; }
+html[data-motion-renderer="limited"] #daycards .sf-scene span { animation:none!important; }
+@media(prefers-reduced-motion:no-preference) {
+  /* Keep the first day and the next wet forecast moving without repainting the entire row. */
+  html[data-motion="full"][data-motion-renderer="limited"]:not([data-gauges-paused]) #desk.outlook-view
+    #daycards .daycard:is(:first-child,:hover,:focus-within,
+      :is([data-sky="showers"],[data-sky="rain"],[data-sky="storm"],[data-sky="snow"],[data-sky="sleet"]):not(
+        :is([data-sky="showers"],[data-sky="rain"],[data-sky="storm"],[data-sky="snow"],[data-sky="sleet"]) ~ .daycard
+      )) .sf-scene {
+    --st-compat-timing:2.8s ease-in-out infinite;
+  }
+  /* A hovered or focused instrument takes the place of idle motion. */
+  html[data-motion-renderer="limited"] #daycards:has(> .daycard:is(:hover,:focus-within)) > .daycard:not(:is(:hover,:focus-within)) .sf-scene,
+  html[data-motion-renderer="limited"] #desk:has(#gauges > .gauge:is(:hover,:focus-within) .wx-icon:not(.wx-unavailable)) #daycards .sf-scene {
+    --st-compat-timing:initial!important;
+  }
+  /* Reserve the second idle animation for lightning when storms are forecast. */
+  html[data-motion-renderer="limited"] #daycards:has(> [data-sky="storm"])
+    > .daycard:not(:is(:first-child,:hover,:focus-within)) .sf-scene { --st-compat-timing:initial!important; }
+  /* Undefined timing leaves the inactive scenes static. Each condition moves one layer. */
+  html[data-motion-renderer="limited"] #daycards .sunny:not(.night) .sf-sun { animation:st-compat-sun var(--st-compat-timing)!important; }
+  html[data-motion-renderer="limited"] #daycards :is(.sunny.night .sf-moon,:is(.partly,.cloudy) .sf-cloud,.fog .sf-fog,.wind .sf-wind-lines) {
+    animation:st-compat-drift var(--st-compat-timing)!important;
+  }
+  html[data-motion-renderer="limited"] #daycards :is(.sleet .sf-rainfall,.snow .sf-snowfall) {
+    animation:st-compat-precip var(--st-compat-timing)!important;
+  }
+  /* The shared forecast animation sets the active bolt. */
+  html[data-motion="full"][data-motion-renderer="limited"]:not([data-gauges-paused]) #desk.outlook-view #daycards[data-rain-motion] .storm .sf-lightning { opacity:.38; }
+  html[data-motion="full"][data-motion-renderer="limited"]:not([data-gauges-paused])
+    #desk.outlook-view #daycards[data-rain-motion] .daycard[data-storm-lit] .sf-lightning { opacity:.95; }
+}
+@keyframes st-compat-sun { 0%,100% { transform:rotate(-18deg); } 50% { transform:rotate(18deg) scale(1.12); } }
+@keyframes st-compat-drift { 0%,100% { transform:translateX(-7px); } 50% { transform:translateX(7px); } }
+@keyframes st-compat-precip { 0% { transform:translate(5px,-9px); opacity:.35; } 40%,65% { opacity:1; } 100% { transform:translate(-5px,10px); opacity:0; } }
 @keyframes st-sun-spin { to { transform:rotate(360deg); } }
 @keyframes st-sun-breathe { 50% { transform:scale(1.04); } }
 @keyframes st-cloud-drift { 0%,100% { transform:translate(-2px,0); } 50% { transform:translate(2px,-2px); } }

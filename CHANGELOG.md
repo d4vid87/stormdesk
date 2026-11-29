@@ -6,6 +6,12 @@ and the format loosely follows [Keep a Changelog](https://keepachangelog.com/en/
 Every release ships desktop installers (Linux `.deb`, Windows, macOS), an arm64 `.deb` for the
 Raspberry Pi, an Android APK, and the `ghcr.io/d4vid87/stormdesk` container image.
 
+## [4.13.3] - 2026-11-29
+
+### Fixed
+- Smooth out falling rain on Sky Theater forecast cards in the Linux AppImage and other Linux desktop builds that use WebKit compatibility rendering.
+- Make thunderstorm lightning flash briefly and in turn across forecast cards without interrupting the rain.
+
 ## [4.13.2] - 2026-11-29
 
 ### Fixed

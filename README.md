@@ -4,7 +4,7 @@
 
 **Your forecast. Your sky.** StormDesk opens with Observatory: a full-width row of ten aligned forecast cards, larger live gauges, hourly weather, and compact astronomy. The desktop view keeps everyday weather together, with deeper details in dialogs and a layout that reflows on smaller screens. The full [HookEcho](https://hookecho.io/) radar viewer and station history are one click away. Start with a location; connect a personal weather station when you’re ready. Free and open source, with no StormDesk account, ads, or subscription.
 
-[Open the app](https://app.mystormdesk.com/) · [Download 4.13.2](https://github.com/d4vid87/stormdesk/releases/tag/v4.13.2) · [Website](https://mystormdesk.com/) · [Setup & help](https://mystormdesk.com/help.html) · [Release notes](CHANGELOG.md)
+[Open the app](https://app.mystormdesk.com/) · [Download 4.13.3](https://github.com/d4vid87/stormdesk/releases/tag/v4.13.3) · [Website](https://mystormdesk.com/) · [Setup & help](https://mystormdesk.com/help.html) · [Release notes](CHANGELOG.md)
 
 [![StormDesk 4.13.1 animated demonstration of the Home alert panel, live gauge activity and theme selection](docs/stormdesk-4131-hero.gif)](https://mystormdesk.com/#watch)
 
@@ -12,7 +12,11 @@
 
 [Watch the 30-second narrated tour](https://mystormdesk.com/#watch) · [Download the video](https://github.com/d4vid87/stormdesk/releases/download/v4.13.1/stormdesk-4131-promo.mp4). The tour uses AI-generated narration; captions and a transcript are available on the website.
 
-### What’s new in 4.13.2
+### What’s new in 4.13.3
+
+Sky Theater rain falls more smoothly in the Linux AppImage, and thunderstorm cards light up with brief, staggered flashes. These effects are available with Full motion.
+
+### Desk controls and shared displays (4.13.2)
 
 - **Resize or hide panels and gauges** in Customize desk, with preferences saved separately for each screen.
 - **Share a read-only display** at `/public` on a desktop or Docker host without pairing.

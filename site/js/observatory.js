@@ -1,6 +1,7 @@
 // Reuse the live cards and their listeners; only their placement changes.
 import { initStatusCards } from './status-cards.js';
 import { initForecastDesk } from './forecast-desk.js';
+import { initForecastRain } from './forecast-rain.js';
 import { renderDayForecastRange } from './forecast-insights.js';
 import { styles, gaugeStyle, icon as gaugePreview } from './gauge-icons.js';
 import { settings, saveSettings, num, U, deg2compass, msToWind } from './app.js';
@@ -39,6 +40,7 @@ export function initObservatory() {
   forecast.innerHTML = '<div class="forecast-heading"><h2>10-day forecast</h2><span id="forecast-unit"></span></div><p class="observatory-note" id="forecast-coverage">Waiting for forecast</p><div class="forecast-columns" aria-hidden="true"><span>DAY</span><span></span><span>HIGH</span><span>LOW</span><span>RAIN</span></div>';
   forecast.append($('daycards'));
   left.append(forecast);
+  initForecastRain($('daycards'), desk);
   $('observatory-radar').append($('desk-radar'));
   const signals = $('observatory-signals');
   const alerts = document.querySelector('[data-panel="alerts"]');

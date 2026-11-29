@@ -43,7 +43,13 @@
 @media(prefers-reduced-motion:reduce){.wx-icon *,.wx-icon::before,.wx-icon::after{animation:none!important}}
 
 html:not([data-motion="full"]) .wx-icon *, html:not([data-motion="full"]) .wx-icon::before, html:not([data-motion="full"]) .wx-icon::after,
+html[data-motion-renderer="limited"] .wx-icon *, html[data-motion-renderer="limited"] .wx-icon::before, html[data-motion-renderer="limited"] .wx-icon::after,
 html[data-gauges-paused] .wx-icon *, html[data-gauges-paused] .wx-icon::before, html[data-gauges-paused] .wx-icon::after {animation:none!important}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-motion="full"][data-motion-renderer="limited"]:not([data-gauges-paused])
+    #gauges .gauge:is(:hover,:focus-within) .wx-icon:not(.wx-unavailable) > svg { animation:wx-compat-accent 2.2s ease-in-out infinite!important; }
+}
+@keyframes wx-compat-accent { 45% { transform:scale(1.23) rotate(-12deg); } }
 
 /* Share the live icon artwork and motion settings with the style chooser. */
 #gauge-style { display:flex; align-items:center; gap:12px; padding:7px 12px; border:1px solid color-mix(in srgb,var(--accent),var(--line) 65%); border-radius:12px; background:linear-gradient(120deg,color-mix(in srgb,var(--accent),var(--panel) 91%),var(--panel)); color:var(--text); box-shadow:inset 0 1px #ffffff0d,0 3px 12px #0002; font:inherit; text-align:left; cursor:pointer; }

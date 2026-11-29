@@ -29,8 +29,12 @@ export function motionLevel() {
 
 export function applyMotion() {
   const level = motionLevel();
-  if (document.documentElement.dataset.motion === level) return;
-  document.documentElement.dataset.motion = level;
+  const { dataset } = document.documentElement;
+  // The native compatibility renderer can repaint the entire window for each moving layer.
+  const renderer = window.__WD_SOFTWARE_RENDERER ? 'limited' : 'standard';
+  if (dataset.motionRenderer !== renderer) dataset.motionRenderer = renderer;
+  if (dataset.motion === level) return;
+  dataset.motion = level;
   window.dispatchEvent(new CustomEvent('wd:motion', { detail: level }));
 }
 
