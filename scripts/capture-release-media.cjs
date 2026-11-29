@@ -6,7 +6,7 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
-const STEM = 'stormdesk-4121';
+const STEM = 'stormdesk-4131';
 
 async function openCapture({viewport={width:1662,height:1164},recordVideo,baseURL}={}) {
   const server=http.createServer((req,res)=>{
@@ -29,9 +29,27 @@ async function openCapture({viewport={width:1662,height:1164},recordVideo,baseUR
   fc.forecast.hourly=fc.forecast.hourly.filter(h=>h.time>=now);
   fc.forecast.hourly.forEach((h,i)=>{h.icon=i<4?'partly-cloudy-day':i<8?'clear-night':'rainy';h.conditions=i<8?'Partly Cloudy':'Rain';h.precip_source='Demo forecast';});
   const obs=Array.from({length:672},(_,i)=>[now-(671-i)*900,1,2+Math.sin(i/9),4+Math.abs(Math.sin(i/11))*3,180+Math.sin(i/13)*40,3,1012+Math.sin(i/16)*2,22+Math.sin(i/8)*4,60+Math.sin(i/8)*12,20000,3,350,i%50===0?0.4:0,0,0,0,2.71,1,3]);
+  let alerts = [];
+  const sampleAlerts = [{
+    properties: {
+      event:'Severe Thunderstorm Warning', severity:'Severe', areaDesc:'Central Tarrant County, TX',
+      senderName:'StormDesk demo', sent:new Date(now*1000).toISOString(),
+      expires:new Date((now+2700)*1000).toISOString(),
+      description:'Sample bulletin. A thunderstorm in this demonstration is producing damaging wind gusts.',
+      instruction:'Move indoors and stay away from windows.',
+    },
+  }, {
+    properties: {
+      event:'Wind Advisory', severity:'Moderate', areaDesc:'Tarrant County, TX',
+      senderName:'StormDesk demo', expires:new Date((now+10800)*1000).toISOString(),
+      headline:'West winds 20 to 30 mph with gusts up to 45 mph.',
+      description:'Sample bulletin. Gusty winds may move unsecured outdoor items.',
+      instruction:'Secure loose outdoor items before winds increase.',
+    },
+  }];
   const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
-  const context=await browser.newContext({viewport,deviceScaleFactor:1,...(recordVideo?{recordVideo:{dir:recordVideo,size:viewport}}:{})});
-  await context.addInitScript(()=>{if(!localStorage.getItem('wd.settings'))localStorage.setItem('wd.settings',JSON.stringify({token:'demo-not-a-real-token',stationId:'1',deviceId:'1',deviceSerial:'ST-DEMO',serialDeviceId:'1',stationName:'Fort Worth · DEMO DATA',units:'imperial',theme:'dark',palette:'graphite',deskStyle:'observatory',gaugeStyle:'orbit',lat:32.75,lon:-97.33,deskRadar:false,nightDim:false,kioskCycleSec:0,eco:'off',nearbyRadius:0,notif:{enabled:false},motion:'full'}));});
+  const context=await browser.newContext({viewport,deviceScaleFactor:1,timezoneId:'America/Chicago',...(recordVideo?{recordVideo:{dir:recordVideo,size:viewport}}:{})});
+  await context.addInitScript(()=>{if(!localStorage.getItem('wd.settings'))localStorage.setItem('wd.settings',JSON.stringify({token:'demo-not-a-real-token',stationId:'1',deviceId:'1',deviceSerial:'ST-DEMO',serialDeviceId:'1',stationName:'Fort Worth · DEMO DATA',units:'imperial',theme:'dark',palette:'graphite',deskStyle:'observatory',gaugeStyle:'orbit',lat:32.75,lon:-97.33,deskRadar:false,nightDim:false,kioskCycleSec:0,eco:'off',nearbyRadius:0,speakAlerts:false,webNotif:false,notif:{severe:false,wind:false,lightning:false},motion:'full'}));});
   await context.routeWebSocket('wss://ws.weatherflow.com/**',ws=>ws.onMessage(()=>ws.send(JSON.stringify({type:'rapid_wind',ob:[now,3.2,190]}))));
   await context.route('**/*',async route=>{
     const u=new URL(route.request().url());let body;
@@ -41,6 +59,8 @@ async function openCapture({viewport={width:1662,height:1164},recordVideo,baseUR
       else if(u.pathname.includes('observations/stn'))body={obs:[{...fc.current_conditions,timestamp:now}]};
       else body={stations:[{station_id:1,name:'Fort Worth · DEMO DATA',latitude:32.75,longitude:-97.33,devices:[{device_id:1,device_type:'ST',serial_number:'ST-DEMO'}]}]};
     } else if(u.hostname==='air-quality-api.open-meteo.com')body={hourly:{time:[new Date(now*1000).toISOString()],us_aqi:[32],pm2_5:[4.2]}};
+    else if(u.hostname==='api.weather.gov' && u.pathname==='/alerts/active')
+      return route.fulfill({json:{features:alerts},headers:{'Cache-Control':'no-store'}});
     else if(u.hostname==='api.weather.gov')body={features:[],properties:{periods:[]}};
     else if(u.hostname.includes('open-meteo.com'))body={hourly:{time:[]},daily:{time:[],precipitation_sum:[],sunshine_duration:[]}};
     else if(u.origin===origin&&u.pathname==='/history/tuples')body={obs};
@@ -62,13 +82,33 @@ async function openCapture({viewport={width:1662,height:1164},recordVideo,baseUR
     document.querySelector('.tab[data-section="desk"]').click();
   });
   const close=async()=>{await context.close();await browser.close();await new Promise(resolve=>server.close(resolve));};
-  return {page,context,browser,origin,errors,reset,close,forecast:fc,videoStartedAt};
+  const setAlerts = async (show = true) => {
+    alerts = show ? sampleAlerts : [];
+    await page.evaluate(async () => (await import('./js/desk.js')).refreshAlerts());
+    await page.locator('#hero-alerts').waitFor({state:show ? 'visible' : 'hidden'});
+  };
+  const showActivity = async () => {
+    await page.evaluate(async () => {
+      const { publishObservation } = await import('./js/api.js');
+      const { renderRapid, onStrike } = await import('./js/signals.js');
+      const now = () => Math.floor(Date.now()/1000);
+      publishObservation([now(),0,3,7,270,3,1013,22.2,68,0,4,520,0,0,null,0,2.71,1,2.1]);
+      renderRapid(2,270,now());
+      await new Promise(resolve => setTimeout(resolve,1100));
+      const at = now();
+      publishObservation([at,0,3,7,270,3,1013,22.2,68,0,4,520,.9,1,null,0,2.71,1,3]);
+      renderRapid(13,270,at);
+      onStrike([at,7.4,100]);
+    });
+    await page.waitForFunction(() => document.querySelectorAll('#gauges [data-weather-active]').length === 3);
+  };
+  return {page,context,browser,origin,errors,reset,close,setAlerts,showActivity,forecast:fc,videoStartedAt};
 }
 module.exports={openCapture,ROOT,STEM};
 
 async function capture() {
   const c=await openCapture(),p=c.page;
-  const out=path.join(ROOT,'shots','release-4121');fs.mkdirSync(out,{recursive:true});
+  const out=path.join(ROOT,'shots','release-4131');fs.mkdirSync(out,{recursive:true});
   const manifest=[];
   const shot=async(name,locator)=>{
     const file=`${STEM}-${name}.jpg`,dest=path.join(ROOT,'docs',file);
@@ -102,6 +142,12 @@ async function capture() {
     await c.reset();await p.setViewportSize({width:390,height:844});await p.waitForTimeout(500);await shot('mobile');
     await p.setViewportSize({width:1662,height:1164});await c.reset();
     await p.locator('.tab[data-section="lab"]').click();await p.waitForTimeout(14000);await shot('radar');
+    await c.reset();
+    await c.setAlerts(); await c.showActivity();
+    await shot('alert-activity');
+    await p.locator('#home-alert-details').click();
+    await shot('alert-drawer');
+    assert.deepEqual(c.errors, []);
     fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({files:manifest,errors:c.errors},null,2));
     console.log(JSON.stringify({files:manifest,errors:c.errors},null,2));
   } finally { await c.close(); }

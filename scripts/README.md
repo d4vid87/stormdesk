@@ -52,20 +52,18 @@ The matching `stormdesk-4110-promo.mp4` is a 30-second, 1920×1080 H.264/AAC vid
 
 The 4.11.0 narration was generated locally with the preexisting [Kokoro-82M v1.0 ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) model (Apache-2.0), voice `af_heart`, using `kokoro-onnx` 0.6.1 (MIT). It is disclosed as AI-generated, with no cloned personal voice. The source speech was normalized to −16.07 LUFS / −1.50 dBTP. Video duration, full decode, faststart order, media dimensions, browser playback, and visible captions were verified; no human headphone audition was performed.
 
-### Current release media · 4.12.1
+### Current release media · 4.13.1
 
-The website and README now use `stormdesk-4121-*` captures of the actual app, mirrored in `docs/` and `marketing/images/`. Captured November 18, 2026, the set shows Weather, Radar, History, Settings, Appearance, all five gauge styles, representative themes, the twenty-theme picker, Customize desk and its layout controls. Desktop captures are 1662×1164, mobile is 390×844, gauge strips are 1646×120, and the social poster is 1200×630. Weather and History use isolated demo fixtures; no private station settings or credentials appear. The HookEcho KFWS capture near Fort Worth is real radar recorded around 2:58 PM CST that day, separate from the demo readings and not current weather.
+The website and README use the `stormdesk-4131-*` captures mirrored in `docs/` and `marketing/images/`. The new set includes the weather alert drawer and rain, wind and lightning gauges responding to simulated station reports, alongside Weather, Radar, History, Settings, layouts, themes and instrument styles. Fort Worth readings and bulletins are demo fixtures. HookEcho footage shows the actual viewer recorded separately.
 
-Reproduce the screenshots and hero from a local working checkout with Playwright available:
+With Playwright, Chromium and FFmpeg available, run these from the repository root:
 
 ```sh
 NODE_PATH=/path/to/playwright/node_modules node scripts/capture-release-media.cjs
 NODE_PATH=/path/to/playwright/node_modules node scripts/capture-release-hero.cjs
 NODE_PATH=/path/to/playwright/node_modules node scripts/capture-release-social.cjs
+NODE_PATH=/path/to/playwright/node_modules node scripts/capture-release-promo.cjs
+uv run --with kokoro-onnx==0.6.1 --python 3.12 python scripts/build-release-promo.py
 ```
 
-These scripts launch a temporary local server and an isolated browser and use `.github/ci/fixture.js` for deterministic demo readings. The current clock remains real. The `stormdesk-4121-hero.gif` is a 13.67-second, 960×672 loop (6 fps, about 7.1 MiB) showing actual Customize desk interactions. The matching `stormdesk-4121-promo.mp4` is a 30-second, 1920×1080 H.264/AAC tour with English WebVTT captions, AI-generated narration and a website transcript. It demonstrates the layout picker, moving gauges and menus, changing themes and full HookEcho radar. GitHub's release includes a downloadable copy of the video. The website keeps playback controls, a caption track and a still-image fallback for the hero when reduced motion is requested.
-
-Record the narrated tour with `scripts/capture-release-promo.cjs`, then run `scripts/build-release-promo.py`. The build uses FFmpeg and the optional `kokoro-onnx==0.6.1` media environment, not new app dependencies; point `KOKORO_MODEL_DIR` at an existing local Kokoro-82M ONNX/tokenizer/voice directory if needed. The `af_heart` AI voice is disclosed on the website, and the script keeps the transcript and WebVTT in sync. The final video is exactly 30.000 seconds at 30 fps with 48 kHz AAC audio and faststart, about 3.8 MiB.
-
-The 4.12.1 video passed full decode, duration/codec/faststart checks and browser playback with all nine English caption cues visible. Measured audio is −16.38 LUFS / −1.50 dBTP. The website preview controls and all seven updated pages were checked at desktop and phone widths without horizontal overflow. No human headphone audition was performed.
+The 960×672 GIF has a still fallback for reduced motion on the website. The 30-second, 1080p MP4 includes English WebVTT captions and uses locally generated Kokoro `af_heart` narration. Set `KOKORO_MODEL_DIR` to an existing local Kokoro-82M model directory if needed. Test the same alert and gauge flows interactively with `python scripts/serve-design-preview.py 8141` and open `http://127.0.0.1:8141/?demo=alerts#desk`.

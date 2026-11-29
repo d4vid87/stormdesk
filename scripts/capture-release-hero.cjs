@@ -1,28 +1,23 @@
-// Record real customization actions, then build the website's small looping GIF.
+// Record Home alerts and gauge activity for the website's looping GIF.
 const fs = require('node:fs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {openCapture, ROOT, STEM} = require('./capture-release-media.cjs');
 (async()=>{
-  const out=path.join(ROOT,'shots/release-4121/hero');fs.mkdirSync(out,{recursive:true});
+  const out=path.join(ROOT,'shots/release-4131/hero');fs.mkdirSync(out,{recursive:true});
   const c=await openCapture({recordVideo:out}),p=c.page;
   const start=(Date.now()-c.videoStartedAt)/1000;
   const pause=ms=>p.waitForTimeout(ms);
   try {
-    await pause(1000);
-    await p.locator('#desk-customize').click();await pause(1100);
-    await p.getByLabel('Arrange',{exact:true}).selectOption('gauges');await pause(400);
-    await p.getByLabel('Move Wind earlier',{exact:true}).click();await pause(350);
-    await p.getByLabel('Move Wind earlier',{exact:true}).click();await pause(800);
-    await p.getByLabel('Navigation location',{exact:true}).selectOption('left');
-    await p.getByRole('button',{name:'Done',exact:true}).click();await pause(1400);
-    await p.locator('#desk-customize').click();await p.locator('[data-customize-tab="themes"]').click();await pause(1200);
-    await p.locator('[data-theme-choice="abyss"]').click();await pause(700);
-    await p.getByRole('button',{name:'Done',exact:true}).click();await pause(1400);
-    await p.locator('#desk-customize').click();await p.locator('[data-customize-tab="themes"]').click();
-    await p.locator('[data-theme-choice="copper"]').click();await pause(600);
-    await p.getByRole('button',{name:'Done',exact:true}).click();await pause(1400);
-    await c.reset();await pause(1300);
+    await pause(700);
+    await c.setAlerts(); await pause(2100);
+    await p.locator('#home-alert-details').click(); await pause(3100);
+    await p.getByRole('button',{name:'Close weather alerts'}).click();
+    await c.showActivity(); await pause(2800);
+    await p.locator('#desk-customize').click();
+    await p.locator('[data-customize-tab="themes"]').click();
+    await p.locator('[data-theme-choice="abyss"]').click(); await pause(1250);
+    await p.getByRole('button',{name:'Done',exact:true}).click(); await pause(900);
     const duration=(Date.now()-c.videoStartedAt)/1000-start;
     const video=p.video(),filename=await video.path();await c.close();
     fs.writeFileSync(path.join(out,'recording.json'),JSON.stringify({filename,start,duration,errors:c.errors},null,2));
