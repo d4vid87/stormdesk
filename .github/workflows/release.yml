@@ -246,8 +246,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: |
-          for tag in "${{ github.ref_name }}" latest; do
-            docker buildx imagetools create -t "ghcr.io/${{ github.repository }}:$tag" \
-              "ghcr.io/${{ github.repository }}:${{ github.ref_name }}-amd64" \
-              "ghcr.io/${{ github.repository }}:${{ github.ref_name }}-arm64"
-          done
+          docker buildx imagetools create -t "ghcr.io/${{ github.repository }}:${{ github.ref_name }}" \
+            "ghcr.io/${{ github.repository }}:${{ github.ref_name }}-amd64" \
+            "ghcr.io/${{ github.repository }}:${{ github.ref_name }}-arm64"

@@ -105,11 +105,13 @@ try {
     await request('/config', { method: 'PUT', body: { _rev: config._rev || 0, settings: {
       haUrl: 'http://127.0.0.1:' + upstream.address().port, haToken: 'fake-test-token',
     } } });
-    cacheOwner = request('/ha/states');
+    cacheOwner = request('/ha/states', { headers: { Connection: 'close' } });
     await Promise.race([readyUpstream, cacheOwner.then(() => { throw new Error('Expected a local upstream request'); })]);
     const started = performance.now();
+    // These probes measure server workers, so give each one its own connection.
+    const probe = path => request(path, { headers: { Connection: 'close' } });
     const overlapping = await Promise.race([
-      Promise.all([request('/ha/states'), request('/ha/states'), request('/ha/states'), request('/config')]),
+      Promise.all([probe('/ha/states'), probe('/ha/states'), probe('/ha/states'), probe('/config')]),
       pause(750).then(() => null),
     ]);
     assert.ok(overlapping, 'slow upstream exhausted the HTTP worker pool');
