@@ -91,7 +91,7 @@ function apply(j) {
 
   const w = j.rapid_wind;
   if (fresh(w) && w.ob) {
-    renderRapid(w.ob[1], w.ob[2]);
+    renderRapid(w.ob[1], w.ob[2], w.ob[0]);
     const el = document.getElementById('ws-state');
     if (el) { el.textContent = 'live · local UDP'; el.className = 'ok'; }
   }

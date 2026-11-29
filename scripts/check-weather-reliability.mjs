@@ -13,14 +13,15 @@ let place = { lat: 35, lon: -97 }, payload, response;
 const nodes = new Map();
 const context = vm.createContext({
   ...weather, Date: class extends Date { static now() { return now; } },
-  settings: () => place, coords: () => place,
+  settings: () => place, coords: () => place, alertContext: () => JSON.stringify(place), alertRevision: () => 0,
+  activeAlerts: features => features,
   $: id => { if (!nodes.has(id)) nodes.set(id, {}); return nodes.get(id); },
   api: { nowcast: async () => payload, alerts: () => response },
   notify: n => notices.push(n), renderHeroAlerts: (...args) => rendered.push(args),
   window: { dispatchEvent: e => events.push(e) }, CustomEvent: class { constructor(type, data) { this.type = type; Object.assign(this, data); } },
   stamp: () => {}, setStorm: () => {}, syncSpokenAlerts: () => {}, dismissStale: () => {},
 });
-vm.runInContext(functionSource('intel.js', 'refreshNowcast') + '\n' + functionSource('desk.js', 'refreshAlerts'), context);
+vm.runInContext('let alertRequest = 0;\n' + functionSource('intel.js', 'refreshNowcast') + '\n' + functionSource('desk.js', 'refreshAlerts'), context);
 const forecast = (minutes, precipitation) => ({ minutely_15: {
   time: minutes.map(m => new Date(now + m * 60000).toISOString()), precipitation,
 } });

@@ -12,13 +12,14 @@ fc.current_conditions.wind_gust = 150;
 fc.forecast.daily[0].air_temp_low = 0;
 fc.forecast.hourly[0].conditions = 'Snow';
 window.fixtureForecast = fc;
-localStorage.setItem('wd.settings', JSON.stringify({stationSource:'ecowitt',stationName:'Test station',lat:32.75,lon:-97.33,units:'imperial',deskRadar:false,eco:'off',motion:'off'}));
+localStorage.setItem('wd.settings', JSON.stringify({stationSource:'ecowitt',stationName:'Test station',lat:32.75,lon:-97.33,units:'imperial',deskRadar:false,stormAuto:true,eco:'off',motion:'off'}));
 localStorage.setItem('wd.setupComplete', '1');
 localStorage.setItem('wd.cache.forecast:ecowitt::32.75:-97.33:imperial::auto:["","","","",""]',JSON.stringify(fc));
 window.requests = [];
 window.fetch = async (input) => {
   const url = new URL(input, location.href); requests.push(url.href);
-  const reply = j => new Response(JSON.stringify(j), {headers:{'Content-Type':'application/json'}});
+  const reply = j => new Response(JSON.stringify(j), {headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+  if(url.pathname === '/alerts/active') return window.failAlerts ? new Response('{}',{status:503}) : reply({features:window.alertFixture || []});
   if(url.pathname.endsWith('sites.json')) return reply([]);
   if(url.pathname === '/history/tuples') {
     if(window.failHistory && +url.searchParams.get('to') < now - 180*86400) return new Response('{}',{status:503});
@@ -44,7 +45,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const profile = await mkdtemp(join(tmpdir(),'stormdesk-weather-'));
 try {
   await mkdir(join(root,'shots'),{recursive:true});
-  for(const size of ['1280,900','412,915']) {
+  for(const size of ['1280,900','996,1132','412,915']) {
     const browser = spawn(process.env.CHROME || 'chromium', ['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
       '--user-data-dir='+join(profile,size),'--remote-debugging-port=0','about:blank']);
     let errors = '', socket;
@@ -86,5 +87,5 @@ try {
       if (browser.exitCode == null) { browser.kill(); await closed; }
     }
   }
-  console.log('Weather UI: saved boot, lazy analysis, reading sources, model coverage, history comparisons and warning radar actions passed at desktop/mobile sizes.');
+  console.log('Weather UI: saved boot, lazy analysis, reading sources, model coverage, history comparisons, Home alert details, radar opt-in and gauge events passed at three viewport sizes.');
 } finally { server.close(); await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100}); }

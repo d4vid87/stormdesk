@@ -101,6 +101,11 @@ const priorTheme=prior.theme==='light'&&['solarized','contrast'].includes(prior.
 const selectedTheme=captureTheme||priorTheme;
 const appearance=Object.fromEntries(['deskLayout','deskStyle','deskMatchGauges','gaugeStyle'].filter(key=>Object.hasOwn(prior,key)).map(key=>[key,prior[key]]));
 localStorage.setItem('wd.settings',JSON.stringify({...appearance,token:'demo-not-a-real-token',stationId:'1',deviceId:'1',stationName:'Fort Worth · DEMO DATA',lat:32.75,lon:-97.33,units:'imperial',theme:['light','solarized-light','contrast-light'].includes(selectedTheme)?'light':selectedTheme==='auto'?'auto':'dark',palette:['blue','light','auto'].includes(selectedTheme)?'':selectedTheme.replace(/-light$/,''),deskRadar:new URLSearchParams(location.search).get('view')==='radar',eco:'off',motion:new URLSearchParams(location.search).get('motion')||'auto',nightDim:false,kioskCycleSec:0,nearbyRadius:0,speakAlerts:false,webNotif:false}));
+let demoAlerts = /[?&]demo=alerts(?:&|$)/.test(location.search) ? [{
+ properties:{event:'Wind Advisory',severity:'Moderate',areaDesc:'Tarrant County, TX',senderName:'StormDesk demo',
+ headline:'West winds 20 to 30 mph with gusts up to 45 mph.',description:'Sample bulletin. Gusty winds may move unsecured outdoor items.',
+ instruction:'Secure loose outdoor items before winds increase.',expires:new Date((now+10800)*1000).toISOString()}
+}] : null;
 const realFetch=window.fetch.bind(window);
 window.fetch=async (input,options)=>{
  const u=new URL(typeof input==='string'?input:input.url,location.href);
@@ -110,6 +115,8 @@ window.fetch=async (input,options)=>{
   else if(u.pathname.includes('observations/device'))body={obs:observations};
   else if(u.pathname.includes('observations/stn'))body={obs:[{...fc.current_conditions,timestamp:now}]};
   else body={stations:[{station_id:1,name:'Fort Worth · DEMO DATA',latitude:32.75,longitude:-97.33,devices:[{device_id:1,device_type:'ST'}]}]};
+ }else if(u.hostname==='api.weather.gov'&&u.pathname==='/alerts/active'&&demoAlerts) {
+  return new Response(JSON.stringify({features:demoAlerts}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
  }else if(u.hostname==='api.weather.gov')body={_provenance:'DEMO DATA · no illustrative alerts',features:[],properties:{cwa:'FWD',periods:[],observationStations:'https://api.weather.gov/gridpoints/FWD/80,100/stations'}};
  else if(u.hostname.includes('open-meteo.com'))body=modelDemo(u);
  else if(u.hostname==='mapservices.weather.noaa.gov'){
@@ -132,7 +139,44 @@ window.fetch=async (input,options)=>{
 };
 window.WebSocket=class extends EventTarget {constructor(){super();this.readyState=0;}close(){}send(){}};
 window.EventSource=class extends EventTarget {close(){}};
-addEventListener('load',()=>{document.body.dataset.capture='demo';});
+addEventListener('load',async ()=>{
+ document.body.dataset.capture='demo';
+ if (!demoAlerts) return;
+ const { refreshAlerts } = await import('./js/desk.js');
+ const { publishObservation } = await import('./js/api.js');
+ const { renderRapid, onStrike } = await import('./js/signals.js');
+ const controls = document.createElement('section');
+ controls.setAttribute('aria-label','Sample weather controls');
+ controls.style.cssText = 'position:fixed;z-index:999;right:8px;bottom:8px;max-width:calc(100vw - 16px);padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px';
+ const panel = document.createElement('details');
+ const summary = document.createElement('summary');
+ summary.textContent = 'Demo weather controls';
+ panel.append(summary);
+ const button = (label, action) => {
+   const el = document.createElement('button');
+   el.type = 'button'; el.textContent = label; el.onclick = action;
+   el.style.cssText = 'margin:4px 4px 0 0;padding:7px;cursor:pointer';
+   panel.append(el);
+ };
+ const time = () => Math.floor(Date.now()/1000);
+ const sample = (at, wet) => {
+   const obs = [...observations.at(-1)];
+   obs[0]=at; obs[12]=wet ? .9 : 0; obs[13]=wet ? 1 : 0; obs[18]=wet ? 3 : 2.1;
+   publishObservation(obs);
+ };
+ const advisory = demoAlerts[0];
+ button('Sample advisory', () => { demoAlerts=[advisory]; refreshAlerts(); });
+ button('Sample warning', () => {
+   demoAlerts=[advisory, {properties:{event:'Severe Thunderstorm Warning',severity:'Severe',areaDesc:'Central Tarrant County, TX',
+    senderName:'StormDesk demo', description:'Sample bulletin. A thunderstorm in the example area is producing damaging wind gusts.',
+    instruction:'Move indoors and stay away from windows.',expires:new Date((time()+2700)*1000).toISOString()}}];
+   refreshAlerts();
+ });
+ button('Simulate rain', () => { sample(time(), false); setTimeout(() => sample(time(), true), 1100); });
+ button('Simulate wind', () => { renderRapid(2,270,time()); setTimeout(() => renderRapid(13,270,time()), 1100); });
+ button('Simulate lightning', () => onStrike([time(),7.4,100]));
+ controls.append(panel); document.body.append(controls);
+});
 '''
     (target/'capture-demo.js').write_text(fixture)
     html=(target/'index.html').read_text().replace('<head>','<head><script src="capture-demo.js"></script>',1)

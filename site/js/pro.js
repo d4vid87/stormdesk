@@ -6,6 +6,7 @@ import { forecast as deskForecast, severeAlerts, cacheContext } from './desk.js'
 import * as icon from './icons.js';
 import { readingInfo, modelAgreement } from './weather-context.js';
 import { gaugeIcon } from './gauge-icons.js';
+import { recentGaugeStrike } from './gauge-activity.js';
 import { fieldInstrument } from './field-instruments.js';
 import { initLayout } from './layout.js';
 import { normalToday } from './almanac.js';
@@ -493,7 +494,7 @@ function renderGauges(fc) {
   const windMax = metric ? 60 : 40;
   gauge('g-wind', {
     face: 'compass', deg: c.wind_direction, frac: c.wind_avg / windMax,
-    value: c.wind_avg, unit: U.wind(),
+    value: c.wind_avg, unit: `${U.wind()} avg`,
     sub: `1h gust ${num(c.wind_gust)} · ${deg2compass(c.wind_direction)}`,
   });
 
@@ -554,15 +555,26 @@ function renderLightning(c = {}) {
   const recent = history.filter((o) => o[I.time] >= now - 10800 && Number.isFinite(o[I.strikes]));
   const count = c.lightning_strike_count_last_3hr ?? (recent.length ? recent.reduce((n, o) => n + o[I.strikes], 0) : null);
   const hit = recent.filter((o) => o[I.strikes] > 0 && Number.isFinite(o[I.strikeDist])).at(-1);
-  const distance = c.lightning_strike_last_distance ?? hit?.[I.strikeDist];
+  const strike = recentGaugeStrike();
+  const distance = Number.isFinite(strike?.km) ? strike.km * (settings().units === 'metric' ? 1 : .621371)
+    : strike ? null : c.lightning_strike_last_distance ?? hit?.[I.strikeDist];
+  const none = !strike && count === 0;
   const max = settings().units === 'metric' ? 50 : 30;
   gauge('g-ltg', { face: 'dial', min: 0, max, frac: distance / max,
-    value: count === 0 ? null : distance, count,
-    available: Number.isFinite(count) || Number.isFinite(distance),
-    text: count === 0 ? 'None' : '--', fmt: (x) => `${num(x)} ${U.dist()}`,
-    unit: count === 0 ? 'No strikes reported' : 'Last strike distance',
-    sub: count == null ? 'Lightning data unavailable' : `${num(count)} strikes · last 3h` });
+    value: none ? null : distance, count,
+    available: !!strike || Number.isFinite(count) || Number.isFinite(distance),
+    text: none ? 'None' : '--', fmt: (x) => `${num(x, strike ? 1 : 0)} ${U.dist()}`,
+    unit: none ? 'No strikes reported' : 'Last strike distance',
+    sub: strike && !count ? 'New strike reported' : count == null ? 'Lightning data unavailable' : `${num(count)} strikes · last 3h` });
 }
+
+function renderStrikeEvent() {
+  if (!document.hidden && recentGaugeStrike()) renderLightning(deskForecast()?.current_conditions);
+}
+window.addEventListener('wd:gauge-strike-expired', () => renderLightning(deskForecast()?.current_conditions));
+window.addEventListener('wd:ws-strike', renderStrikeEvent);
+window.addEventListener('wd:obs', renderStrikeEvent);
+document.addEventListener('visibilitychange', renderStrikeEvent);
 
 const uvWord = (v) => (v == null ? 'Reading unavailable' : v >= 11 ? 'Extreme' : v >= 8 ? 'Very high' : v >= 6 ? 'High' : v >= 3 ? 'Moderate' : 'Low');
 
@@ -710,7 +722,7 @@ function renderLocal(o) {
   const avg = w(o[I.windAvg]), gust = w(o[I.windGust]), dir = o[I.windDir];
   gauge('g-wind', {
     face: 'compass', deg: dir, frac: avg / windMax,
-    value: avg, unit: U.wind(), sub: `gust ${num(gust)} · ${deg2compass(dir)}`,
+    value: avg, unit: `${U.wind()} avg`, sub: `gust ${num(gust)} · ${deg2compass(dir)}`,
   });
 
   const rain = r(o[I.dayRain]);

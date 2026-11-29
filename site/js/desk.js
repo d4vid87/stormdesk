@@ -4,6 +4,7 @@ import { wx } from './icons.js';
 import { settings, coords, configured, hasSource, hasLocation, U, num, timeStr, dayStr, notify, dismissStale, every, stamp, store, load, setStorm } from './app.js';
 import { syncSpokenAlerts } from './app.js';
 import { forecastTime } from './weather-context.js';
+import { alertContext, alertRevision, activeAlerts, renderHeroAlerts } from './storm-watch.js';
 
 // Last-good copies of the two payloads the Desk can't render without. An outage that spans a
 // reload would otherwise leave the whole page at `--`; in-session failures already keep the DOM.
@@ -52,42 +53,6 @@ const ICON = {
   'thunderstorm': '⛈️', 'windy': '💨',
 };
 export const icon = (k) => wx(k, 20, true) || ICON[k] || '·';
-
-// The banner remains visible for loading, clear, active and unavailable states.
-// Build feed text with textContent, including alert titles supplied by the provider.
-export function renderHeroAlerts(feats, status = '') {
-  const box = $('hero-alerts');
-  if (!box) return;
-  box.hidden = false;
-  box.replaceChildren();
-  const rank = { Extreme: 3, Severe: 2, Moderate: 1, Minor: 0 };
-  const sorted = (feats || []).slice().sort((a, b) => (rank[b.properties?.severity] || 0) - (rank[a.properties?.severity] || 0));
-  box.dataset.severity = sorted[0]?.properties?.severity || '';
-  box.dataset.state = status ? 'unavailable' : feats == null ? 'loading' : sorted.length ? 'active' : 'clear';
-  const heading = document.createElement('div');
-  heading.className = 'alert-heading';
-  const title = document.createElement('strong');
-  title.textContent = 'WEATHER ALERTS';
-  const text = document.createElement('span');
-  text.className = 'alert-summary';
-  text.textContent = status || (feats == null ? 'Waiting for weather alerts' : sorted.length
-    ? sorted.map((f) => f.properties?.event || 'Weather alert').join(' · ') : 'No active watches, warnings or advisories');
-  heading.append(title, text);
-  const link = document.createElement('button');
-  link.type = 'button';
-  link.textContent = 'View alerts →';
-  link.onclick = () => {
-    const alerts = $('alerts');
-    for (let node = alerts?.parentElement; node; node = node.parentElement) {
-      if (node.tagName === 'DETAILS') node.open = true;
-    }
-    alerts?.scrollIntoView({ behavior: 'auto', block: 'center' });
-    alerts?.setAttribute('tabindex', '-1');
-    alerts?.focus({ preventScroll: true });
-  };
-  link.hidden = !sorted.length;
-  box.append(heading, link);
-}
 
 export async function refreshDesk() {
   const timingStarted = performance.now();
@@ -169,27 +134,29 @@ function renderTenDay(daily = []) {
     </div>`).join('');
 }
 
+let alertRequest = 0;
 export async function refreshAlerts() {
   if (coords().lat == null) return;
-  const requestedPlace = JSON.stringify(coords());
+  const requestedPlace = alertContext();
+  const request = ++alertRequest, revision = alertRevision();
+  const current = () => request === alertRequest && revision === alertRevision() && requestedPlace === alertContext();
   let j;
-  try { j = await api.alerts(); }
+  try {
+    j = await api.alerts();
+    if (!Array.isArray(j?.features)) throw new Error('Invalid alert feed response');
+  }
   catch (error) {
-    if (requestedPlace !== JSON.stringify(coords())) return;
+    if (!current()) return;
     const unsupported = /^404\b/.test(error.message);
     const message = unsupported ? 'NWS alerts are available in the United States only' : 'Alert feed unavailable · check official sources';
-    renderHeroAlerts(null, message);
+    renderHeroAlerts(unsupported ? [] : null, message);
     window.dispatchEvent(new CustomEvent('wd:alerts-error', { detail: message }));
     $('alerts').textContent = unsupported ? `${message}. Worldwide forecasts remain available.`
       : 'Alert feed unavailable. Check official sources for current watches, warnings and advisories.';
     throw error;
   }
-  if (requestedPlace !== JSON.stringify(coords())) return;
-  const feats = (j.features || []).filter((f) => {
-    const p = f.properties;
-    return (!p.status || p.status === 'Actual') && p.messageType !== 'Cancel'
-      && (!p.ends && !p.expires || Date.parse(p.ends || p.expires) > Date.now());
-  });
+  if (!current()) return;
+  const feats = activeAlerts(j.features);
   renderHeroAlerts(feats);
   window.dispatchEvent(new CustomEvent('wd:alerts', { detail: feats }));
   $('alerts').innerHTML = feats.length
@@ -300,7 +267,7 @@ if (location.search.includes('selftest')) {
   renderHeroAlerts([{ properties: { event: '<img src=x onerror=alert(1)> Advisory' } }]);
   console.assert(!$('hero-alerts').querySelector('img'), 'desk: banner treats feed text as text');
   renderHeroAlerts(null, 'Alert feed unavailable');
-  console.assert($('hero-alerts').textContent.includes('unavailable') && !$('hero-alerts').textContent.includes('No active'), 'desk: failed feed never reports clear');
+  console.assert($('home-alert-summary').textContent.includes('unavailable') && !$('hero-alerts').textContent.includes('No active'), 'desk: failed feed never reports clear');
   renderHeroAlerts([]);
   console.assert(!$('hero-alerts').hidden && $('hero-alerts').dataset.state === 'clear', 'desk: clear banner remains visible');
 }

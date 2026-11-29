@@ -1,6 +1,6 @@
 import '../js/boot.js';
-import { notifHistory } from '../js/app.js';
-import { forecast } from '../js/desk.js';
+import { notifHistory, saveSettings, settings, sharedSettings } from '../js/app.js';
+import { forecast, refreshAlerts } from '../js/desk.js';
 import { refreshBoards } from '../js/boards.js';
 import { chart } from '../js/charts.js';
 const $ = id => document.getElementById(id);
@@ -81,15 +81,69 @@ try {
   check($('history-comparison-status').textContent.includes('Comparison unavailable'), 'Missing earlier history has an explicit error');
   check($('snapshot-temp').textContent !== '—', 'Comparison failure preserves primary period');
   window.failHistory=false;
-  dispatchEvent(new CustomEvent('wd:alerts',{detail:[{properties:{event:'Tornado Warning',description:'Take shelter',severity:'Extreme'},geometry:{type:'Polygon',coordinates:[[[-98,35],[-97,35],[-97,36],[-98,35]]]}}]}));
-  $('radar-banner-details').click();
-  check($('radar-alert-dialog').textContent.includes('Take shelter'), 'Warning instructions are readable');
-  $('radar-alert-list').querySelector('button').click();
-  check(!$('radar-alert-dialog').open && $('lab').classList.contains('active'), 'Warning action opens radar');
-  check($('lab-frame').src.includes('-97.5,35.5,7'), 'Radar centers the warning geometry');
   document.querySelector('.tab[data-section="desk"]').click();
   $('desk').scrollTop = 0;
+  const readAlerts = $('home-alert-details'), drawer = $('radar-alert-dialog');
+  const alert = {
+    properties: {event:'Tornado Warning', headline:'Warning for test county',
+      description:'A complete weather bulletin. <img src=x onerror=alert(1)>', instruction:'Take shelter.',
+      severity:'Extreme', senderName:'Test weather service', areaDesc:'Test County', expires:new Date(Date.now()+600000).toISOString()},
+    geometry:{type:'Polygon',coordinates:[[[-98,35],[-97,35],[-97,36],[-98,35]]]},
+  };
+  const advisory = {properties:{event:'Wind Advisory',description:'Gusty conditions.', severity:'Moderate'}};
+  window.alertFixture = [advisory];
+  await refreshAlerts();
+  readAlerts.click();
+  check(drawer.open && drawer.dataset.from === 'home' && drawer.textContent.includes('Gusty conditions.'), 'Home opens actual advisory details');
+  window.alertFixture = [advisory, alert, {properties:{event:'Expired alert',expires:new Date(0).toISOString()}}];
+  await refreshAlerts();
+  check(drawer.querySelector('article h3').textContent === 'Tornado Warning', 'Open drawer updates and prioritizes warning');
+  check(drawer.querySelectorAll('article').length === 2 && !drawer.querySelector('img'), 'Expired alert excluded and provider text stays inert');
+  check(drawer.textContent.includes('Take shelter.') && drawer.textContent.includes('Test weather service'), 'Complete instructions and issuing agency are readable');
+  check($('hero-alerts').textContent.includes('Take shelter.'), 'Home card shows official warning instructions');
+  check($('desk').classList.contains('active') && !$('desk-radar-frame').getAttribute('src') && !$('lab-frame').getAttribute('src'), 'Warning defaults to Home, including an old saved radar preference');
+  check(settings().warningRadarOptIn === false && !('warningRadarOptIn' in sharedSettings()), 'Warning radar requires an explicit screen-local opt-in');
+  const rect = drawer.getBoundingClientRect();
+  check(rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight + 1, 'Alert drawer fits its viewport');
+  drawer.querySelector('form button').click(); await wait();
+  check(!drawer.open && document.activeElement === readAlerts, 'Closing the panel restores focus to Read alert');
+  check(!drawer.open && $('desk').classList.contains('active'), 'Warning does not auto-open the popup or switch to Radar');
+  saveSettings({warningRadarOptIn:true, deskRadar:false});
+  check(!$('desk-radar').hidden, 'Explicit opt-in can reveal desk radar during the warning');
+  saveSettings({warningRadarOptIn:false});
+  check($('desk-radar').hidden, 'Disabling warning radar restores forecast view');
+  readAlerts.click();
+  drawer.querySelector('.alert-radar-action').click();
+  check(!drawer.open && $('lab').classList.contains('active'), 'Explicit alert action opens radar');
+  check($('lab-frame').src.includes('-97.5,35.5,7'), 'Radar centers the warning geometry');
+  $('radar-banner-details').click();
+  check(drawer.open && drawer.querySelectorAll('article').length === 1, 'Radar warning reader retains warning-only scope');
+  drawer.close(); await wait();
+  document.querySelector('.tab[data-section="desk"]').click();
+  window.alertFixture = [];
+  await refreshAlerts();
+  check($('hero-alerts').dataset.state === 'clear', 'A successful empty result clears the alert');
+  window.failAlerts = true;
+  await refreshAlerts().catch(() => {});
+  check($('hero-alerts').dataset.state === 'unavailable', 'An unavailable feed cannot claim that alerts are clear');
+  const gaugeBadge = id => document.querySelector(`[data-panel="${id}"] .gauge-activity`)?.textContent;
+  const emit = (type, detail) => dispatchEvent(new CustomEvent(type, { detail }));
+  const t = Math.floor(Date.now()/1000);
+  const dry = [...o], wet = [...o];
+  dry[0] = t - 2; dry[12] = 0;
+  wet[0] = t - 1; wet[12] = .4;
+  emit('wd:ws-obs', dry);
+  emit('wd:ws-obs', wet);
+  emit('wd:rapid-wind', [t-2, 2]);
+  emit('wd:rapid-wind', [t-1, 11]);
+  emit('wd:ws-strike', [t, 10, 100]);
   await wait();
+  check(gaugeBadge('g-rain') === 'Rain detected', 'Measured interval rain visibly accents the rain gauge');
+  check(gaugeBadge('g-wind')?.includes('Wind picked up'), 'Rapid wind pickup is visible on Home');
+  check(gaugeBadge('g-ltg')?.includes('6.2 mi') && $('g-ltg').textContent.includes('6.2 mi'), 'Lightning distance appears immediately on Home');
+  check(document.querySelectorAll('#gauges [data-weather-active]').length === 3, 'Only the active gauges get emphasis');
+  check(!document.querySelector('[data-panel="g-wind"]').getAnimations({subtree:true}).some(a => a.playState === 'running'), 'Motion-off mode keeps highlights still');
+  $('desk').scrollTop = 0;
   check(document.documentElement.scrollWidth <= innerWidth, 'Weather layout fits the viewport');
   document.body.dataset.weatherCheck='ok';
 } catch(error) { document.body.dataset.weatherCheck=error.message; console.error(error); }

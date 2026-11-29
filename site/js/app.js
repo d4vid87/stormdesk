@@ -34,8 +34,8 @@ const DEFAULTS = {
   radarSite: '',
   // Forecast & sky is the opening view; radar is available on demand.
   deskRadar: false,
-  // Bring the radar back on screen by itself when NWS has something serious out.
-  stormAuto: true,
+  // This key requires a new opt-in, including on screens that inherited the old default.
+  warningRadarOptIn: false,
   // Stations the user can flip between from the header. One token, one set of preferences —
   // only the identity fields change. [{ id, name, deviceId, lat, lon }]
   savedStations: [], activeStationProfile: '',
@@ -115,7 +115,7 @@ _settings.deskRadar = false;
 export const LOCAL_SETTING_KEYS = new Set([
   'activePlace', 'theme', 'accent', 'palette', 'density', 'fontScale', 'bigNumbers',
   'deskStyle', 'deskMatchGauges', 'deskLayout', 'gaugeStyle', 'motion', 'eco', 'kiosk', 'kioskCycleSec', 'nightDim', 'layoutLocked', 'hiddenTabs',
-  'deskRadar', 'radarSite', 'heroSummary', 'clock24', 'render',
+  'deskRadar', 'warningRadarOptIn', 'stormAuto', 'radarSite', 'heroSummary', 'clock24', 'render',
 ]);
 
 export function settings() { return _settings; }

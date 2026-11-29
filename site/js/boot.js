@@ -3,7 +3,7 @@ import { safeMode } from './compat.js';
 import { testVoice } from './app.js';
 import './storm-watch.js';
 // Wire the shell: settings drawer, diagnostics, nav, section modules.
-import { settings, saveSettings, sharedSettings, LOCAL_SETTING_KEYS, configured, hasSource, hasLocation, initNav, applyTabs, fullscreen, holdScreen, refreshAll, notify, load, store, applyEco, ecoOn, initKiosk, expires, num, U, msToWind, windToMs, setServerAlerts, alertsAreServerSide, every, clearJob, milesBetween } from './app.js';
+import { settings, saveSettings, sharedSettings, LOCAL_SETTING_KEYS, configured, hasSource, hasLocation, initNav, applyTabs, fullscreen, holdScreen, refreshAll, notify, load, store, applyEco, ecoOn, initKiosk, expires, num, U, msToWind, windToMs, stormMode, setServerAlerts, alertsAreServerSide, every, clearJob, milesBetween } from './app.js';
 import * as api from './api.js';
 import { motionLevel } from './motion.js';
 import { initDesk, refreshDesk, refreshObs, refreshAlerts, refreshAqi } from './desk.js';
@@ -294,7 +294,7 @@ function fillDrawer() {
   $('set-tl-gust').value = Math.round(msToWind(tl.gustMs));
   $('set-tl-aqi').value = tl.aqi;
   document.querySelectorAll('[data-tl-cat]').forEach((c) => { c.checked = tl.categories.includes(c.dataset.tlCat); });
-  $('set-storm-auto').checked = !!s.stormAuto;
+  $('set-storm-auto').checked = s.warningRadarOptIn === true;
   $('set-accent').value = s.accent || '#4fb8ff';
   $('set-font').value = String(s.fontScale || 1);
   $('set-density').value = s.density || 'normal';
@@ -605,7 +605,7 @@ $('btn-save').onclick = async () => {
       aqi: Math.max(0, +$('set-tl-aqi').value || 101),
       categories: [...document.querySelectorAll('[data-tl-cat]:checked')].map((c) => c.dataset.tlCat),
     },
-    stormAuto: $('set-storm-auto').checked,
+    warningRadarOptIn: $('set-storm-auto').checked,
     theme: ['light', 'solarized-light', 'contrast-light'].includes($('set-palette').value) ? 'light'
       : $('set-palette').value === 'auto' ? 'auto' : 'dark',
     // The picker cannot express "no accent", so the default colour means the default.
@@ -1011,7 +1011,7 @@ if (shouldRegisterSW()) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (updatingShell) location.reload();
   }, { once: true });
-  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-reliability-4121`, { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-home-alerts-4130`, { updateViaCache: 'none' }).catch(() => {});
 }
 function changelog() {
   if (!APP_VERSION) return; // served from a static host: no version to be honest about
@@ -1502,16 +1502,25 @@ function radarWatchdog() {
 // (radar at every launch on the one machine it hangs). Now the user's saved choice is never
 // touched, and a crash costs nothing.
 let stormOverride = false;
+let warningRadarOptIn = settings().warningRadarOptIn === true;
 window.addEventListener('wd:settings', e => {
-  if ('deskRadar' in (e.detail || {})) {
+  const patch = e.detail || {};
+  const manualView = 'deskRadar' in patch;
+  const optedIn = settings().warningRadarOptIn === true;
+  if (manualView) {
     // An explicit view choice takes precedence over the current storm override.
     stormOverride = false;
     $('set-desk-radar').checked = !!settings().deskRadar;
-    loadDeskRadar();
-  } else if ('stormAuto' in (e.detail || {})) loadDeskRadar();
+  }
+  const optInChanged = optedIn !== warningRadarOptIn;
+  if (optInChanged) {
+    warningRadarOptIn = optedIn;
+    stormOverride = optedIn && stormMode() && !ecoOn();
+  }
+  if (manualView || optInChanged) loadDeskRadar();
 });
 window.addEventListener('wd:storm', (e) => {
-  if (!settings().stormAuto) return;
+  if (settings().warningRadarOptIn !== true) return;
   const panel = $('desk-radar');
   if (!panel) return;
   // An eco box (weak hardware) is the machine the radar wasm hangs — never force it there.
@@ -1647,9 +1656,9 @@ function loadDeskRadar() {
   const panel = $('desk-radar'), f = $('desk-radar-frame');
   if (!panel) return;
   // Off is off: hide the panel, and drop the document — a hidden iframe still runs its wasm.
-  // stormAuto re-checked here so switching it off mid-storm hides the radar on drawer close —
+  // The opt-in is re-checked here so switching it off mid-storm hides the radar on drawer close —
   // the wd:storm event that set the override will not fire again until the alert state changes.
-  panel.hidden = !(settings().deskRadar || (stormOverride && settings().stormAuto));
+  panel.hidden = !(settings().deskRadar || (stormOverride && settings().warningRadarOptIn === true));
   $('desk').classList.toggle('outlook-view', panel.hidden);
   $('outlook-astronomy')?.toggleAttribute('hidden', !panel.hidden);
   document.querySelectorAll('[data-weather-view]').forEach(button => {

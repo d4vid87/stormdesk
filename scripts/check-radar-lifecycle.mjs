@@ -5,7 +5,7 @@ const source = readFileSync(new URL('../site/js/boot.js',import.meta.url),'utf8'
 function harness() {
   const listeners={}, observers=new Set(), idle=new Map(), jobs=new Map();
   let serial=0;
-  const prefs={deskRadar:true,stormAuto:false,motion:'full',palette:'graphite',eco:'off'};
+  const prefs={deskRadar:true,warningRadarOptIn:false,motion:'full',palette:'graphite',eco:'off'};
   const nodes=Object.fromEntries(['desk-radar','desk-radar-frame','desk-radar-still','desk-radar-caption','desk','lab','lab-frame','drawer','wizard','outlook-astronomy'].map(id=>[id,{id,src:'',hidden:true,style:{},classList:{classes:new Set(id==='desk'?['active']:[]),contains(c){return this.classes.has(c)},add(c){this.classes.add(c)},remove(c){this.classes.delete(c)},toggle(c,v){v?this.classes.add(c):this.classes.delete(c)}},removeAttribute(name){this[name]=''},toggleAttribute(name,value){this[name]=value}}]));
   nodes['desk-radar'].hidden=false;
   nodes['lab-frame'].parentElement={append(...children){for(const child of children)nodes[child.id]=child}};

@@ -923,6 +923,7 @@
 <link rel="stylesheet" href="desk-appearance.css">
 <link rel="stylesheet" href="desk-layout.css">
 <link rel="stylesheet" href="desk-customize.css">
+<link rel="stylesheet" href="home-alerts.css">
 <link rel="stylesheet" href="welcome.css?v=cards-20260926">
 </head>
 <body>
@@ -1025,7 +1026,16 @@
 </div>
 
   <section class="page desk-expanded" id="desk">
-    <div id="hero-alerts" role="status" aria-live="polite" aria-label="Weather alerts"></div>
+    <div id="hero-alerts" role="region" aria-label="Weather alerts" hidden>
+      <span class="home-alert-icon" aria-hidden="true">⚠</span>
+      <div class="home-alert-copy" role="status" aria-atomic="true">
+        <span id="home-alert-kind"></span>
+        <strong id="home-alert-name"></strong>
+        <span id="home-alert-meta" hidden></span>
+        <span id="home-alert-summary" hidden></span>
+      </div>
+      <button type="button" id="home-alert-details" aria-haspopup="dialog" aria-controls="radar-alert-dialog" hidden>Read alert</button>
+    </div>
     <div id="desk-stack">
     <div id="hero" data-panel="hero">
       <div id="hero-sky"><div class="sky-l"></div><div class="sky-l"></div></div>
@@ -1204,9 +1214,11 @@
     </div>
   </section>
   <dialog id="radar-alert-dialog" aria-labelledby="radar-alert-title">
-    <h2 id="radar-alert-title">Weather warnings</h2>
+    <div class="alert-drawer-heading">
+      <h2 id="radar-alert-title">Weather alerts</h2>
+      <form method="dialog"><button type="submit" aria-label="Close weather alerts">Close</button></form>
+    </div>
     <div id="radar-alert-list"></div>
-    <form method="dialog"><button type="submit">Close</button></form>
   </dialog>
   <section class="page" id="signals">
     <button type="button" data-view="desk">← Weather</button>
@@ -1379,7 +1391,7 @@
     <label>Radar site</label>
     <select id="set-radar-site"><option value="">Nearest to my station</option></select>
     <label><input id="set-desk-radar" type="checkbox"> Radar on the Weather page for this session</label>
-    <label><input id="set-storm-auto" type="checkbox"> Show the radar automatically during warnings</label>
+    <label><input id="set-storm-auto" type="checkbox"> Show radar automatically during warnings on this screen</label>
     <h2 style="font-size:13px;margin-top:18px">Appearance</h2>
     <label>Theme</label>
     <select id="set-palette">

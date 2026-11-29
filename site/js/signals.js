@@ -177,11 +177,9 @@ export function connectWs() {
     lastMsg = Date.now();
     let m;
     try { m = JSON.parse(ev.data); } catch { return; }
-    if (m.type === 'rapid_wind' && m.ob) renderRapid(m.ob[1], m.ob[2]);
-    else if (m.type === 'evt_strike' && m.evt) {
-      onStrike(m.evt);
-      window.dispatchEvent(new CustomEvent('wd:ws-strike', { detail: m.evt }));
-    }
+    if (m.device_id != null && String(m.device_id) !== String(s.deviceId)) return;
+    if (m.type === 'rapid_wind' && m.ob) renderRapid(m.ob[1], m.ob[2], m.ob[0]);
+    else if (m.type === 'evt_strike' && m.evt) onStrike(m.evt);
     else if (m.type === 'obs_st' && m.obs?.[0]) api.publishObservation(m.obs[0], context);
   };
 
@@ -205,7 +203,8 @@ window.addEventListener('wd:settings', () => {
   if (api.stationContext() !== wsContext) connectWs();
 });
 
-export function renderRapid(mps, dir) {
+export function renderRapid(mps, dir, at) {
+  if (Number.isFinite(at)) window.dispatchEvent(new CustomEvent('wd:rapid-wind', { detail: [at, mps] }));
   if (document.hidden) return;   // 3-second frames into a tab nobody is watching
   const v = msToWind(mps);   // rapid_wind is always m/s
   $('live-wind').textContent = num(v, 1);
@@ -227,7 +226,13 @@ const miles = (km) => (settings().units === 'metric' ? km : km * 0.621371);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 
 // evt: [epoch, distance (km), energy]
-export function onStrike([t, distKm]) {
+let strikeContext, strikeAt = -Infinity;
+export function onStrike(evt) {
+  const [t, distKm] = evt, context = api.stationContext(), age = Date.now() / 1000 - t;
+  if (context !== strikeContext) { strikeContext = context; strikeAt = -Infinity; }
+  if (!Number.isFinite(t) || age < -5 || age >= 120 || t <= strikeAt) return;
+  strikeAt = t;
+  window.dispatchEvent(new CustomEvent('wd:ws-strike', { detail: evt }));
   const dist = miles(distKm);
   $('live-strike').textContent = `Strike ${num(dist, 1)} ${U.dist()} away at ${new Date(t * 1000).toLocaleTimeString()}`;
   if ($('signal-storm')) $('signal-storm').textContent = 'Lightning detected';

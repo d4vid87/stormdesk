@@ -36,7 +36,7 @@ function fixture() {
   window.EventSource = Stream;
   const document = { hidden: false, getElementById: element, querySelectorAll: () => [], addEventListener: window.addEventListener };
   const common = {
-    console, URLSearchParams, URL, window, document, CustomEvent: Event, WebSocket: Socket, EventSource: Stream,
+    console, URLSearchParams, URL, window, document, Event, CustomEvent: Event, WebSocket: Socket, EventSource: Stream,
     Date: class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } },
     location: { search: '' }, settings: () => cfg, coords: () => ({ lat: cfg.lat, lon: cfg.lon }),
     saveSettings: patch => set(patch), load: (_, fallback) => fallback, store() {},
@@ -222,4 +222,72 @@ for (const viewer of [false, true]) {
   }
 }
 
-console.log('Live data: source switching/reconnect cleanup, safe nearby text, ordered/deduplicated observations, scoped alert holds/strikes, local streams and timezone-correct AQI passed.');
+// Activity is tied to fresh, comparable station reports and uses one bounded expiry timer.
+{
+  const f = fixture(), cards = new Map(), motion = [];
+  f.set({ windGustAlert: 12 });
+  f.element('desk').classList.contains = () => true;
+  f.document.createElement = () => ({ textContent:'', title:'' });
+  f.document.querySelector = selector => {
+    const id = selector.match(/data-panel="([^"]+)"/)[1];
+    if (!cards.has(id)) cards.set(id, {
+      active: false, badge: null,
+      querySelector(sel) { return sel === '.gauge-activity' ? this.badge : null; },
+      append(badge) { this.badge = badge; badge.animate = () => { motion.push(id); return { cancel() {} }; }; },
+      toggleAttribute(_, value) { this.active = value; }, hasAttribute() { return this.active; },
+    });
+    return cards.get(id);
+  };
+  let level = 'full';
+  f.load('gauge-activity.js', { windToMs: v => v, motionLevel: () => level, ecoOn: () => false });
+  const text = id => cards.get(id)?.badge.textContent;
+  const obs = (rain, total = 0, strikes = 0) => {
+    const row = tuple(f.now, 20, strikes);
+    row[12] = rain; row[13] = rain > 0 ? 1 : 0; row[18] = total; row[14] = strikes ? 8 : null;
+    f.emit('wd:ws-obs', row);
+    return row;
+  };
+  obs(0); f.advance(60);
+  const wet = obs(.3, .3);
+  assert.equal(text('g-rain'), 'Rain detected');
+  f.emit('wd:ws-obs', wet);
+  f.advance(60); obs(.3, .6);
+  assert.deepEqual(motion, ['g-rain'], 'continuation and copies do not pulse');
+  f.advance(60); obs(0, 0);
+  assert.equal(text('g-rain'), 'Recent rain', 'daily reset cannot trigger rain');
+  assert.equal(f.timers.size, 1);
+  f.advance(301); [...f.timers.values()][0]();
+  assert.equal(text('g-rain'), '', 'recent rain expires');
+
+  const wind = value => { f.advance(3); f.emit('wd:rapid-wind', [f.now, value]); };
+  wind(10); wind(11);
+  assert.equal(text('g-wind'), '', 'small variations stay quiet');
+  wind(12);
+  assert.match(text('g-wind'), /Wind picked up.*12/, 'crossing threshold highlights a small rise');
+  wind(11); wind(12);
+  assert.equal(motion.filter(id => id === 'g-wind').length, 1, 'above rearm band does not repeat');
+  wind(2); wind(5);
+  assert.match(text('g-wind'), /Wind picked up.*5/, 'meaningful pickups below the threshold still appear');
+
+  level = 'off';
+  f.advance(10); f.emit('wd:ws-strike', [f.now, 7]); const firstStrike = f.now;
+  assert.match(text('g-ltg'), /7.*km.*Just now/);
+  f.advance(4); f.emit('wd:ws-strike', [firstStrike, 7]); obs(0, 0, 1);
+  assert.match(text('g-ltg'), /7.*km/, 'duplicate interval does not replace exact newer event');
+  assert.ok(!motion.includes('g-ltg'), 'motion off keeps text without animation');
+  f.advance(1801); [...f.timers.values()][0]();
+  assert.equal(text('g-ltg'), '');
+  f.emit('wd:ws-strike', [f.now - 121, 10]); f.emit('wd:ws-strike', [f.now + 40, 10]);
+  f.emit('wd:obs', { timestamp:f.now, _cached:true, lightning_strike_last_epoch:f.now, lightning_strike_last_distance:8 });
+  assert.equal(text('g-ltg'), '', 'stale, future, and cached arrivals remain quiet');
+  f.document.hidden = true;
+  level = 'full';
+  f.emit('wd:ws-strike', [f.now, 9]);
+  f.document.hidden = false; f.emit('visibilitychange');
+  assert.match(text('g-ltg'), /9.*km/, 'returning to the desk shows a current badge');
+  assert.ok(!motion.includes('g-ltg'), 'hidden-tab pulses never replay');
+  f.set({ activePlace:'away' });
+  f.advance(1); f.emit('wd:ws-strike', [f.now, 3]);
+  assert.equal(text('g-ltg'), '', 'home station events never leak into an away forecast');
+}
+console.log('Live data: source switching/reconnect cleanup, safe nearby text, ordered/deduplicated observations, scoped alert holds/strikes, local streams, timezone-correct AQI and gauge activity passed.');

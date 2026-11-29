@@ -6,6 +6,20 @@ and the format loosely follows [Keep a Changelog](https://keepachangelog.com/en/
 Every release ships desktop installers (Linux `.deb`, Windows, macOS), an arm64 `.deb` for the
 Raspberry Pi, an Android APK, and the `ghcr.io/d4vid87/stormdesk` container image.
 
+## [4.13.0] - 2026-11-29
+
+### Added
+- Show the highest-priority local weather alert on Home with its affected area, expiration and available official instructions. Open the full bulletin in a keyboard-accessible side panel, or a full-height sheet on phones.
+- Highlight fresh rain, meaningful wind increases and gusts, and recent lightning directly on the Home gauges. Show event labels and recent strike distance and age. The emphasis remains readable with reduced motion.
+
+### Changed
+- Keep the forecast dashboard in view when warnings arrive. Automatic radar is an explicit preference for each screen, including upgraded installations. Radar stays available from the bulletin and navigation.
+- Refresh the website and GitHub screenshots, hero animation, and captioned 30-second tour with the new alerts and live gauge activity.
+
+### Fixed
+- Open the full weather alert from Home, including advisories and watches. Keep open details current, distinguish feed failures from clear conditions, and reject late responses for a previously selected location.
+- Deliver fresh local and cloud wind and lightning events to the dashboard promptly, while suppressing stale, duplicate and cached reports as new activity.
+
 ## [4.12.1] - 2026-11-18
 
 ### Fixed
