@@ -3,10 +3,18 @@ name: Index changed marketing pages
 on:
   push:
     branches: [main]
-    paths: ['marketing/**']
+    paths:
+      - 'marketing/**'
+      - 'scripts/indexnow-marketing.py'
+      - '.github/workflows/marketing-indexnow.yml'
 
 permissions:
+  actions: read
   contents: read
+
+concurrency:
+  group: marketing-indexnow
+  cancel-in-progress: false
 
 jobs:
   indexnow:
@@ -19,5 +27,8 @@ jobs:
           persist-credentials: false
       - name: Wait for Cloudflare Pages and notify IndexNow
         env:
+          GH_TOKEN: ${{ github.token }}
           PREVIOUS_COMMIT: ${{ github.event.before }}
-        run: python3 scripts/indexnow-marketing.py "$PREVIOUS_COMMIT"
+        run: |
+          checkpoint=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/marketing-indexnow.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          python3 scripts/indexnow-marketing.py "${checkpoint:-$PREVIOUS_COMMIT}"

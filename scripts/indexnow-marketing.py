@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKETING = ROOT / 'marketing'
 HOST = 'mystormdesk.com'
 USER_AGENT = f'StormDesk deployment verification (+https://{HOST}/)'
+DEPLOYED_BEACON = re.compile(
+    rb'<script[^<>]* src="https://static\.cloudflareinsights\.com/beacon\.min\.js(?:/[^"]*)?"'
+    rb'[^<>]*></script>\n?(?=</body>)'
+)
 
 
 def changed_pages(before):
@@ -39,7 +43,7 @@ def is_live(page):
     url, expected = page
     try:
         with urlopen(Request(url, headers={'User-Agent': USER_AGENT}), timeout=10) as response:
-            return response.url == url and response.read() == expected
+            return response.url == url and DEPLOYED_BEACON.sub(b'', response.read()) == expected
     except (URLError, TimeoutError):
         return False
 

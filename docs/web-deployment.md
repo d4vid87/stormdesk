@@ -16,7 +16,7 @@ The release workflow builds a versioned Docker image. After the matching GitHub 
 
 ## Marketing site
 
-Cloudflare Pages deploys `marketing/` to **mystormdesk.com** from GitHub's `main` branch. The **Index changed marketing pages** workflow waits for production to serve the committed HTML and ownership key before submitting changed canonical URLs. Check that workflow's log for the submitted URLs and the IndexNow response.
+Cloudflare Pages deploys `marketing/` to **mystormdesk.com** from GitHub's `main` branch. The **Index changed marketing pages** workflow uses the last successful run as its checkpoint. It waits for production to serve the committed HTML and ownership key before submitting changed canonical URLs. Check that workflow's log for the submitted URLs and the IndexNow response.
 
 For a preview and local checks:
 
