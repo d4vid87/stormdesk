@@ -1,14 +1,12 @@
-import manifest from './promotion.json' with { type: 'json' };
-
 const stateUrl = 'https://raw.githubusercontent.com/d4vid87/hookecho/promotion-state/state/latest-stormdesk.json';
-const defaultItem = manifest.records.find(record => record.format === 'video');
 const releaseUrl = 'https://mystormdesk.com/updates/';
 const cardLabels = { guide: 'HOME ASSISTANT GUIDE', video: 'PRODUCT TOUR', release: 'RELEASE' };
 const escape = text => text.replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
 })[character]);
 
-async function latest() {
+async function latest(records) {
+  const defaultItem = records.find(record => record.format === 'video');
   try {
     const response = await fetch(stateUrl, {
       signal: AbortSignal.timeout(1800),
@@ -16,7 +14,7 @@ async function latest() {
     });
     if (response.ok) {
       const { slug, day, format, title } = await response.json();
-      const item = manifest.records.find(record => record.id === slug);
+      const item = records.find(record => record.id === slug);
       if (item && typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
         const date = new Date(day);
         if (Number.isFinite(+date) && date.toISOString().slice(0, 10) === day) {
@@ -75,7 +73,10 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
 
-    const current = await latest();
+    const manifest = await env.ASSETS.fetch(new Request(new URL('/promotion.json', request.url)));
+    if (!manifest.ok) return new Response('Update card unavailable', { status: 503 });
+    const { records } = await manifest.json();
+    const current = await latest(records);
     const headers = { 'Cache-Control': 'public, max-age=300' };
     if (path === '/updates/latest') {
       const destination = new URL(current.item.url);

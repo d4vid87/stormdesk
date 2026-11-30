@@ -46,7 +46,11 @@ try {
       assert.equal(String(url), stateUrl);
       return Response.json(state);
     };
-    return worker.fetch(new Request(new URL(path, site)), {});
+    const env = { ASSETS: { fetch: async request => {
+      assert.equal(request.url, `${site}/promotion.json`);
+      return Response.json({ records });
+    } } };
+    return worker.fetch(new Request(new URL(path, site)), env);
   };
   const card = await invoke('/updates/latest.svg', { slug: guide.id, day: '2026-11-29' });
   assert.match(card.headers.get('content-type'), /^image\/svg\+xml/);
