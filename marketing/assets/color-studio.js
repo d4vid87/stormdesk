@@ -14,6 +14,7 @@ apply();
 if (requested !== null) persist();
 document.addEventListener('DOMContentLoaded', () => {
  const picker = document.querySelector('#color-choice');
+ if (!picker) return;
  const panel = document.querySelector('.color-picker');
  const reflect = () => {
   picker.value = selected.id;

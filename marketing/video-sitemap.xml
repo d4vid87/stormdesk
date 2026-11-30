@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://mystormdesk.com/watch/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://mystormdesk.com/images/stormdesk-4131-tour-thumbnail.jpg</video:thumbnail_loc>
+      <video:title>Watch the StormDesk 4.13.1 tour</video:title>
+      <video:description>See the Home alert drawer, live rain, wind and lightning activity, desk customization, and integrated HookEcho radar in a 30-second StormDesk tour.</video:description>
+      <video:content_loc>https://mystormdesk.com/images/stormdesk-4131-promo.mp4</video:content_loc>
+      <video:duration>30</video:duration>
+      <video:publication_date>2026-11-29T16:25:51Z</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
+</urlset>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-palette="carbon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1b1a">
+  <title>Trigger a Home Assistant automation from wind gusts</title>
+  <meta name="description" content="Set a wind-gust threshold and hold time for a Home Assistant notification or action.">
+  <link rel="canonical" href="https://mystormdesk.com/guides/wind-gust-automation/">
+  <link rel="alternate" type="application/rss+xml" title="StormDesk updates" href="/updates/feed.xml">
+  <meta property="og:title" content="Trigger a Home Assistant automation from wind gusts">
+  <meta property="og:description" content="Set a wind-gust threshold and hold time for a Home Assistant notification or action.">
+  <meta property="og:url" content="https://mystormdesk.com/guides/wind-gust-automation/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://mystormdesk.com/images/stormdesk-4131-alert-activity.jpg">
+  <meta property="og:image:alt" content="StormDesk demo dashboard highlighting recent wind and rain activity.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/images/icon.png">
+  <link rel="stylesheet" href="/assets/site-20260923.css?v=oled-20260923">
+  <link rel="stylesheet" href="/assets/carbon.css?v=4121-media-20261118">
+  <link rel="stylesheet" href="/assets/palettes.css">
+  <link rel="stylesheet" href="/assets/promotion.css">
+  <script src="/assets/color-studio.js"></script>
+  <script defer src="/assets/site.js?v=oled-20260923"></script>
+  <script defer src="/assets/promotion.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="nav wrap" aria-label="Main navigation">
+    <a class="brand" href="/"><img src="/images/icon.png" alt=""><span>StormDesk</span></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav-links" id="nav-links">
+      <a href="/features">Features</a>
+      <a href="/guides/">Guides</a>
+      <a href="/downloads">Downloads</a>
+      <a href="/help">Help</a>
+      <a href="/updates/">Updates</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap promo-page promo-guide">
+  <article>
+    <header class="promo-heading">
+      <p class="eyebrow"><a href="/guides/">Home Assistant guides</a></p>
+      <h1>Trigger a Home Assistant automation from wind gusts</h1>
+      <p class="lede">Set a wind-gust threshold and hold time for a Home Assistant notification or action.</p>
+      <div class="actions"><a class="button" data-promo-link href="https://hookecho.io/go/desk-dashboard/site/guide">Try the dashboard ↗</a> <a data-promo-link href="https://hookecho.io/go/desk-action/site/wind">Open wind-gust blueprint</a></div>
+      <p class="fineprint">Choose <strong>Find my weather</strong> to explore the browser dashboard with just a town or postcode.</p>
+    </header>
+    <figure class="promo-figure">
+      <img width="1662" height="1164" src="/images/stormdesk-4131-alert-activity.jpg" alt="StormDesk demo dashboard highlighting recent wind and rain activity.">
+      <figcaption>Recorded StormDesk 4.13.1 demonstration with illustrative wind and rain readings.</figcaption>
+    </figure>
+    <div class="promo-prose">
+    <h2>Connect the gust sensor</h2>
+    <p>Connect a station that reports gusts to an installed StormDesk host. Configure Home Assistant’s MQTT integration, <a href="https://github.com/d4vid87/stormdesk/blob/main/docs/homeassistant.md#publishing-the-station">enable StormDesk’s MQTT publishing</a>, then check that <strong>gust</strong> on the StormDesk device is updating. Use the gust entity for peak wind. The wind entity represents average wind.</p>
+    <p>On Home Assistant OS, use the <a data-promo-link href="https://hookecho.io/go/desk-action/site/addon">StormDesk add-on</a>. You can also run StormDesk on a <a data-promo-link href="https://hookecho.io/go/desk-action/site/downloads">desktop or Docker host</a>.</p>
+    <h2>Import the gust blueprint</h2>
+    <ol>
+      <li>In Home Assistant, open <strong>Settings → Automations &amp; scenes → Blueprints → Import blueprint</strong> and paste this URL<pre><code>https://raw.githubusercontent.com/d4vid87/stormdesk/main/blueprints/automation/stormdesk/wind-gust-threshold.yaml</code></pre></li>
+      <li>Select <strong>Gust sensor</strong> and enter a <strong>Threshold</strong> in that entity’s unit. For example, 10 m/s is about 22 mph or 36 km/h. Select a hold time, such as two minutes, to filter brief crossings.</li>
+      <li>Under <strong>When it gets windy</strong>, send yourself a notification. Add a second notification under <strong>When it calms down again</strong> if you want to know when gusts cross back below the threshold.</li>
+    </ol>
+    <h2>Verify the crossing and the hold</h2>
+    <p>Use the entity’s History and the automation’s Traces to check the reading stayed on the new side of the threshold for the full hold. An exact match triggers neither direction. If the sensor is already above the threshold when you enable the automation, wait for a fresh crossing. Reloading Home Assistant automations resets any in-progress hold.</p>
+    <p>If you later use the windy action to retract equipment, use the equipment manufacturer’s wind limit. Keep the optional calm actions empty if you want to reopen it yourself. An unavailable sensor provides no numeric reading to confirm calm conditions.</p>
+    <h2>More Home Assistant guides</h2>
+    <ul>
+      <li><a href="/guides/rain-skip-irrigation/">Skip irrigation after rain with Home Assistant</a></li>
+      <li><a href="/guides/weather-wallboard/">Build a weather wallboard with StormDesk and HookEcho</a></li>
+    </ul>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="/"><img src="/images/icon.png" alt=""><span>StormDesk</span></a></div>
+    <div><h3>Learn</h3><a href="/guides/">Home Assistant guides</a><a href="/watch/">Watch the tour</a><a href="/help">Help</a></div>
+    <div><h3>Follow</h3><a href="/updates/">StormDesk updates</a><a href="/updates/feed.xml">RSS feed</a><a href="https://hookecho.io/updates/">HookEcho updates</a></div>
+    <div><h3>Project</h3><a href="https://github.com/d4vid87/stormdesk">GitHub</a><a href="/privacy">Privacy</a></div>
+  </div>
+</footer>
+</body>
+</html>

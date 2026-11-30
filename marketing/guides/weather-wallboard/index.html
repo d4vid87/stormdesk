@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-palette="carbon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1b1a">
+  <title>Build a weather wallboard with StormDesk and HookEcho</title>
+  <meta name="description" content="Put personal weather-station readings and a radar image on a Home Assistant dashboard, with interactive HookEcho radar a tap away.">
+  <link rel="canonical" href="https://mystormdesk.com/guides/weather-wallboard/">
+  <link rel="alternate" type="application/rss+xml" title="StormDesk updates" href="/updates/feed.xml">
+  <meta property="og:title" content="Build a weather wallboard with StormDesk and HookEcho">
+  <meta property="og:description" content="Put personal weather-station readings and a radar image on a Home Assistant dashboard, with interactive HookEcho radar a tap away.">
+  <meta property="og:url" content="https://mystormdesk.com/guides/weather-wallboard/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://mystormdesk.com/images/stormdesk-4131-radar.jpg">
+  <meta property="og:image:alt" content="Recorded HookEcho radar near Fort Worth in the StormDesk Radar tab.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/images/icon.png">
+  <link rel="stylesheet" href="/assets/site-20260923.css?v=oled-20260923">
+  <link rel="stylesheet" href="/assets/carbon.css?v=4121-media-20261118">
+  <link rel="stylesheet" href="/assets/palettes.css">
+  <link rel="stylesheet" href="/assets/promotion.css">
+  <script src="/assets/color-studio.js"></script>
+  <script defer src="/assets/site.js?v=oled-20260923"></script>
+  <script defer src="/assets/promotion.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="nav wrap" aria-label="Main navigation">
+    <a class="brand" href="/"><img src="/images/icon.png" alt=""><span>StormDesk</span></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav-links" id="nav-links">
+      <a href="/features">Features</a>
+      <a href="/guides/">Guides</a>
+      <a href="/downloads">Downloads</a>
+      <a href="/help">Help</a>
+      <a href="/updates/">Updates</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap promo-page promo-guide">
+  <article>
+    <header class="promo-heading">
+      <p class="eyebrow"><a href="/guides/">Home Assistant guides</a></p>
+      <h1>Build a weather wallboard with StormDesk and HookEcho</h1>
+      <p class="lede">Put personal weather-station readings and a radar image on a Home Assistant dashboard, with interactive HookEcho radar a tap away.</p>
+      <div class="actions"><a class="button" data-promo-link href="https://hookecho.io/go/desk-dashboard/site/guide">Try the dashboard ↗</a> <a data-promo-link href="https://hookecho.io/go/desk-action/site/wallboard">Read radar-card setup</a></div>
+      <p class="fineprint">Choose <strong>Find my weather</strong> to explore the browser dashboard with just a town or postcode.</p>
+    </header>
+    <figure class="promo-figure">
+      <img width="1662" height="1164" src="/images/stormdesk-4131-radar.jpg" alt="Recorded HookEcho radar near Fort Worth in the StormDesk Radar tab.">
+      <figcaption>Recorded HookEcho radar near Fort Worth as shown in StormDesk 4.13.1 on November 29, 2026.</figcaption>
+    </figure>
+    <div class="promo-prose">
+    <h2>Choose what can run on the tablet</h2>
+    <p>For a first pass, open the hosted dashboard, choose <strong>Find my weather</strong>, then select <strong>Radar</strong> to see HookEcho. For your own station readings, connect the station to an installed StormDesk host, <a href="https://github.com/d4vid87/stormdesk/blob/main/docs/homeassistant.md#publishing-the-station">enable StormDesk’s MQTT publishing</a>, and confirm the resulting entities in Home Assistant.</p>
+    <p>On Home Assistant OS, use the <a data-promo-link href="https://hookecho.io/go/desk-action/site/addon">StormDesk add-on</a>. You can also run StormDesk on a <a data-promo-link href="https://hookecho.io/go/desk-action/site/downloads">desktop or Docker host</a>.</p>
+    <p>The <a data-promo-link href="https://hookecho.io/go/desk-action/site/hacs">StormDesk HACS integration</a> is an alternative for the wallboard if you want a Home Assistant weather entity and forecasts or prefer polling the StormDesk server over your LAN. Use the MQTT-discovered entities for the linked automation blueprints.</p>
+    <h2>Add readings and a radar card</h2>
+    <ol>
+      <li>In the Home Assistant dashboard editor, add an <a href="https://www.home-assistant.io/dashboards/entities/">Entities card</a> with your station temperature, gust and day rain entities. Select the actual entity IDs from your installation.</li>
+      <li>Add a <a href="https://www.home-assistant.io/dashboards/picture/">Picture card</a>. Open <strong>Show code editor</strong> and paste this example for the Sterling, Virginia NWS radar:</li>
+    </ol>
+    <pre><code>type: picture
+image: https://radar.weather.gov/ridge/standard/KLWX_0.gif
+alt_text: Latest National Weather Service radar for Sterling, Virginia
+tap_action:
+  action: url
+  url_path: "https://app.mystormdesk.com/#lab"</code></pre>
+    <p>Replace <code>KLWX</code> with your <a href="https://radar.weather.gov/">local NWS radar site</a> and update the alt text. To open your own StormDesk instance, replace the hosted URL with the dashboard address reachable from the tablet and keep <code>#lab</code> on the end. The card displays a still scan. Tapping the card opens interactive HookEcho radar inside StormDesk.</p>
+    <h2>Test on the wall tablet</h2>
+    <p>Open Home Assistant on the tablet, verify that the station values update, and tap the radar to check the destination. Reload the dashboard when you need a fresh still scan and check the radar timestamp. If you want a separate read-only StormDesk view, open <code>/public</code> on your local StormDesk 4.13.2 or newer desktop or Docker host. Use HTTPS or your existing VPN for access away from home.</p>
+    <p>Add a companion alert using the <a href="/guides/wind-gust-automation/">wind-gust blueprint</a> or view <a href="https://hookecho.io/updates/">HookEcho radar updates</a>.</p>
+    <h2>More Home Assistant guides</h2>
+    <ul>
+      <li><a href="/guides/rain-skip-irrigation/">Skip irrigation after rain with Home Assistant</a></li>
+      <li><a href="/guides/wind-gust-automation/">Trigger a Home Assistant automation from wind gusts</a></li>
+    </ul>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="/"><img src="/images/icon.png" alt=""><span>StormDesk</span></a></div>
+    <div><h3>Learn</h3><a href="/guides/">Home Assistant guides</a><a href="/watch/">Watch the tour</a><a href="/help">Help</a></div>
+    <div><h3>Follow</h3><a href="/updates/">StormDesk updates</a><a href="/updates/feed.xml">RSS feed</a><a href="https://hookecho.io/updates/">HookEcho updates</a></div>
+    <div><h3>Project</h3><a href="https://github.com/d4vid87/stormdesk">GitHub</a><a href="/privacy">Privacy</a></div>
+  </div>
+</footer>
+</body>
+</html>

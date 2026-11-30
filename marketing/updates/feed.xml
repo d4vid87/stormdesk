@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>StormDesk updates</title>
+    <link>https://mystormdesk.com/updates/</link>
+    <description>StormDesk releases, Home Assistant guides, and product tours.</description>
+    <language>en</language>
+    <atom:link href="https://mystormdesk.com/updates/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>StormDesk 4.13.3</title>
+      <description>StormDesk 4.13.3 smooths falling rain and thunderstorm animations in the Linux AppImage.</description>
+      <link>https://mystormdesk.com/updates/?from=rss&amp;edition=release#releases</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-release-4-13-3</guid>
+      <pubDate>Sun, 29 Nov 2026 21:34:49 GMT</pubDate>
+    </item>
+    <item>
+      <title>Skip irrigation after rain with Home Assistant</title>
+      <description>Use rain measured at your own weather station to skip a scheduled sprinkler cycle in Home Assistant.</description>
+      <link>https://mystormdesk.com/guides/rain-skip-irrigation/?from=rss</link>
+      <guid isPermaLink="false">urn:stormdesk:rain-skip-irrigation</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Trigger a Home Assistant automation from wind gusts</title>
+      <description>Set a wind-gust threshold and hold time for a Home Assistant notification or action.</description>
+      <link>https://mystormdesk.com/guides/wind-gust-automation/?from=rss</link>
+      <guid isPermaLink="false">urn:stormdesk:wind-gust-automation</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Build a weather wallboard with StormDesk and HookEcho</title>
+      <description>Put personal weather-station readings and a radar image on a Home Assistant dashboard, with interactive HookEcho radar a tap away.</description>
+      <link>https://mystormdesk.com/guides/weather-wallboard/?from=rss</link>
+      <guid isPermaLink="false">urn:stormdesk:weather-wallboard</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Watch the StormDesk 4.13.1 tour</title>
+      <description>See the Home alert drawer, live rain, wind and lightning activity, desk customization, and integrated HookEcho radar in a 30-second StormDesk tour.</description>
+      <link>https://mystormdesk.com/watch/?from=rss</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-tour-4-13-1</guid>
+      <pubDate>Sun, 29 Nov 2026 16:25:51 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

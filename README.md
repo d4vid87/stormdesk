@@ -4,13 +4,17 @@
 
 **Your forecast. Your sky.** StormDesk opens with Observatory: a full-width row of ten aligned forecast cards, larger live gauges, hourly weather, and compact astronomy. The desktop view keeps everyday weather together, with deeper details in dialogs and a layout that reflows on smaller screens. The full [HookEcho](https://hookecho.io/) radar viewer and station history are one click away. Start with a location; connect a personal weather station when you’re ready. Free and open source, with no StormDesk account, ads, or subscription.
 
-[Open the app](https://app.mystormdesk.com/) · [Download 4.13.3](https://github.com/d4vid87/stormdesk/releases/tag/v4.13.3) · [Website](https://mystormdesk.com/) · [Setup & help](https://mystormdesk.com/help.html) · [Release notes](CHANGELOG.md)
+[Open the app](https://app.mystormdesk.com/) · [Download 4.13.3](https://github.com/d4vid87/stormdesk/releases/tag/v4.13.3) · [Website](https://mystormdesk.com/) · [Setup & help](https://mystormdesk.com/help) · [Release notes](CHANGELOG.md)
 
-[![StormDesk 4.13.1 animated demonstration of the Home alert panel, live gauge activity and theme selection](docs/stormdesk-4131-hero.gif)](https://mystormdesk.com/#watch)
+[![StormDesk 4.13.1 animated demonstration of the Home alert panel, live gauge activity and theme selection](docs/stormdesk-4131-hero.gif)](https://mystormdesk.com/watch/)
 
 *StormDesk 4.13.1 · demo weather captured November 29, 2026. Illustrative readings and recorded interface; not current weather.*
 
-[Watch the 30-second narrated tour](https://mystormdesk.com/#watch) · [Download the video](https://github.com/d4vid87/stormdesk/releases/download/v4.13.1/stormdesk-4131-promo.mp4). The tour uses AI-generated narration; captions and a transcript are available on the website.
+[Watch the 30-second narrated tour](https://mystormdesk.com/watch/) · [Download the video](https://github.com/d4vid87/stormdesk/releases/download/v4.13.1/stormdesk-4131-promo.mp4). The tour uses AI-generated narration; captions and a transcript are available on the website.
+
+[Home Assistant guides](https://mystormdesk.com/guides/) · [Updates](https://mystormdesk.com/updates/) · [RSS](https://mystormdesk.com/updates/feed.xml)
+
+[![Read the latest StormDesk update](https://mystormdesk.com/updates/latest.svg)](https://mystormdesk.com/updates/latest?from=card)
 
 ### What’s new in 4.13.3
 
@@ -58,7 +62,7 @@ Sky Theater rain falls more smoothly in the Linux AppImage, and thunderstorm car
 | Open [app.mystormdesk.com](https://app.mystormdesk.com/), choose a location, and use forecasts, radar, and supported cloud station data. | Install the desktop app, Linux browser-mode package, or Docker image to collect supported station readings and keep your archive locally. |
 | This browser keeps its own settings. No StormDesk account is required. | Leave the host running for collection and household screens. Unpaired screens are viewers on new hosts. |
 
-Forecast and radar services need internet access. Station connection methods vary by platform; see [compatibility](https://mystormdesk.com/compatibility.html). [StormDesk Lite](https://app.mystormdesk.com/lite/) remains available for older browsers and lighter displays.
+Forecast and radar services need internet access. Station connection methods vary by platform; see [compatibility](https://mystormdesk.com/compatibility). [StormDesk Lite](https://app.mystormdesk.com/lite/) remains available for older browsers and lighter displays.
 
 ## Install StormDesk
 

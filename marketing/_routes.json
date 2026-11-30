@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/updates/latest", "/updates/latest.svg"],
+  "exclude": []
+}

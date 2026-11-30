@@ -43,6 +43,7 @@ jobs:
           node-version: '22'
       - run: node marketing/tests/carbon-preview.mjs
       - run: node marketing/tests/color-studio.mjs
+      - run: node marketing/tests/promotion.mjs
       - run: node scripts/check-shell-cache.mjs
       - run: node scripts/check-startup.mjs
       - run: node scripts/check-ui-lifecycle.mjs

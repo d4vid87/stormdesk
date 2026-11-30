@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-palette="carbon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1b1a">
+  <title>Skip irrigation after rain with Home Assistant</title>
+  <meta name="description" content="Use rain measured at your own weather station to skip a scheduled sprinkler cycle in Home Assistant.">
+  <link rel="canonical" href="https://mystormdesk.com/guides/rain-skip-irrigation/">
+  <link rel="alternate" type="application/rss+xml" title="StormDesk updates" href="/updates/feed.xml">
+  <meta property="og:title" content="Skip irrigation after rain with Home Assistant">
+  <meta property="og:description" content="Use rain measured at your own weather station to skip a scheduled sprinkler cycle in Home Assistant.">
+  <meta property="og:url" content="https://mystormdesk.com/guides/rain-skip-irrigation/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://mystormdesk.com/images/stormdesk-4131-weather.jpg">
+  <meta property="og:image:alt" content="StormDesk demo dashboard showing a rain gauge and local forecast.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/images/icon.png">
+  <link rel="stylesheet" href="/assets/site-20260923.css?v=oled-20260923">
+  <link rel="stylesheet" href="/assets/carbon.css?v=4121-media-20261118">
+  <link rel="stylesheet" href="/assets/palettes.css">
+  <link rel="stylesheet" href="/assets/promotion.css">
+  <script src="/assets/color-studio.js"></script>
+  <script defer src="/assets/site.js?v=oled-20260923"></script>
+  <script defer src="/assets/promotion.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="nav wrap" aria-label="Main navigation">
+    <a class="brand" href="/"><img src="/images/icon.png" alt=""><span>StormDesk</span></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav-links" id="nav-links">
+      <a href="/features">Features</a>
+      <a href="/guides/">Guides</a>
+      <a href="/downloads">Downloads</a>
+      <a href="/help">Help</a>
+      <a href="/updates/">Updates</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap promo-page promo-guide">
+  <article>
+    <header class="promo-heading">
+      <p class="eyebrow"><a href="/guides/">Home Assistant guides</a></p>
+      <h1>Skip irrigation after rain with Home Assistant</h1>
+      <p class="lede">Use rain measured at your own weather station to skip a scheduled sprinkler cycle in Home Assistant.</p>
+      <div class="actions"><a class="button" data-promo-link href="https://hookecho.io/go/desk-dashboard/site/guide">Try the dashboard ↗</a> <a data-promo-link href="https://hookecho.io/go/desk-action/site/irrigation">Open irrigation blueprint</a></div>
+      <p class="fineprint">Choose <strong>Find my weather</strong> to explore the browser dashboard with just a town or postcode.</p>
+    </header>
+    <figure class="promo-figure">
+      <img width="1662" height="1164" src="/images/stormdesk-4131-weather.jpg" alt="StormDesk demo dashboard showing a rain gauge and local forecast.">
+      <figcaption>StormDesk 4.13.1 showing recorded demo weather.</figcaption>
+    </figure>
+    <div class="promo-prose">
+    <h2>Connect the day rain sensor</h2>
+    <p>Your station needs a rain gauge, and StormDesk needs to be running on a host that can reach your Home Assistant MQTT broker. Add the broker to Home Assistant’s MQTT integration, then <a href="https://github.com/d4vid87/stormdesk/blob/main/docs/homeassistant.md#publishing-the-station">enable StormDesk’s MQTT publishing</a> and use <strong>Test both</strong>. Find <strong>day rain</strong> under the StormDesk device in Home Assistant and check that it has a number and a unit.</p>
+    <p>On Home Assistant OS, use the <a data-promo-link href="https://hookecho.io/go/desk-action/site/addon">StormDesk add-on</a>. You can also run StormDesk on a <a data-promo-link href="https://hookecho.io/go/desk-action/site/downloads">desktop or Docker host</a>.</p>
+    <h2>Import and set the schedule</h2>
+    <ol>
+      <li>In Home Assistant, open <strong>Settings → Automations &amp; scenes → Blueprints → Import blueprint</strong> and paste this URL<pre><code>https://raw.githubusercontent.com/d4vid87/stormdesk/main/blueprints/automation/stormdesk/daily-rain-skip-irrigation.yaml</code></pre></li>
+      <li>Create an automation from the blueprint. Select the <strong>Day rain sensor</strong>, choose a time under <strong>Water at</strong>, and set the rain amount. Start with 5 mm (about 0.20 in) if that makes sense for your soil and schedule. Enter the number in the unit the Home Assistant entity uses.</li>
+      <li>Under <strong>Watering</strong>, select your existing irrigation script or timed valve action. Under <strong>When it is skipped</strong>, optionally add a notification explaining why the sprinkler stayed off.</li>
+    </ol>
+    <h2>Check both branches</h2>
+    <p>Start with a notification in place of the valve action. Set the next run a few minutes ahead and compare the Home Assistant automation trace with the station’s day rain total. The blueprint skips only when the reading is <strong>above</strong> the threshold. An equal, unknown, or unavailable reading takes the watering branch. Decide whether you want a separate availability condition before putting a valve on that branch.</p>
+    <p>The blueprint checks the current day’s accumulated rain at the scheduled time. If the station resets at midnight, a 6 a.m. run can miss yesterday evening’s rain. Check your station’s reset behavior and choose the schedule accordingly.</p>
+    <h2>More Home Assistant guides</h2>
+    <ul>
+      <li><a href="/guides/wind-gust-automation/">Trigger a Home Assistant automation from wind gusts</a></li>
+      <li><a href="/guides/weather-wallboard/">Build a weather wallboard with StormDesk and HookEcho</a></li>
+    </ul>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="/"><img src="/images/icon.png" alt=""><span>StormDesk</span></a></div>
+    <div><h3>Learn</h3><a href="/guides/">Home Assistant guides</a><a href="/watch/">Watch the tour</a><a href="/help">Help</a></div>
+    <div><h3>Follow</h3><a href="/updates/">StormDesk updates</a><a href="/updates/feed.xml">RSS feed</a><a href="https://hookecho.io/updates/">HookEcho updates</a></div>
+    <div><h3>Project</h3><a href="https://github.com/d4vid87/stormdesk">GitHub</a><a href="/privacy">Privacy</a></div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+.promo-page {
+  width: min(1080px, calc(100% - 32px));
+  padding: clamp(32px, 5vw, 68px) 0 clamp(44px, 7vw, 88px);
+}
+.promo-heading { max-width: 780px; margin: 0 0 24px; }
+.promo-heading h1 { font-size: clamp(36px, 5.4vw, 66px); margin: 0 0 16px; text-transform: none; }
+.promo-heading .actions, .promo-watch > .actions { align-items: center; justify-content: flex-start; }
+.promo-heading .fineprint { margin: 12px 0 0; }
+.promo-guide, .promo-watch { max-width: 890px; }
+.promo-figure { margin: 24px 0; border: 1px solid var(--line); background: var(--panel); }
+.promo-figure img { width: 100%; height: auto; }
+.promo-figure figcaption { padding: 10px 16px; color: var(--muted); font-size: .875rem; }
+.promo-prose { max-width: 75ch; }
+.promo-prose h2 { margin: 1.6em 0 .55em; font-size: clamp(24px, 3vw, 34px); }
+.promo-prose li { margin-bottom: .65em; }
+.promo-prose pre { margin: 12px 0; padding: 14px; border: 1px solid var(--line); background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; }
+.promo-watch .promo-prose { padding: 0; }
+.promo-update-card { display: block; max-width: 720px; }
+.promo-update-card img { width: 100%; height: auto; }
+.promo-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); list-style: none; gap: 16px; padding: 0; }
+.promo-list .card h2 { font-size: clamp(22px, 2.7vw, 30px); margin: 0 0 .5em; }
+.watch-teaser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+.watch-teaser img { width: 100%; height: auto; border: 1px solid var(--line); }
+@media (max-width: 700px) { .watch-teaser { grid-template-columns: 1fr; } }

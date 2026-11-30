@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mystormdesk.com/</loc></url>
-  <url><loc>https://mystormdesk.com/features.html</loc></url>
-  <url><loc>https://mystormdesk.com/compatibility.html</loc></url>
-  <url><loc>https://mystormdesk.com/downloads.html</loc></url>
-  <url><loc>https://mystormdesk.com/help.html</loc></url>
-  <url><loc>https://mystormdesk.com/releases.html</loc></url>
-  <url><loc>https://mystormdesk.com/privacy.html</loc></url>
-  <url><loc>https://mystormdesk.com/lite/</loc></url>
+  <url><loc>https://mystormdesk.com/features</loc></url>
+  <url><loc>https://mystormdesk.com/compatibility</loc></url>
+  <url><loc>https://mystormdesk.com/downloads</loc></url>
+  <url><loc>https://mystormdesk.com/help</loc></url>
+  <url><loc>https://mystormdesk.com/releases</loc></url>
+  <url><loc>https://mystormdesk.com/privacy</loc></url>
+  <url><loc>https://mystormdesk.com/colors</loc></url>
+  <url><loc>https://mystormdesk.com/guides/</loc></url>
+  <url><loc>https://mystormdesk.com/guides/rain-skip-irrigation/</loc></url>
+  <url><loc>https://mystormdesk.com/guides/wind-gust-automation/</loc></url>
+  <url><loc>https://mystormdesk.com/guides/weather-wallboard/</loc></url>
+  <url><loc>https://mystormdesk.com/watch/</loc></url>
+  <url><loc>https://mystormdesk.com/updates/</loc></url>
 </urlset>

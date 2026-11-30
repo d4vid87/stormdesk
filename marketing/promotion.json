@@ -1,0 +1,45 @@
+{
+  "records": [
+    {
+      "id": "rain-skip-irrigation",
+      "title": "Skip irrigation after rain with Home Assistant",
+      "url": "https://mystormdesk.com/guides/rain-skip-irrigation/",
+      "description": "Use rain measured at your own weather station to skip a scheduled sprinkler cycle in Home Assistant.",
+      "format": "guide",
+      "image": "https://mystormdesk.com/images/stormdesk-4131-weather.jpg",
+      "alt": "StormDesk demo dashboard showing a rain gauge and local forecast.",
+      "date": "2026-11-29"
+    },
+    {
+      "id": "wind-gust-automation",
+      "title": "Trigger a Home Assistant automation from wind gusts",
+      "url": "https://mystormdesk.com/guides/wind-gust-automation/",
+      "description": "Set a wind-gust threshold and hold time for a Home Assistant notification or action.",
+      "format": "guide",
+      "image": "https://mystormdesk.com/images/stormdesk-4131-alert-activity.jpg",
+      "alt": "StormDesk demo dashboard highlighting recent wind and rain activity.",
+      "date": "2026-11-29"
+    },
+    {
+      "id": "weather-wallboard",
+      "title": "Build a weather wallboard with StormDesk and HookEcho",
+      "url": "https://mystormdesk.com/guides/weather-wallboard/",
+      "description": "Put personal weather-station readings and a radar image on a Home Assistant dashboard, with interactive HookEcho radar a tap away.",
+      "format": "guide",
+      "image": "https://mystormdesk.com/images/stormdesk-4131-radar.jpg",
+      "alt": "Recorded HookEcho radar near Fort Worth in the StormDesk Radar tab.",
+      "date": "2026-11-29"
+    },
+    {
+      "id": "stormdesk-tour-4-13-1",
+      "title": "Watch the StormDesk 4.13.1 tour",
+      "url": "https://mystormdesk.com/watch/",
+      "description": "See the Home alert drawer, live rain, wind and lightning activity, desk customization, and integrated HookEcho radar in a 30-second StormDesk tour.",
+      "format": "video",
+      "image": "https://mystormdesk.com/images/stormdesk-4131-tour-thumbnail.jpg",
+      "alt": "Video frame of StormDesk Home showing demo rain, lightning and wind gauges.",
+      "date": "2026-11-29",
+      "version": "4.13.1"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+name: Index changed marketing pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['marketing/**']
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Wait for Cloudflare Pages and notify IndexNow
+        env:
+          PREVIOUS_COMMIT: ${{ github.event.before }}
+        run: python3 scripts/indexnow-marketing.py "$PREVIOUS_COMMIT"

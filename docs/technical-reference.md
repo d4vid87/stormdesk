@@ -14,7 +14,7 @@ If StormDesk is useful to you, please [give the project a star](https://github.c
 
 ![StormDesk 4.11.0 History using sample station observations](stormdesk-4110-history.jpg)
 
-StormDesk 4.11.0 · demo weather captured November 17, 2026. Illustrative readings and recorded interface; not current weather. [Watch the narrated tour](https://mystormdesk.com/#watch), with captions and a transcript. The narration is AI-generated.
+StormDesk 4.11.0 · demo weather captured November 17, 2026. Illustrative readings and recorded interface; not current weather. [Watch the current narrated tour](https://mystormdesk.com/watch/), with captions and a transcript. The narration is AI-generated.
 
 ## The three destinations
 

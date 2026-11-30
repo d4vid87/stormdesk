@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://mystormdesk.com/sitemap.xml
+Sitemap: https://mystormdesk.com/video-sitemap.xml
