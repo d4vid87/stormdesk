@@ -16,6 +16,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 MARKETING = ROOT / 'marketing'
 HOST = 'mystormdesk.com'
+USER_AGENT = f'StormDesk deployment verification (+https://{HOST}/)'
 
 
 def changed_pages(before):
@@ -37,7 +38,7 @@ def changed_pages(before):
 def is_live(page):
     url, expected = page
     try:
-        with urlopen(url, timeout=10) as response:
+        with urlopen(Request(url, headers={'User-Agent': USER_AGENT}), timeout=10) as response:
             return response.url == url and response.read() == expected
     except (URLError, TimeoutError):
         return False

@@ -2,6 +2,8 @@ import manifest from './promotion.json' with { type: 'json' };
 
 const stateUrl = 'https://raw.githubusercontent.com/d4vid87/hookecho/promotion-state/state/latest-stormdesk.json';
 const defaultItem = manifest.records.find(record => record.format === 'video');
+const releaseUrl = 'https://mystormdesk.com/updates/';
+const cardLabels = { guide: 'HOME ASSISTANT GUIDE', video: 'PRODUCT TOUR', release: 'RELEASE' };
 const escape = text => text.replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
 })[character]);
@@ -13,11 +15,16 @@ async function latest() {
       cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '400-499': 30 } }
     });
     if (response.ok) {
-      const { slug, day } = await response.json();
+      const { slug, day, format, title } = await response.json();
       const item = manifest.records.find(record => record.id === slug);
       if (item && typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
         const date = new Date(day);
-        if (Number.isFinite(+date) && date.toISOString().slice(0, 10) === day) return { item, day };
+        if (Number.isFinite(+date) && date.toISOString().slice(0, 10) === day) {
+          if (format !== 'release') return { item, day };
+          if (typeof title === 'string' && /^StormDesk (0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(title)) {
+            return { item: { title, format, url: releaseUrl }, day };
+          }
+        }
       }
     }
   } catch {
@@ -37,7 +44,7 @@ function card({ item, day }) {
     line += (line ? ' ' : '') + word;
   }
   lines.push(line);
-  const kind = item.format === 'guide' ? 'HOME ASSISTANT GUIDE' : 'PRODUCT TOUR';
+  const kind = cardLabels[item.format];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title">
   <title id="title">${escape(item.title)}</title>
   <rect x="1" y="1" width="718" height="298" fill="#1b1b1a" stroke="#57564d" stroke-width="2"/>
@@ -73,6 +80,7 @@ export default {
     if (path === '/updates/latest') {
       const destination = new URL(current.item.url);
       destination.searchParams.set('from', 'card');
+      if (current.item.format === 'release') destination.searchParams.set('edition', 'release');
       return new Response(null, { status: 302, headers: { ...headers, Location: destination.href } });
     }
     return new Response(request.method === 'HEAD' ? null : card(current), { headers: {
