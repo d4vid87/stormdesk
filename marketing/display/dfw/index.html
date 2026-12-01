@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1b1a">
+  <title>Dallas–Fort Worth weather wallboard | StormDesk</title>
+  <meta name="description" content="Open a Dallas–Fort Worth weather wallboard with DFW Airport observations from the National Weather Service and live KFWS radar from HookEcho.">
+  <link rel="canonical" href="https://mystormdesk.com/display/dfw/">
+  <link rel="icon" href="/images/icon.png">
+  <link rel="stylesheet" href="/assets/site-20260923.css?v=oled-20260923">
+  <link rel="stylesheet" href="/assets/carbon.css?v=4121-media-20261118">
+  <link rel="stylesheet" href="/assets/dfw-display.css">
+  <script defer src="/assets/dfw-display.js"></script>
+</head>
+<body>
+<main class="wrap dfw-display">
+  <header class="dfw-header">
+    <a class="brand dfw-full" href="/"><img src="/images/icon.png" width="32" height="32" alt="">StormDesk</a>
+    <h1>Dallas–Fort Worth weather</h1>
+    <a class="dfw-full" href="/guides/weather-wallboard/">Wallboard setup</a>
+  </header>
+
+  <div class="dfw-grid">
+    <section class="dfw-conditions" aria-labelledby="dfw-conditions-title">
+      <h2 id="dfw-conditions-title" class="dfw-full">Current conditions</h2>
+      <p class="dfw-headline"><strong id="dfw-temperature">—</strong><span id="dfw-description"></span></p>
+      <dl class="dfw-readings">
+        <div><dt>Wind</dt><dd id="dfw-wind">—</dd></div>
+        <div><dt>Gust</dt><dd id="dfw-gust">—</dd></div>
+        <div><dt>Humidity</dt><dd id="dfw-humidity">—</dd></div>
+      </dl>
+      <div class="dfw-sources">
+        <a href="https://forecast.weather.gov/data/obhistory/KDFW.html">NWS · DFW Airport (KDFW)</a>
+        <p id="dfw-observed" hidden>Observed <time id="dfw-timestamp"></time></p>
+        <p id="dfw-status" role="status" hidden></p>
+        <noscript><p>Enable JavaScript to show live readings.</p></noscript>
+      </div>
+    </section>
+
+    <section class="dfw-radar dfw-full" aria-labelledby="dfw-radar-title">
+      <div class="dfw-radar-heading">
+        <h2 id="dfw-radar-title">Fort Worth radar <span>KFWS</span></h2>
+        <a href="https://app.hookecho.io/#goto=KFWS,-97.3031,32.5731,8">Open in HookEcho</a>
+      </div>
+      <div id="dfw-radar" hidden></div>
+      <p class="dfw-radar-note">Source: NWS NEXRAD via HookEcho. Scan times appear on the radar timeline.</p>
+      <template id="dfw-radar-frame">
+        <iframe src="https://app.hookecho.io/?embed#goto=KFWS,-97.3031,32.5731,8" title="HookEcho live Fort Worth KFWS weather radar" referrerpolicy="no-referrer"></iframe>
+      </template>
+    </section>
+
+    <aside class="dfw-phone dfw-full" aria-label="Mobile dashboard">
+      <a href="https://hookecho.io/go/dfw-observation/signage">
+        <img src="/images/dfw-dashboard-qr.png" width="92" height="92" alt="">
+        <span>Open the DFW dashboard on your phone <small>Scan the QR code or tap here</small></span>
+      </a>
+    </aside>
+  </div>
+
+  <footer class="dfw-footer dfw-full">
+    <a href="https://www.weather.gov/fwd/">Warnings and forecasts from NWS Fort Worth</a>
+    <a href="?view=conditions">Conditions-only view for OBS</a>
+  </footer>
+</main>
+</body>
+</html>

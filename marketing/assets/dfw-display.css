@@ -1,0 +1,44 @@
+.dfw-display { padding-block: clamp(14px, 2.4vw, 28px); }
+.dfw-header { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-block-end: clamp(16px, 3vw, 32px); }
+.dfw-header h1 { flex: 1 1 auto; margin: 0; font-size: clamp(30px, 4vw, 56px); text-transform: none; }
+.dfw-header > a { color: var(--muted); }
+.dfw-grid { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr); grid-template-rows: 1fr auto; gap: 14px; }
+.dfw-grid > * { margin: 0; padding: clamp(14px, 2vw, 26px); border: 1px solid var(--line); background: var(--panel); }
+.dfw-grid h2 { margin: 0; font-size: clamp(20px, 2.2vw, 30px); }
+.dfw-headline { display: grid; margin: 14px 0 16px; font-size: clamp(16px, 2vw, 22px); }
+.dfw-headline strong { color: var(--warm); font-size: clamp(44px, 6vw, 86px); font-weight: 750; line-height: 1.06; letter-spacing: -.055em; }
+.dfw-headline span:empty { display: none; }
+.dfw-readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 10px; margin: 0 0 18px; padding: 12px 0; border-block: 1px solid var(--line); }
+.dfw-readings dt, .dfw-sources, .dfw-radar-note, .dfw-footer, .dfw-phone small { color: var(--muted); font-size: .875rem; }
+.dfw-readings dd { margin: 0; font-weight: 650; }
+.dfw-sources p, .dfw-radar-note { margin: 4px 0 0; }
+#dfw-status { color: var(--warm); }
+.dfw-radar { grid-row: span 2; display: flex; flex-direction: column; }
+.dfw-radar-heading, .dfw-footer { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; }
+.dfw-radar-heading { margin-bottom: 14px; }
+.dfw-radar-heading span { color: var(--muted); font: 700 .85rem var(--mono); }
+.dfw-radar iframe { display: block; width: 100%; height: clamp(300px, 58vh, 780px); border: 0; background: var(--bg); }
+.dfw-phone a { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 650; }
+.dfw-phone a img { flex-shrink: 0; width: clamp(72px, 7vw, 92px); height: auto; image-rendering: pixelated; }
+.dfw-phone small { display: block; font-weight: 400; }
+.dfw-footer { margin-top: 16px; }
+
+[data-view="conditions"], [data-view="conditions"] body { background: transparent; }
+[data-view="conditions"] .dfw-full { display: none; }
+[data-view="conditions"] .dfw-display { width: 100%; padding: 12px 16px; border: 1px solid var(--line); background: var(--bg); }
+[data-view="conditions"] .dfw-header { margin: 0 0 4px; }
+[data-view="conditions"] h1 { font-size: clamp(20px, 4.5vw, 32px); }
+[data-view="conditions"] .dfw-grid { display: block; }
+[data-view="conditions"] .dfw-conditions { padding: 0; border: 0; background: none; }
+[data-view="conditions"] .dfw-headline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
+[data-view="conditions"] .dfw-headline strong { font-size: 44px; }
+[data-view="conditions"] .dfw-readings { padding: 6px 0; margin: 6px 0; }
+[data-view="conditions"] .dfw-sources { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+[data-view="conditions"] #dfw-status { width: 100%; }
+
+@media (max-width: 760px) {
+  .dfw-header h1 { order: 1; flex-basis: 100%; }
+  .dfw-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .dfw-radar { grid-row: auto; }
+  .dfw-radar iframe { height: clamp(300px, 54vh, 580px); }
+}

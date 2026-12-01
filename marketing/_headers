@@ -4,6 +4,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 
+/display/dfw/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.weather.gov; frame-src https://app.hookecho.io; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+
 /assets/*
   Cache-Control: public, max-age=0, must-revalidate
 
