@@ -550,6 +550,17 @@ fn store_observation_channels(conn: &mut rusqlite::Connection, tuple: &[Option<f
 /// only be told a path, not a header. Empty by default: this server already trusts its LAN with
 /// `/config`, and a station that needs a shared secret to report is a station nobody sets up.
 pub fn accept(state: &Arc<State>, url: &str, body: &str) -> u16 {
+    // Some Ambient consoles append their fields with '&' even without a query delimiter.
+    let ambient_url = url.split_once('&').and_then(|(path, fields)| {
+        if path.starts_with("/ingest/") && !url.contains('?')
+            && fields.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("passkey"))
+        {
+            Some(format!("{}?{fields}", path.trim_end_matches('/')))
+        } else {
+            None
+        }
+    });
+    let url = ambient_url.as_deref().unwrap_or(url);
     let want = crate::setting(&state.cfg_path, "ingestKey").unwrap_or_default();
     if !want.is_empty() {
         let path = url.split('?').next().unwrap_or("");

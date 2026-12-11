@@ -1774,6 +1774,39 @@ pub fn start_backfill(state: Arc<State>) {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn ambient_ws2000_reports_without_a_question_mark() {
+        let dir = std::env::temp_dir().join(format!("wd-ws2000-{}", std::process::id()));
+        let cfg = dir.join("config.json");
+        write_atomic(&cfg, r#"{"settings":{"stationSource":"push"}}"#).unwrap();
+        let state = State::new(dir.clone(), cfg.clone());
+        let port = serve(state.clone(), 0);
+        let get = |target: &str| {
+            let mut socket = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+            socket.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            write!(socket, "GET {target} HTTP/1.1\r\nHost:localhost\r\nConnection:close\r\nUser-Agent: AMBWEATHER\r\n\r\n").unwrap();
+            let mut response = String::new();
+            socket.read_to_string(&mut response).unwrap();
+            response
+        };
+        let fields = "PASSKEY=upload-secret&stationtype=AMBWeatherPro_V5.3.1&dateutc=2026-12-06+17%3A04%3A32&tempf=31.6&humidity=90&windspeedmph=0.2";
+        let response = get(&format!("/ingest/&{fields}"));
+        assert!(response.starts_with("HTTP/1.1 200 "), "{response}");
+        assert!(response.ends_with("\r\n\r\nsuccess"), "{response}");
+        let temperature = state.with_db(|db| {
+            db.query_row("SELECT temp FROM obs", [], |row| row.get::<_, f64>(0)).unwrap()
+        }).unwrap();
+        assert!((temperature - (31.6 - 32.0) * 5.0 / 9.0).abs() < 0.0001);
+
+        write_atomic(&cfg, r#"{"settings":{"stationSource":"push","ingestKey":"upload-secret"}}"#).unwrap();
+        assert!(get(&format!("/ingest/&{fields}")).starts_with("HTTP/1.1 401 "));
+        assert!(get(&format!("/ingest/wrong/&{fields}")).starts_with("HTTP/1.1 401 "));
+        assert!(get(&format!("/ingest/upload-secret/&{fields}")).starts_with("HTTP/1.1 200 "));
+        assert!(get(&format!("/ingest?key=upload-secret&{fields}")).starts_with("HTTP/1.1 200 "));
+        drop(state);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn request_bodies_require_complete_utf8_within_the_route_limit() {
         let mut exact: Request = tiny_http::TestRequest::new().with_body("abcd").into();
         assert_eq!(read_body(&mut exact, 4).as_deref(), Some("abcd"));
