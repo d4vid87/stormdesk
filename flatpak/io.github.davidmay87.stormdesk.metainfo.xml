@@ -27,7 +27,7 @@
   <url type="bugtracker">https://github.com/d4vid87/stormdesk/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="4.13.4" date="2026-12-10"><description><p>Fixes uploads from Ambient WS-2000 consoles using their custom server setting.</p></description></release>
+    <release version="4.13.5" date="2026-12-10"><description><p>Fixes uploads from Ambient WS-2000 consoles using their custom server setting and updates the JSON parser.</p></description></release>
     <release version="4.13.3" date="2026-11-29"><description><p>Smoother Sky Theater rain and shorter, staggered thunderstorm flashes in the Linux desktop app.</p></description></release>
     <release version="4.13.2" date="2026-11-29"><description><p>Adds panel and gauge sizing, restores read-only sharing, and keeps still radar available using a National Weather Service fallback.</p></description></release>
     <release version="4.13.1" date="2026-11-29"><description><p>Read complete weather bulletins from Home and see fresh rain, wind and lightning activity on the gauges.</p></description></release>

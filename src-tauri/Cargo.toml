@@ -1,6 +1,6 @@
 [package]
 name = "stormdesk"
-version = "4.13.4"
+version = "4.13.5"
 description = "Self-hosted WeatherFlow Tempest dashboard"
 authors = ["David May"]
 license = "MIT"
@@ -27,7 +27,7 @@ tauri = { version = "2", features = ["tray-icon"], optional = true }
 # An OS notification when the window is hidden — the in-page banner is no use behind another window.
 tauri-plugin-notification = { version = "2", optional = true }
 # already in tauri's tree; named here only to parse the hub's UDP broadcasts
-serde_json = "1"
+serde_json = "1.0.157"
 
 # Serving the dashboard to the rest of the LAN is a desktop job — Android neither serves nor
 # receives the hub's broadcasts.

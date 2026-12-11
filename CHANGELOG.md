@@ -6,10 +6,13 @@ and the format loosely follows [Keep a Changelog](https://keepachangelog.com/en/
 Every release ships desktop installers (Linux `.deb`, Windows, macOS), an arm64 `.deb` for the
 Raspberry Pi, an Android APK, and the `ghcr.io/d4vid87/stormdesk` container image.
 
-## [4.13.4] - 2026-12-10
+## [4.13.5] - 2026-12-10
 
 ### Fixed
 - Accept Ambient WS-2000 custom-server reports that begin their measurements with `&PASSKEY=` without a preceding `?`. Configured upload keys still apply.
+
+### Security
+- Update `serde_json` to address [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html), [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html), and [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html).
 
 ## [4.13.3] - 2026-11-29
 
