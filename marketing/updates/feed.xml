@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://mystormdesk.com/updates/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>StormDesk 4.13.5</title>
+      <description>StormDesk 4.13.5 restores custom-server uploads from Ambient WS-2000 consoles.</description>
+      <link>https://mystormdesk.com/updates/?from=rss&amp;edition=release#releases</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-release-4-13-5</guid>
+      <pubDate>Fri, 11 Dec 2026 00:51:12 GMT</pubDate>
+    </item>
+    <item>
       <title>StormDesk 4.13.3</title>
       <description>StormDesk 4.13.3 smooths falling rain and thunderstorm animations in the Linux AppImage.</description>
       <link>https://mystormdesk.com/updates/?from=rss&amp;edition=release#releases</link>
