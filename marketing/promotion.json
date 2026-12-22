@@ -31,15 +31,15 @@
       "date": "2026-11-29"
     },
     {
-      "id": "stormdesk-tour-4-14-0",
-      "title": "Watch the StormDesk 4.14.0 tour",
+      "id": "stormdesk-tour-4-14-1",
+      "title": "Watch the StormDesk 4.14.1 tour",
       "url": "https://mystormdesk.com/watch/",
       "description": "Explore the ten-day Planner, station-adjusted highs and lows, Tempest hourly forecasts, Wall display and HookEcho radar in 30 seconds.",
       "format": "video",
       "image": "https://mystormdesk.com/images/stormdesk-4140-tour-thumbnail.jpg",
       "alt": "StormDesk Forecast Planner video preview with simulated station weather.",
       "date": "2026-12-21",
-      "version": "4.14.0"
+      "version": "4.14.1"
     }
   ]
 }

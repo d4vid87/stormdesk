@@ -1,8 +1,8 @@
 # StormDesk release media
 
-## Forecast planner · 4.14.0
+## Forecast planner · 4.14.1
 
-The website and README use the same `stormdesk-4140-*` files in `docs/` and `marketing/images/`. The scripts open the shipped app in an isolated Chromium profile on loopback. They generate Fort Worth station readings, hourly weather, model forecasts and alerts. The app’s daily blend function runs on synthetic station and forecast pairs. The radar tab uses the labeled KFWS recording from September 26, 2026. These examples illustrate the interface and cannot establish forecast accuracy.
+The website and README use the same `stormdesk-4140-*` files in `docs/` and `marketing/images/`. The filenames stay consistent across the 4.14 series. The scripts open the shipped app in an isolated Chromium profile on loopback. They generate Fort Worth station readings, hourly weather, model forecasts and alerts. The app’s daily blend function runs on synthetic station and forecast pairs. The radar tab uses the labeled KFWS recording from September 26, 2026. These examples illustrate the interface and cannot establish forecast accuracy.
 
 ### Rebuild the current set
 

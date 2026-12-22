@@ -229,9 +229,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Push from an isolated BuildKit builder. The host Docker exporter can
+      # fail to publish its ARM64 layers to GHCR with an "unknown blob" error.
+      - uses: docker/setup-buildx-action@v4
       - uses: docker/build-push-action@v6
         with:
           context: .
+          provenance: false
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ matrix.arch }}
 

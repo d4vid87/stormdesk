@@ -6,7 +6,7 @@
 
 [![StormDesk Planner showing eight readings, daily ranges and Tuesday’s hourly weather](docs/stormdesk-4140-weather.jpg)](https://app.mystormdesk.com/)
 
-*StormDesk 4.14.0 · Illustrated with demo readings. The [captioned tour](https://mystormdesk.com/watch/) uses AI-generated narration.*
+*StormDesk 4.14.1 · Illustrated with demo readings. The [captioned tour](https://mystormdesk.com/watch/) uses AI-generated narration.*
 
 ## Read the forecast
 
@@ -45,7 +45,7 @@ A desktop or server host can collect supported station data and keep a local arc
 
 ## Install StormDesk
 
-Use the [current release](https://github.com/d4vid87/stormdesk/releases/latest). **4.14.0 supersedes every earlier build.** Older packages are deprecated and retained for rollback. Back up each station before upgrading. The web app updates separately from an installed collector.
+Use the [current release](https://github.com/d4vid87/stormdesk/releases/latest). **4.14.1 supersedes every earlier build.** Older packages are deprecated and retained for rollback. Back up each station before upgrading. The web app updates separately from an installed collector.
 
 | Device | Choose from Assets |
 | --- | --- |

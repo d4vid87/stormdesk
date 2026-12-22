@@ -4,7 +4,7 @@
 
 The current release supersedes every earlier build. Older versions are deprecated and retained for rollback. Their original release notes appear below for reference.
 
-## [4.14.0] - 2026-12-21
+## [4.14.1] - 2026-12-21
 
 ### Plan the next ten days
 
@@ -22,11 +22,12 @@ The current release supersedes every earlier build. Older versions are deprecate
 
 - After five idle minutes the forecast changes to Wall display. Interact to return, pin the display from Weather or disable the timer under Appearance.
 - Linux WebKit pauses idle artwork. The dashboard skips redundant updates, shares rain rendering and avoids scanning the whole archive to find its date range.
+- In Classic, landscape screens with wide system fonts place view controls below the clock so current conditions stay readable.
 - Forecast details handle local calendar boundaries, missing hours and incomplete warning periods more carefully.
 
 ### Upgrade
 
-Install the matching package over your existing copy. Back up each station before upgrading. Version 4.14.0 replaces all earlier builds, which are deprecated. Keep your collector running for other household displays.
+Install the matching package over your existing copy. Back up each station before upgrading. Version 4.14.1 replaces all earlier builds, which are deprecated. Keep your collector running for other household displays.
 
 ## [4.13.5] - 2026-12-10
 

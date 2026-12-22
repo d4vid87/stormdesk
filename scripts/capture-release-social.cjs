@@ -36,7 +36,7 @@ const { ROOT, STEM } = require('./capture-release-media.cjs');
         </style>
         <div class="copy">
           <div class="brand"><img src="${logo}">StormDesk</div>
-          <div><div class="edition">VERSION 4.14.0</div>
+          <div><div class="edition">VERSION 4.14.1</div>
             <h1>Forecast<br><span>Planner</span></h1>
             <p>Daily highs and lows that learn from your Tempest station.</p>
           </div>

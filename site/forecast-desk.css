@@ -197,3 +197,12 @@ html #desk.outlook-view #daycards > .daycard:is(:first-child,:nth-child(n)) .dc-
   .fd-periods { position:static; width:max-content; margin-top:8px; }
   .fd-hour-detail { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* In landscape Classic, a wide system font can leave too little room for
+   conditions between the place and clock. Stack the controls under the clock. */
+@media(min-width:761px) and (max-width:950px) {
+  #desk.outlook-view:not(.planner-view) #observatory-heading { grid-template-columns:minmax(0,1fr) auto; }
+  #desk.outlook-view:not(.planner-view) .forecast-conditions { grid-row:1 / 3; }
+  #desk.outlook-view:not(.planner-view) .weather-view { grid-column:2; grid-row:2; }
+  #desk.outlook-view:not(.planner-view) #hero-alerts { grid-row:3; }
+}
