@@ -99,7 +99,8 @@ html #desk #daycards > .daycard:first-child { grid-column:1/-1!important; displa
   html[data-motion="full"] .lunar-stars { animation:star-shimmer 5s ease-in-out infinite; }
   html[data-motion="full"] .twilight-card i::after { animation:forecast-float 4s ease-in-out infinite; }
 }
-html[data-gauges-paused] :is(#daycards .dc-icon,.solar-haze,.solar-trace,.solar-rays,#outlook-moon-orb,.lunar-stars,.twilight-card i::after) { animation-play-state:paused!important; }
+html[data-gauges-paused] :is(#daycards .dc-icon,.solar-haze,.solar-trace,.solar-rays,#outlook-moon-orb,.lunar-stars,.live.on),
+html[data-gauges-paused] .twilight-card i::after { animation-play-state:paused!important; }
 @media(max-width:700px) {
   #desk.outlook-view #observatory-left { grid-row:auto!important; }
   #desk #observatory-forecast, #desk #outlook-astronomy { padding:16px; }

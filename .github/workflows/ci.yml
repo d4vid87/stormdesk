@@ -59,6 +59,9 @@ jobs:
       - run: node scripts/check-scheduler.mjs
       - run: node scripts/check-weather-context.mjs
       - run: node scripts/check-forecast-desk.mjs
+      - run: node scripts/check-forecast-days.mjs
+      - run: node scripts/check-station-blend.mjs
+      - run: node scripts/check-nws-periods.mjs
       - run: node scripts/check-forecast-hazards.mjs
       - run: node scripts/check-forecast-environment.mjs
       - run: node scripts/check-forecast-insights.mjs

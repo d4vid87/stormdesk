@@ -284,8 +284,14 @@ function fillDrawer() {
   $('gust-unit').textContent = U.wind();
   $('set-nearby-radius').value = s.nearbyRadius ?? 0;
   $('set-desk-radar').checked = !!s.deskRadar;
+  $('set-wall-display').checked = !!s.wallDisplay;
+  $('set-wall-idle').checked = s.wallIdle !== false;
   $('set-eco').value = s.eco || 'auto';
   $('set-motion').value = s.motion || 'auto';
+  if (window.__WD_LINUX_WEBKIT) {
+    $('set-motion').querySelector('[value="continuous"]').hidden = false;
+    $('set-motion').querySelector('[value="full"]').textContent = 'Full — artwork rests after 12 seconds of inactivity';
+  }
   $('set-render').value = s.render || 'auto';
   $('set-retention').value = String(s.retentionYears || 0);
   $('set-legacy-lan').checked = !!s.legacyLanAccess;
@@ -594,6 +600,8 @@ $('btn-save').onclick = async () => {
     windUnit: $('set-wind-unit').value,
     nearbyRadius: +$('set-nearby-radius').value || 0,
     deskRadar: $('set-desk-radar').checked,
+    wallDisplay: $('set-wall-display').checked,
+    wallIdle: $('set-wall-idle').checked,
     eco: $('set-eco').value,
     motion: $('set-motion').value,
     render: $('set-render').value,
@@ -699,7 +707,7 @@ async function hydrateStation() {
       return;
     }
     const tempest = st.devices?.find((d) => d.device_type === 'ST') || st.devices?.find((d) => d.device_type === 'AR');
-    // history API wants the numeric device_id; a pasted serial (ST-00176465) won't work — and
+    // history API wants the numeric device_id; a pasted serial (ST-XXXXXXXX) won't work — and
     // neither does a station ID pasted in the device box, which is numeric and used to sail
     // through this guard and 404 every history call in silence.
     const entered = settings().deviceId;
@@ -1871,7 +1879,7 @@ if (location.search.includes('selftest')) {
   organizeSettings();
   if (matchMedia('(max-width:720px) and (orientation:portrait)').matches) {
     const menuStyle = getComputedStyle(document.querySelector('.header-overflow-menu'));
-    console.assert(menuStyle.top === 'auto' && menuStyle.bottom !== 'auto', 'phone overflow opens upward');
+    console.assert(menuStyle.top !== 'auto' && menuStyle.bottom === 'auto', 'phone overflow opens below the top header');
     console.assert(getComputedStyle(document.querySelector('header')).zIndex !== 'auto', 'phone header overlays content');
   }
   console.assert($('settings-everyday')?.children.length > 0, 'settings: everyday populated');

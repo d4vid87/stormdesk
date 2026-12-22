@@ -260,6 +260,8 @@ pub fn run() {
                 let software_renderer = cfg!(target_os = "linux")
                     && ["WEBKIT_DISABLE_DMABUF_RENDERER", "WEBKIT_DISABLE_COMPOSITING_MODE"].iter()
                         .any(|key| std::env::var(key).as_deref() == Ok("1"));
+                // Leave both flags off on an ordinary launch so this screen keeps its saved view.
+                let wall_display = std::env::var("WD_WALL_DISPLAY");
                 win = win
                     .title(format!("StormDesk — tablet: http://{}:{}", crate::server::lan_ip(), port))
                     .inner_size(1280.0, 800.0)
@@ -268,7 +270,10 @@ pub fn run() {
                     .maximized(cfg!(target_os = "linux") && !is_hyprland_session())
                     // the window isn't same-origin with the LAN server, so it needs the port told to it
                     .initialization_script(format!(
-                        "window.__WD_UDP='http://localhost:{port}/udp';window.__WD_SRV='http://localhost:{port}';window.__WD_SOFTWARE_RENDERER={software_renderer};{};",
+                        "window.__WD_UDP='http://localhost:{port}/udp';window.__WD_SRV='http://localhost:{port}';window.__WD_SOFTWARE_RENDERER={software_renderer};window.__WD_LINUX_WEBKIT={};window.__WD_WALL_DISPLAY={};window.__WD_FULL_DASHBOARD={};{};",
+                        cfg!(target_os = "linux"),
+                        wall_display.as_deref() == Ok("1"),
+                        wall_display.as_deref() == Ok("0"),
                         crate::server::ver_script()
                     ));
             }

@@ -32,7 +32,7 @@ function condense(fc) {
     daily: (fc.forecast.daily || []).filter(d => Number.isFinite(d.day_start_local)).slice(0, 10).map((d) => ({
       key: String(d.day_start_local),
       label: new Date(d.day_start_local * 1000).toLocaleDateString([], { weekday: 'short' }),
-      hi: d.air_temp_high, lo: d.air_temp_low, pop: d.precip_probability, cond: d.conditions,
+      hi: d.air_temp_high, lo: d.air_temp_low, adjusted: !!d._blend, pop: d.precip_probability, cond: d.conditions,
     })),
   };
 }
@@ -41,7 +41,7 @@ function condense(fc) {
 let lastSnapT = 0, lastSnapContext = '';
 
 export function snapshot(fc) {
-  if (!fc?.forecast || fc._cached) return snaps();
+  if (!fc?.forecast || fc._cached || fc._blendPending) return snaps();
   const key = context(), source = fc._forecastSource || fc._provider || '';
   const gate = key + source;
   if (lastSnapContext === gate && lastSnapT && Date.now() - lastSnapT < SNAP_MIN_GAP_H * H) return snaps();
@@ -76,9 +76,9 @@ export function changes(fc, minAgeHours = COMPARE_MIN_AGE_H) {
     const o = old.daily.find(x => x.key === d.key);
     if (!o) continue;
     const bits = [];
-    if (Number.isFinite(d.hi) && Number.isFinite(o.hi) && Math.abs(d.hi - o.hi) >= tempThreshold)
+    if (d.adjusted === !!o.adjusted && Number.isFinite(d.hi) && Number.isFinite(o.hi) && Math.abs(d.hi - o.hi) >= tempThreshold)
       bits.push(`high ${num(o.hi)}→${num(d.hi)}${U.temp()}`);
-    if (Number.isFinite(d.lo) && Number.isFinite(o.lo) && Math.abs(d.lo - o.lo) >= tempThreshold)
+    if (d.adjusted === !!o.adjusted && Number.isFinite(d.lo) && Number.isFinite(o.lo) && Math.abs(d.lo - o.lo) >= tempThreshold)
       bits.push(`low ${num(o.lo)}→${num(d.lo)}${U.temp()}`);
     if (Number.isFinite(d.pop) && Number.isFinite(o.pop) && Math.abs(d.pop - o.pop) >= 20)
       bits.push(`rain ${num(o.pop)}%→${num(d.pop)}%`);

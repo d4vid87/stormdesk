@@ -456,10 +456,16 @@ pub fn stamp(conn: &Connection) -> (i64, i64) {
     .unwrap_or((0, 0))
 }
 
+// Separate aggregates let SQLite seek the endpoints and count by page in one snapshot.
+// Keep the timestamps null for an empty archive, unlike stamp().
+const COVERAGE_SQL: &str = "SELECT (SELECT MIN(ts) FROM obs),
+                                   (SELECT MAX(ts) FROM obs),
+                                   (SELECT COUNT(*) FROM obs)";
+
 /// What the almanac needs to say "records since <date>".
 pub fn coverage_json(conn: &Connection, backfill: &str) -> String {
     let (first, last, count): (Option<i64>, Option<i64>, i64) = conn
-        .query_row("SELECT MIN(ts), MAX(ts), COUNT(*) FROM obs", [], |r| {
+        .query_row(COVERAGE_SQL, [], |r| {
             Ok((r.get(0)?, r.get(1)?, r.get(2)?))
         })
         .unwrap_or((None, None, 0));
@@ -942,6 +948,24 @@ mod tests {
         let steps = plan.query_map([], |r| r.get::<_, String>(3)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
         assert_eq!(steps.iter().filter(|step| step.starts_with("SEARCH obs")).count(), 2, "{steps:?}");
         assert!(!steps.iter().any(|step| step.starts_with("SCAN obs")), "{steps:?}");
+    }
+
+    #[test]
+    fn coverage_counts_sparse_observations_without_visiting_every_row() {
+        let conn = open(std::path::Path::new(":memory:")).unwrap();
+        let coverage = || {
+            let value: serde_json::Value = serde_json::from_str(&coverage_json(&conn, "off")).unwrap();
+            serde_json::json!([value["first"], value["last"], value["count"]])
+        };
+        assert_eq!(coverage(), serde_json::json!([null, null, 0]));
+        conn.execute("INSERT INTO obs(ts) VALUES (500), (100), (250)", []).unwrap();
+        assert_eq!(coverage(), serde_json::json!([100, 500, 3]));
+
+        // EXPLAIN QUERY PLAN calls even a fast count a scan. Check the actual opcode.
+        let mut plan = conn.prepare(&format!("EXPLAIN {COVERAGE_SQL}")).unwrap();
+        let ops = plan.query_map([], |r| r.get::<_, String>(1)).unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert!(ops.iter().any(|op| op == "Count"), "{ops:?}");
     }
 
     #[test]

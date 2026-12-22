@@ -50,7 +50,7 @@ const fc = {
   forecast: { daily, hourly },
 };
 
-addEventListener('load', () => {
+addEventListener('load', async () => {
   document.documentElement.dataset.fixtureStage = 'controls';
   console.assert(document.querySelector('#settings-alerts #btn-voice-test') && document.querySelector('#settings-alerts #voice-status'), 'Voice test and status stay beside the speech setting');
   const cards = [...document.querySelectorAll('[data-settings-category]')];
@@ -70,7 +70,41 @@ addEventListener('load', () => {
   settingsSearch.value = 'backup'; settingsSearch.dispatchEvent(new Event('input'));
   console.assert(cards.filter(card => !card.hidden).length === 1 && !document.querySelector('[data-settings-category="tools"]').hidden, 'Search finds tools by nested controls');
   document.getElementById('drawer').dispatchEvent(new Event('settings:home'));
-  dispatchEvent(new CustomEvent('wd:forecast', { detail: fc }));
+  // Use the same source as the day-detail dialog, which reads the active
+  // forecast to guard against showing data from a previous station.
+  const {cacheContext, refreshDesk} = await import('./js/desk.js');
+  localStorage.setItem('wd.cache.' + cacheContext('forecast'), JSON.stringify(fc));
+  refreshDesk(); // publishes cached data synchronously while the provider is pending
+  document.documentElement.dataset.fixtureStage = 'planner';
+  const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+  const glyphs = [...document.querySelectorAll('#gauges .reading-glyph')];
+  const readings = glyphs.map(icon => icon.getBoundingClientRect());
+  const page = bounds('#desk'), list = bounds('#planner .pl-list'), details = bounds('#planner .pl-detail');
+  console.assert(document.querySelector('#desk.planner-view') && list.width > 0 && details.width > 0,
+    'Planner is visible by default before any custom layout');
+  console.assert(readings.length === 8 && readings.every(icon => icon.width > 0 && icon.bottom <= list.top),
+    'All eight readings have visible icons above the forecast');
+  const motionOn = document.documentElement.dataset.motion === 'full' && matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  console.assert(glyphs.every(icon => icon.getAnimations({subtree:true}).some(a => a.effect.getTiming().iterations === Infinity) === motionOn),
+    'Each Planner icon respects the chosen motion level');
+  if (motionOn) {
+    document.getElementById('planner-motion').click();
+    console.assert(glyphs.every(icon => icon.getAnimations({subtree:true}).every(a => a.playState === 'paused')),
+      'Pause stops all reading animations');
+    document.getElementById('planner-motion').click();
+  }
+  const rows = [...document.querySelectorAll('#planner-days > button')];
+  console.assert(rows.length === 10 && rows.every(row => row.getBoundingClientRect().height > 0),
+    'All ten Planner days are visible controls');
+  console.assert(innerWidth >= 1200 ? list.right <= details.left + 1 && Math.abs(list.top - details.top) <= 1 :
+    list.right <= details.left + 1 || list.bottom <= details.top + 1, 'Forecast and detail panels do not overlap');
+  // The desk can still be sliding in. Check against its own edges during that transition.
+  console.assert(page.width <= innerWidth + 1 && [list,details].every(rect => rect.left >= page.left - 1 && rect.right <= page.right + 1),
+    'Planner fits the viewport');
+  // Continue the original instrument, Sky Theater and custom panel checks in Classic.
+  const {saveSettings} = await import('./js/app.js');
+  saveSettings({deskPlanner:false});
+  await Promise.resolve();
   console.assert(document.getElementById('hero-apparent').textContent === '74°' && document.getElementById('hero-temp').textContent === '72°', 'Header separates current feels-like from actual temperature');
   const heroIconPath = document.documentElement.dataset.motion === 'full' ? 'icons/anim/' : 'icons/static/';
   console.assert(document.querySelector('#hero-icon img')?.getAttribute('src').includes(heroIconPath), 'Known current weather uses artwork matching the motion setting');
@@ -208,7 +242,14 @@ addEventListener('load', () => {
     console.assert(originalAqi.isConnected && document.getElementById('aqi-val') === originalAqi, 'Immediate detail reopen preserves the original live AQI node');
     console.assert(lifecycleHomes.slice(0, 2).every(({el, parent, hidden}) => el.parentElement === parent && el.hidden === hidden), 'Immediate detail reopen restores both previous live sources');
     console.assert(balancedDialog.open && balancedDialog.contains(lifecycleSources[2]) && balancedDialog.contains(lifecycleSources[3]), 'Queued close event leaves the newly opened detail intact');
-    balancedDialog.close(); await settle();
+    // A native close event is queued for the next frame, which a headless
+    // virtual clock may skip. Flush that event before inspecting the restored DOM.
+    const closeDetails = async () => {
+      balancedDialog.close();
+      balancedDialog.dispatchEvent(new Event('close'));
+      await settle();
+    };
+    await closeDetails();
     console.assert(lifecycleHomes.every(({el, parent, hidden}) => el.isConnected && el.parentElement === parent && el.hidden === hidden), 'Rapidly switched detail sources return to their original homes and visibility');
     console.assert(document.activeElement === hazardTrigger, 'Rapidly switched details return focus to the latest trigger');
     for (const [label, selector] of [
@@ -238,7 +279,7 @@ addEventListener('load', () => {
         source.open = false;
       }
       const nested = source?.querySelector('details'); if (nested) nested.open = true;
-      balancedDialog.close(); await settle();
+      await closeDetails();
       if (nested) console.assert(!nested.open, label + ' collapses nested details so their next toggle refreshes data');
       console.assert(!balancedDialog.open && document.activeElement === button, label + ' returns focus to its trigger');
       if (source) console.assert(source.parentElement === home && source.closest('#balanced-details'), label + ' restores its live source after closing');
@@ -259,6 +300,8 @@ addEventListener('load', () => {
     console.assert(document.querySelector('.status-device').dataset.state === 'attention', 'Low battery stays visible on the device card');
     document.documentElement.dataset.fixtureStage = 'device-restore';
     dispatchEvent(new CustomEvent('wd:device-status', {detail:{voltage:2.77,sensor_status:0}})); await settle();
+    // Dismiss the low-battery notification before measuring the normal desk.
+    document.querySelector('#notif-stack button')?.click();
     outlookButton.click();
     document.documentElement.dataset.fixtureStage = 'fonts';
     await document.fonts.ready;
@@ -296,7 +339,11 @@ addEventListener('load', () => {
       const bounds = id => document.getElementById(id).getBoundingClientRect();
       const grid = bounds('observatory-grid'), forecast = bounds('observatory-forecast');
       const hourly = bounds('forecast-hourly'), sidebar = bounds('forecast-sidebar'), context = bounds('balanced-contexts');
-      const days = [...document.querySelectorAll('#daycards > .daycard')].map(card => card.getBoundingClientRect());
+      // Complete the staggered entrance before comparing the final positions.
+      for (const card of theaterDays) for (const animation of card.getAnimations()) {
+        if (Number.isFinite(animation.effect.getTiming().iterations)) animation.finish();
+      }
+      const days = theaterDays.map(card => card.getBoundingClientRect());
       const readings = gauges.map(gauge => gauge.getBoundingClientRect());
       const cards = contexts.map(card => card.getBoundingClientRect());
       console.assert(days.every(day => Math.abs(day.top - days[0].top) < 2), 'All ten forecast days share one desktop row');
@@ -335,6 +382,11 @@ addEventListener('load', () => {
     console.assert(document.getElementById('gauges').parentElement.id === 'radar-shelf' &&
       document.getElementById('balanced-changes').parentElement.id === 'balanced-contexts',
       'Reset restores original balanced containers');
+    // Capture the shipping layout after exercising Classic and custom panels.
+    saveSettings({deskPlanner:true});
+    await settle();
+    console.assert(document.getElementById('planner-days').getClientRects().length &&
+      !document.getElementById('daycards').getClientRects().length, 'Switching back restores Planner');
     document.documentElement.dataset.fixtureStage = 'complete';
     document.documentElement.dataset.fixture = 'ok';
   });

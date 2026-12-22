@@ -7,7 +7,41 @@ import { styles, gaugeStyle, icon as gaugePreview } from './gauge-icons.js';
 import { settings, saveSettings, num, U, deg2compass, msToWind } from './app.js';
 import { forecast as deskForecast } from './desk.js';
 import { initDeskCustomize } from './desk-customize.js';
+import { initPlanner } from './planner.js';
+import { initWallDisplay } from './wall-display.js';
 const $ = id => document.getElementById(id);
+const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
+// Tempest often returns only the remaining hours for today. A partial series
+// cannot tell us when a full-day extreme was reached.
+function extremeTimes(fc, day, end) {
+  const start = day.day_start_local, count = (end - start) / 3600;
+  if (!fc.timezone || !Number.isInteger(count) || count < 23 || count > 25) return {};
+  const hours = (fc.forecast.hourly || []).filter(h => h.time >= start && h.time < end);
+  if (hours.length !== count || !hours.every((h, i) => h.time === start + i * 3600 && Number.isFinite(h.air_temperature))) return {};
+  const temps = hours.map(h => h.air_temperature);
+  const clock = settings().clock24;
+  try {
+    const midnight = new Intl.DateTimeFormat('en-GB', { timeZone: fc.timezone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
+    if (midnight.format(start * 1000) !== '00:00' || midnight.format(end * 1000) !== '00:00') return {};
+    const format = new Intl.DateTimeFormat([], { timeZone: fc.timezone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+      ...(clock === 'auto' || !clock ? {} : { hour12: clock === '12' }) });
+    const at = extreme => format.format(hours[temps.indexOf(extreme)].time * 1000);
+    const high = Math.max(...temps), low = Math.min(...temps);
+    return { high: high === day.air_temp_high ? at(high) : null, low: low === day.air_temp_low ? at(low) : null };
+  } catch { return {}; } // Unknown provider timezone.
+}
+
+function dailyTemperatures(fc, day, end) {
+  const model = fc._forecastSource || fc._provider || fc.source || 'Forecast';
+  const labels = { gfs_seamless:'GFS', ecmwf_ifs025:'ECMWF', icon_seamless:'ICON', gem_seamless:'GEM' };
+  const source = labels[model] ? `${labels[model]} via Open-Meteo` : model;
+  const times = day._blend ? {} : extremeTimes(fc, day, end);
+  const value = (temp, at) => Number.isFinite(temp) ? `${num(temp)}${U.temp()}${at ? ' at ' + at : ''}` : 'unavailable';
+  return `${fc._cached ? 'Saved · ' : ''}${day._blend ? 'Station-adjusted blend · ' + source + ' hourly' : source} · High ${value(day.air_temp_high, times.high)} · Low ${value(day.air_temp_low, times.low)}. `
+    + 'Daily temperatures cover midnight to midnight at this location. An overnight low can fall on the next date.';
+}
+
 export function initObservatory() {
   if ($('observatory-grid')) return;
   const desk = $('desk'), stack = $('desk-stack');
@@ -115,10 +149,43 @@ export function initObservatory() {
   controls.append(trigger); document.body.append(chooser);
   shelf.append(controls);
   $('observatory-radar').prepend(shelf);
-  const pauseIcons = () => document.documentElement.toggleAttribute('data-gauges-paused', document.hidden || !desk.classList.contains('active'));
-  document.addEventListener('visibilitychange', pauseIcons);
-  window.addEventListener('wd:section', pauseIcons);
-  pauseIcons();
+  // A tiled WebKit window stays "visible" on an unattended monitor. Keep live
+  // observations and alerts running, but park its decorative animation loops.
+  const root = document.documentElement;
+  let focused = document.hasFocus(), idleTimer, lastMove = -Infinity;
+  const pauseIcons = paused => {
+    if (root.hasAttribute('data-gauges-paused') === paused) return;
+    root.toggleAttribute('data-gauges-paused', paused);
+    window.dispatchEvent(new Event('wd:desk-motion'));
+  };
+  const refreshMotion = () => {
+    clearTimeout(idleTimer);
+    const rest = root.dataset.motionRenderer === 'limited' && root.dataset.motion === 'full'
+      && settings().motion !== 'continuous';
+    const paused = document.hidden || !desk.classList.contains('active') || (rest && !focused);
+    pauseIcons(paused);
+    if (!paused && rest) idleTimer = setTimeout(() => pauseIcons(true), 12000);
+  };
+  if (window.__WD_SOFTWARE_RENDERER || window.__WD_LINUX_WEBKIT) {
+    window.addEventListener('blur', () => { focused = false; refreshMotion(); });
+    window.addEventListener('focus', () => { focused = true; refreshMotion(); });
+    const wake = e => {
+      if (e.type === 'pointermove') {
+        if (e.timeStamp - lastMove < 500) return;
+        lastMove = e.timeStamp;
+      }
+      if (focused && root.dataset.motion === 'full') refreshMotion();
+    };
+    for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) {
+      window.addEventListener(type, wake, { passive: true });
+    }
+    // Full and Continuous share the same CSS level, so wd:motion alone can miss a change.
+    window.addEventListener('wd:settings', e => { if (Object.hasOwn(e.detail || {}, 'motion')) refreshMotion(); });
+  }
+  window.addEventListener('wd:motion', refreshMotion);
+  document.addEventListener('visibilitychange', refreshMotion);
+  window.addEventListener('wd:section', refreshMotion);
+  refreshMotion();
   initForecastDesk();
   const label = document.createElement('span');
   label.className = 'observatory-current-label';
@@ -137,8 +204,13 @@ export function initObservatory() {
   $('daycards').addEventListener('click', e => {
     const card = e.target.closest('.daycard');
     if (!card) return;
+    const fc = deskForecast();
+    const day = fc?.forecast?.daily?.find(d => d.day_start_local === Number(card.dataset.dayStart));
+    if (!day) return;
     dialog.querySelector('h2').textContent = `${card.querySelector('.dc-name').textContent} · ${card.querySelector('.dc-date').textContent}`;
-    dialog.querySelector('p').textContent = `${card.querySelector('.dc-cond').textContent}. High: ${card.querySelector('.dc-temp b').textContent}. Low: ${card.querySelector('.dc-temp span').textContent}. Rain chance: ${card.querySelector('.dc-pop').textContent}.${card.dataset.precipAmount ? ` Expected precipitation: ${card.dataset.precipAmount}.` : ''}`;
+    dialog.querySelector('p').textContent = `${dailyTemperatures(fc, day, Number(card.dataset.dayEnd))} `
+      + `${day.conditions || 'Conditions unavailable'}. Rain chance ${card.querySelector('.dc-pop').textContent}.`
+      + (card.dataset.precipAmount ? ` Expected precipitation ${card.dataset.precipAmount}.` : '');
     const agreement = document.createElement('p');
     agreement.className = 'forecast-model-note';
     agreement.textContent = `${card.dataset.agreement || 'Model agreement unavailable'}. Agreement describes model differences, not accuracy or the chance of rain.`;
@@ -149,24 +221,26 @@ export function initObservatory() {
     updateRange();
     dialog.showModal();
   });
+  let lightningValue, windValue;
   const render = e => {
     const fc = e.detail, c = fc?.current_conditions;
     if (!c) return;
     if (fc.forecast) {
       const count = Math.min(10, fc.forecast.daily?.length || 0);
-      $('forecast-coverage').textContent = (fc._cached ? 'Saved forecast · ' : '') + (count === 10 ? 'Select a day for details' : count ? `${count} days available · select for details` : 'Forecast unavailable');
-      $('forecast-unit').textContent = U.temp();
+      setText($('forecast-coverage'), (fc._cached ? 'Saved forecast · ' : '') + (count === 10 ? 'Select a day for details' : count ? `${count} days available · select for details` : 'Forecast unavailable'));
+      setText($('forecast-unit'), U.temp());
+    }
+    if (!windValue) {
+      const local = $('observatory-local');
+      local.innerHTML = '<div><span>ϟ Lightning</span><span></span></div><div><span>↗ Wind</span><span></span></div>';
+      lightningValue = local.firstElementChild.lastElementChild;
+      windValue = local.lastElementChild.lastElementChild;
     }
     const strikes = c.lightning_strike_count_last_3hr;
-    const rows = [
-      ['ϟ Lightning', strikes == null ? 'Reading unavailable' : strikes === 0 ? `No strikes · ${fc.local ? 'last report' : 'last 3h'}` : `${num(strikes)} strikes · ${fc.local ? 'last report' : 'last 3h'}`],
-      ['↗ Wind', c.wind_avg == null ? 'Reading unavailable' : `${num(c.wind_avg)} ${U.wind()} ${c.wind_direction == null ? '' : deg2compass(c.wind_direction)} · gusts ${num(c.wind_gust)}`],
-    ];
-    $('observatory-local').replaceChildren(...rows.map(([name,value])=>{
-      const row=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');
-      a.textContent=name;b.textContent=value;row.append(a,b);return row;
-    }));
-    $('hero-place').textContent = settings().stationName || 'Your location';
+    const period = fc.local ? 'last report' : 'last 3h';
+    setText(lightningValue, strikes == null ? 'Reading unavailable' : `${strikes === 0 ? 'No' : num(strikes)} strikes · ${period}`);
+    setText(windValue, c.wind_avg == null ? 'Reading unavailable' : `${num(c.wind_avg)} ${U.wind()} ${c.wind_direction == null ? '' : deg2compass(c.wind_direction)} · gusts ${num(c.wind_gust)}`);
+    setText($('hero-place'), settings().stationName || 'Your location');
   };
   let pending = null, frame = 0;
   window.addEventListener('wd:forecast', e => {
@@ -191,4 +265,6 @@ export function initObservatory() {
     queue({detail:{local:true,current_conditions:{wind_avg:msToWind(o[2]),wind_gust:msToWind(o[3]),wind_direction:o[4],lightning_strike_count_last_3hr:o[15]}}});
   });
   initDeskCustomize();
+  initWallDisplay();
+  initPlanner();
 }

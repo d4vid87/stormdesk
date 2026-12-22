@@ -49,7 +49,7 @@ export function initStatusCards(signals) {
     dialog.showModal();
   });
   const rows = id => Object.fromEntries([...$(id).children].filter(row => row.children.length === 2).map(row => [row.firstElementChild.textContent, row.lastElementChild.textContent]));
-  function update() {
+  function updateAir() {
     const aqi = $('aqi-val');
     $('status-aqi').textContent = aqi.textContent === '--' ? '—' : aqi.textContent;
     $('status-aqi').className = aqi.className;
@@ -58,6 +58,8 @@ export function initStatusCards(signals) {
     $('status-aqi-label').textContent = known ? $('aqi-label').textContent : 'Reading unavailable';
     tiles.querySelector('.status-meter i').style.width = `${known ? Math.min(value / 500, 1) * 100 : 0}%`;
     tiles.querySelector('.status-air').dataset.band = aqi.className;
+  }
+  function updateSky() {
     const sky = rows('sky');
     for (const field of astronomy.querySelectorAll('[data-sky-value]')) {
       const value = sky[field.dataset.skyValue];
@@ -67,6 +69,8 @@ export function initStatusCards(signals) {
     for (const value of $('outlook-sky-times').querySelectorAll('span:last-child')) if (value.textContent === '--') value.textContent = '—';
     $('status-sunset').textContent = sky.Sunset && sky.Sunset !== '--' ? sky.Sunset : '—';
     $('status-golden').textContent = sky['Golden hour starts'] && sky['Golden hour starts'] !== '--' ? `Golden hour starts ${sky['Golden hour starts']}` : 'Golden hour unavailable';
+  }
+  function updateMoon() {
     const m = moon();
     $('status-moon-icon').innerHTML = m.name === 'Full' ? '<span class="status-full-moon"></span>' : moonGlyph(m.age, 36);
     $('status-moon-phase').textContent = `${m.name}${m.name.toLowerCase().includes('moon') ? '' : ' moon'}`;
@@ -80,14 +84,24 @@ export function initStatusCards(signals) {
       orb.dataset.phase = phase;
       orb.innerHTML = moonGlyph(m.age, 100);
     }
-    const health = rows('health'), failure = $('health').querySelector('.fail');
-    device.dataset.state = failure ? 'attention' : health.Sensors ? 'reporting' : 'unknown';
-    $('status-device-title').textContent = failure ? 'Station needs attention' : health.Sensors ? 'Station sensors reporting' : 'Device health unavailable';
-    $('status-device-copy').textContent = failure ? failure.textContent : health['Last report'] ? `Last report ${health['Last report']}` : health.Battery ? `Battery ${health.Battery} · view details` : 'View connection details';
   }
-  // The sources refresh independently (AQI, astronomy, UDP health). Observe only those
-  // render targets, not our summaries, so there is no polling or observer feedback loop.
-  const observer = new MutationObserver(update);
-  for (const id of ['aqi-val','aqi-label','sky','health','hero-moon']) observer.observe($(id), {subtree:true,childList:true,characterData:true});
-  update();
+  function updateHealth() {
+    const health = rows('health'), failure = $('health').querySelector('.fail');
+    const state = failure ? 'attention' : health.Sensors ? 'reporting' : 'unknown';
+    const title = failure ? 'Station needs attention' : health.Sensors ? 'Station sensors reporting' : 'Device health unavailable';
+    const copy = failure ? failure.textContent : health['Last report'] ? `Last report ${health['Last report']}` : health.Battery ? `Battery ${health.Battery} · view details` : 'View connection details';
+    if (device.dataset.state !== state) device.dataset.state = state;
+    if ($('status-device-title').textContent !== title) $('status-device-title').textContent = title;
+    if ($('status-device-copy').textContent !== copy) $('status-device-copy').textContent = copy;
+  }
+  // A station status packet should never rebuild the sun table or parse moon SVG.
+  function watch(ids, update) {
+    const observer = new MutationObserver(update);
+    for (const id of ids) observer.observe($(id), {subtree:true,childList:true,characterData:true});
+    update();
+  }
+  watch(['aqi-val','aqi-label'], updateAir);
+  watch(['sky'], updateSky);
+  watch(['hero-moon','sky'], updateMoon);
+  watch(['health'], updateHealth);
 }

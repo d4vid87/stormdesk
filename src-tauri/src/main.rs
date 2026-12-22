@@ -36,14 +36,17 @@ fn main() {
         let appimage = std::env::var_os("APPIMAGE").is_some();
         let vendor = stormdesk_lib::gpu_vendor();
         let mut set = vec![];
-        for (k, v) in stormdesk_lib::render_env(&mode, appimage, vendor.as_deref()) {
+        // Opt in on validated desktop installations without overriding an explicit Safe choice.
+        let prefer_gpu = mode == "auto" && std::env::var("WD_PREFER_GPU").as_deref() == Ok("1");
+        let renderer = if prefer_gpu { "gpu" } else { &mode };
+        for (k, v) in stormdesk_lib::render_env(renderer, appimage, vendor.as_deref()) {
             if std::env::var_os(k).is_none() {
                 std::env::set_var(k, v);
                 set.push(k);
             }
         }
         eprintln!(
-            "stormdesk: render={mode} appimage={appimage} gpu={} set={set:?}",
+            "stormdesk: render={renderer} appimage={appimage} gpu={} set={set:?}",
             vendor.as_deref().unwrap_or("unknown")
         );
     }

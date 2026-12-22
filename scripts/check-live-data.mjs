@@ -85,6 +85,28 @@ function fixture() {
   f.sockets.at(-1).onopen(); assert.equal(f.sockets.at(-1).sent[0].device_id, 333, 'explicit Tempest source remains supported');
 }
 
+// A queued wind reading belongs to its station. Restoring visibility only paints the
+// latest sample, and never re-emits the rapid event to the live gauges.
+{
+  const f = fixture(), sig = f.load('signals.js');
+  let active = false;
+  f.element('signals').classList.contains = name => active && name === 'active';
+  sig.connectWs();
+  sig.renderRapid(3, 90, f.now);
+  f.set({ stationId: 'B' });
+  active = true;
+  f.emit('wd:section', 'signals');
+  assert.equal(f.element('signal-wind').textContent, '', 'station change discards queued wind');
+  f.document.hidden = true;
+  sig.renderRapid(6, 90, f.now + 3);
+  sig.renderRapid(8, 90, f.now + 6);
+  assert.equal(f.element('signal-wind').textContent, '', 'hidden document does not paint wind');
+  f.document.hidden = false;
+  f.emit('visibilitychange');
+  assert.equal(f.element('signal-wind').textContent, '8 m/s');
+  assert.equal(f.events.filter(e => e.type === 'wd:rapid-wind').length, 3);
+}
+
 // Provider and saved names, ids, and network errors remain text in both nearby tables.
 {
   const f = fixture(), attack = '\"><img src=x onerror="attack()"> & <svg/onload=attack()>';

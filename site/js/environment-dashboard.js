@@ -19,7 +19,8 @@ export function initEnvironmentDashboard(){
   const settingsPanel=el('details',null,document.getElementById('settings-tools')||document.getElementById('drawer'));settingsPanel.className='settings-group';el('summary','Weather sources, sensors & camera',settingsPanel);
   const sourceText=el('p','Provider and warning region apply to the currently selected place. Other inputs apply to your home station. Save below to apply.',settingsPanel);
   const s=settings(),p=s.places.find(p=>p.id===s.activePlace);
-  const provider=select(settingsPanel,'Forecast provider',[['auto','Automatic'],['gfs','GFS'],['ecmwf','ECMWF'],['icon','ICON'],['gem','GEM']],p?.forecastProvider||s.forecastProvider||'auto');
+  const provider=select(settingsPanel,'Forecast provider',[['auto','Automatic'],['tempest','Tempest only (home)'],['gfs','GFS'],['ecmwf','ECMWF'],['icon','ICON'],['gem','GEM']],p?.forecastProvider||s.forecastProvider||'auto');
+  el('p','Automatic learns future highs and lows locally for your home Tempest station. It requests model forecasts from Open-Meteo and keeps Tempest hourly weather. Choose Tempest only to skip learning. Other locations use Open-Meteo.',settingsPanel);
   const region=select(settingsPanel,'Official warning source',[['US','United States · NWS'],['CA','Canada · ECCC']],p?.alertRegion||s.alertRegion||'US');
   const enabled=input(settingsPanel,'Enable pollen forecast','pollenEnabled','checkbox');enabled.checked=!!s.pollenEnabled;
   input(settingsPanel,'NOAA river gauge ID (for example PTTP1)','riverGauge');

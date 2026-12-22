@@ -29,6 +29,18 @@ motion.document.hidden = true; motion.tweenNumber(reading, 7, String); tickFrame
 assert.equal(reading.textContent, '7', 'hidden-tab updates cancel obsolete animation');
 assert.equal(frames.size, 0);
 
+// A decimal sensor change can round to the same visible temperature.
+motion.document.hidden = false;
+let writesOfTemp = 0;
+const temp = { _v: 71.1, get textContent() { return '71°'; }, set textContent(v) { writesOfTemp++; } };
+motion.tweenNumber(temp, 71.3, n => Math.round(n) + '°');
+assert.equal(frames.size, 0, 'unchanged display text should not start a frame loop');
+assert.equal(writesOfTemp, 0);
+assert.equal(temp._v, 71.3, 'sub-degree updates still advance the raw reading');
+const pressure = { _v: 29.95, textContent: '29.95' };
+motion.tweenNumber(pressure, 29.95, n => n + ' inHg');
+assert.equal(pressure.textContent, '29.95 inHg', 'a formatting change updates even if the raw value is unchanged');
+
 const render = vm.createContext({
   performance, deskForecast: () => ({}), renderHero() {}, renderTicker() {}, renderTrends() {}, render48() {},
   renderDays: () => false, renderGauges() {}, $: () => ({ getClientRects: () => [] }),
@@ -51,6 +63,7 @@ const element = id => {
 };
 let clockSettings = { clock24: '12' };
 const clock = vm.createContext({
+  wallEnabled: () => false,
   settings: () => clockSettings, $: element, document: { getElementById: element }, every: (_, seconds, fn) => { assert.equal(seconds, 1); tick = fn; },
   Date: class extends Date { constructor() { super(now); } },
   Intl: { DateTimeFormat: function (...args) { constructors++; return new Intl.DateTimeFormat(...args); } },
@@ -94,12 +107,15 @@ const boards = source('boards');
 const dom = () => ({ children: [], textContent: '', append(...children) { this.children.push(...children); }, replaceChildren(...children) { this.children = children; } });
 const boardNodes = new Map();
 const boardNode = id => { if (!boardNodes.has(id)) boardNodes.set(id, dom()); return boardNodes.get(id); };
-let period = { name: hostile, startTime: new Date(now).toISOString(), isDaytime: true, temperature: 68, temperatureUnit: 'F' }, rejectFetch = false;
+const periodStart = Math.floor(Date.now() / 3600000) * 3600000;
+let period = { name: hostile, startTime: new Date(periodStart).toISOString(), endTime: new Date(periodStart + 3600000).toISOString(),
+  isDaytime: true, temperature: 68, temperatureUnit: 'F' }, rejectFetch = false;
 const board = vm.createContext({
   $: boardNode, document: { createElement: dom }, Date, settings: () => ({ units: 'metric' }),
   cacheContext: () => 'current', analysisRequests: new Map(),
   num: v => v == null ? '--' : (+v).toFixed(0), expires() {},
-  deskForecast: () => ({ forecast: { daily: [{ day_start_local: now / 1000, air_temp_high: 20 }] } }),
+  deskForecast: () => ({ _forecastSource: 'Tempest', _savedAt: Date.now(),
+    forecast: { hourly: [{ time: periodStart / 1000, air_temperature: 20 }] } }),
   api: { nwsPoint: async () => ({ properties: { forecast: '/nws' } }) },
   fetch: async () => { if (rejectFetch) throw Error(hostile); return { json: async () => ({ properties: { periods: [period] } }) }; },
 });
@@ -109,7 +125,7 @@ await board.drawOfficial();
 assert.equal(boardNode('official').children[0].children[0].textContent, hostile, 'provider name is literal text');
 assert.equal(boardNode('official').children[0].children[1].textContent, 'NWS 20° · Tempest 20° (+0)', 'official comparison uses matching temperature units');
 period.temperature = hostile; await board.drawOfficial();
-assert.equal(boardNode('official').children[0].children[1].textContent, 'NWS --° · Tempest 20°', 'invalid temperature is unavailable');
+assert.equal(boardNode('official').children[0].children[1].textContent, 'NWS --°', 'invalid temperature cannot produce a comparison');
 rejectFetch = true; await board.drawOfficial();
 assert.equal(boardNode('official').children[0].textContent, `NWS gridpoint unavailable: ${hostile}`, 'network errors are literal text');
 assert.equal(boardNode('official').children[0].className, 'muted');

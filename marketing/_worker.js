@@ -45,22 +45,22 @@ function card({ item, day }) {
   const kind = cardLabels[item.format];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title">
   <title id="title">${escape(item.title)}</title>
-  <rect x="1" y="1" width="718" height="298" fill="#1b1b1a" stroke="#57564d" stroke-width="2"/>
-  <path d="M0 0h720v5H0z" fill="#ffc45d"/>
-  <g fill="none" stroke="#57564d">
+  <rect x="1" y="1" width="718" height="298" fill="#000000" stroke="#343438" stroke-width="2"/>
+  <path d="M0 0h720v5H0z" fill="#ffdc32"/>
+  <g fill="none" stroke="#343438">
     <circle cx="641" cy="153" r="56"/>
     <circle cx="641" cy="153" r="40"/>
     <circle cx="641" cy="153" r="23"/>
     <path d="M641 87v132M575 153h132"/>
   </g>
-  <path d="M641 153l38-39" stroke="#ffc45d" stroke-width="2"/>
-  <circle cx="641" cy="153" r="4" fill="#ffc45d"/>
+  <path d="M641 153l38-39" stroke="#ffdc32" stroke-width="2"/>
+  <circle cx="641" cy="153" r="4" fill="#ffdc32"/>
   <g font-family="system-ui, sans-serif">
-    <text x="38" y="52" fill="#f4f1e7" font-size="23" font-weight="750">StormDesk updates</text>
-    <text x="38" y="99" fill="#ffc45d" font-size="13" font-weight="700" letter-spacing="1.3">${kind}</text>
-    ${lines.map((text, index) => `<text x="38" y="${149 + index * 41}" fill="#f4f1e7" font-size="34" font-weight="750">${escape(text)}</text>`).join('\n    ')}
-    <text x="38" y="257" fill="#c0bcae" font-size="15">${day}</text>
-    <text x="682" y="257" text-anchor="end" fill="#ffc45d" font-size="15">mystormdesk.com</text>
+    <text x="38" y="52" fill="#fafafa" font-size="23" font-weight="750">StormDesk updates</text>
+    <text x="38" y="99" fill="#ffdc32" font-size="13" font-weight="700" letter-spacing="1.3">${kind}</text>
+    ${lines.map((text, index) => `<text x="38" y="${149 + index * 41}" fill="#fafafa" font-size="34" font-weight="750">${escape(text)}</text>`).join('\n    ')}
+    <text x="38" y="257" fill="#b8b8be" font-size="15">${day}</text>
+    <text x="682" y="257" text-anchor="end" fill="#ffdc32" font-size="15">mystormdesk.com</text>
   </g>
 </svg>\n`;
 }

@@ -314,33 +314,54 @@ function drawAccuracy() {
 
 async function drawOfficial() {
   const current = analysisRequest('official');
-  const fc = deskForecast();
   try {
     const p = await api.nwsPoint();
     if (!current()) return;
-    const nws = await (await fetch(p.properties.forecast, { signal: expires(15000) })).json();
+    const response = await fetch(p.properties.forecast, { signal: expires(15000) });
+    if (response.ok === false) throw new Error(`HTTP ${response.status}`);
+    const nws = await response.json();
     if (!current()) return;
-    const periods = nws.properties.periods.slice(0, 6);
-    const tempestDaily = fc?.forecast?.daily || [];
-    // Match on the period's own date, not its position: an afternoon load starts the list at
-    // "Tonight", and every row after it compared against the wrong day.
-    const dayOf = (t) => new Date(t).toDateString();
-    $('official').replaceChildren(...periods.map((pd) => {
-      const mine = tempestDaily.find((d) => dayOf(d.day_start_local * 1000) === dayOf(pd.startTime));
-      const ref = pd.isDaytime ? mine?.air_temp_high : mine?.air_temp_low;
-      const metric = settings().units === 'metric';
+    const periods = nws?.properties?.periods;
+    if (!Array.isArray(periods) || !periods.length) return note('official', 'NWS forecast periods unavailable.');
+    const fc = deskForecast(), now = Date.now();
+    const source = fc?._forecastSource || fc?._provider;
+    const names = { gfs_seamless: 'GFS', ecmwf_ifs025: 'ECMWF', icon_seamless: 'ICON', gem_seamless: 'GEM' };
+    const label = names[source] || source || 'Hourly forecast';
+    // Match the desk's stale indicator after three missed five-minute refreshes.
+    const fresh = !fc?._cached && Number.isFinite(fc?._savedAt) && fc._savedAt <= now && now - fc._savedAt <= 900_000;
+    const metric = settings().units === 'metric';
+    $('official').replaceChildren(...periods.slice(0, 6).map((pd) => {
       const temperature = !Number.isFinite(pd.temperature) ? null
         : pd.temperatureUnit === 'F' ? (metric ? (pd.temperature - 32) * 5 / 9 : pd.temperature)
         : pd.temperatureUnit === 'C' ? (metric ? pd.temperature : pd.temperature * 9 / 5 + 32) : null;
-      const d = ref == null || temperature == null ? null : temperature - ref;
+      const ref = fresh ? periodTemperature(pd, fc.forecast?.hourly, now / 1000) : null;
       const row = document.createElement('div'), name = document.createElement('span'), value = document.createElement('span');
       name.textContent = pd.name || 'Forecast period';
-      value.textContent = `NWS ${num(temperature)}° · Tempest ${num(ref)}°${d == null ? '' : ` (${d >= 0 ? '+' : ''}${num(d)})`}`;
+      value.textContent = `NWS ${num(temperature)}°`;
+      if (temperature != null && ref == null) value.textContent += ' · Hourly unavailable';
+      else if (temperature != null) {
+        const delta = Number(num(temperature)) - Number(num(ref));
+        value.textContent += ` · ${label} ${num(ref)}° (${delta >= 0 ? '+' : ''}${delta})`;
+      }
       row.append(name, value); return row;
     }));
   } catch (e) {
     if (current()) note('official', `NWS gridpoint unavailable: ${e.message}`);
   }
+}
+
+// A nighttime minimum spans two calendar dates. Use the actual offset-bearing
+// interval so both occurrences of a repeated autumn hour are counted.
+function periodTemperature(period, hourly, now) {
+  const epoch = text => typeof text === 'string' && /(?:Z|[+-]\d\d:\d\d)$/.test(text) ? Date.parse(text) / 1000 : NaN;
+  const start = epoch(period.startTime), end = epoch(period.endTime);
+  const count = (end - start) / 3600;
+  if (!Array.isArray(hourly) || typeof period.isDaytime !== 'boolean' || end <= now
+    || !Number.isInteger(count) || count < 1 || count > 25) return null;
+  const hours = hourly.filter(h => h?.time >= start && h.time < end).sort((a, b) => a.time - b.time);
+  if (hours.length !== count || !hours.every((h, i) => h.time === start + i * 3600 && Number.isFinite(h.air_temperature))) return null;
+  const temperatures = hours.map(h => h.air_temperature);
+  return period.isDaytime ? Math.max(...temperatures) : Math.min(...temperatures);
 }
 
 async function drawOutlook() {

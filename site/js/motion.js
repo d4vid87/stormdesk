@@ -22,6 +22,7 @@ export function motionLevel() {
   // in half a second), gets none of this whatever the setting says.
   if (REDUCED?.matches || settings().palette === 'eink') return 'off';
   const m = settings().motion || 'auto';
+  if (m === 'continuous') return 'full';
   if (m !== 'auto') return m;
   // A fast CPU can still have a software-only WebKit renderer (notably NVIDIA AppImages).
   return ecoOn() || window.__WD_SOFTWARE_RENDERER ? 'lite' : 'full';
@@ -30,8 +31,8 @@ export function motionLevel() {
 export function applyMotion() {
   const level = motionLevel();
   const { dataset } = document.documentElement;
-  // The native compatibility renderer can repaint the entire window for each moving layer.
-  const renderer = window.__WD_SOFTWARE_RENDERER ? 'limited' : 'standard';
+  // Even on the GPU, WebKitGTK benefits from sharing one forecast rain surface.
+  const renderer = window.__WD_SOFTWARE_RENDERER || window.__WD_LINUX_WEBKIT ? 'limited' : 'standard';
   if (dataset.motionRenderer !== renderer) dataset.motionRenderer = renderer;
   if (dataset.motion === level) return;
   dataset.motion = level;
@@ -58,7 +59,8 @@ function frame(now) {
     // page, but not under headless virtual time — a negative t ran the easing curve backwards and
     // the number drifted off to nonsense instead of landing.
     const t = Math.max(0, Math.min(1, (now - a.t0) / a.dur));
-    el.textContent = a.fmt(a.from + (a.to - a.from) * ease(t));
+    const text = a.fmt(t === 1 ? a.to : a.from + (a.to - a.from) * ease(t));
+    if (el.textContent !== text) el.textContent = text;
     if (t >= 1) running.delete(el);
   }
   if (running.size) raf = requestAnimationFrame(frame);
@@ -66,16 +68,21 @@ function frame(now) {
 
 export function tweenNumber(el, to, fmt = (v) => num(v), dur = 600) {
   if (!el) return;
-  const level = motionLevel();
+  // Hidden dashboard instruments need their final values for details, without frame loops.
+  const level = document.body?.classList.contains('wall-mode') ? 'off' : motionLevel();
   const from = el._v;
   el._v = to;
+  // Most frames of a small temperature change round to the same displayed degree.
+  // Always retain the new raw value, including when it supersedes a pending tween.
+  const text = fmt(to);
+  if (el.textContent === text) { running.delete(el); return; }
+  if (level !== 'off' && !document.hidden && from === to && running.get(el)?.fmt(to) === text) return;
   // First paint, a hidden tab, no motion, or a jump from nothing: write it and be done.
-  if (level === 'off' || document.hidden || from == null || to == null || !Number.isFinite(to) || !Number.isFinite(from)) {
+  if (level === 'off' || document.hidden || from === to || !Number.isFinite(to) || !Number.isFinite(from)) {
     running.delete(el);
-    el.textContent = fmt(to);
+    el.textContent = text;
     return;
   }
-  if (from === to) return;
   running.set(el, { from, to, t0: null, dur, fmt });
   if (level === 'full') flash(el);
   if (!raf) raf = requestAnimationFrame(frame);

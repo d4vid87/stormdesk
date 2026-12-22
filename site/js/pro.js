@@ -5,6 +5,7 @@ import { settings, coords, U, num, timeStr, deg2compass, every, everyVisible, ms
 import { forecast as deskForecast, severeAlerts, cacheContext } from './desk.js';
 import * as icon from './icons.js';
 import { readingInfo, modelAgreement } from './weather-context.js';
+import { forecastCalendarDate } from './forecast-insights.js';
 import { gaugeIcon } from './gauge-icons.js';
 import { recentGaugeStrike } from './gauge-activity.js';
 import { fieldInstrument } from './field-instruments.js';
@@ -13,6 +14,7 @@ import { normalToday } from './almanac.js';
 import { setScene } from './fx.js';
 import { setSky, moon, moonGlyph } from './sky.js';
 import { tweenNumber, flash, enter } from './motion.js';
+import { wallEnabled, renderWallCurrent, renderWallReading, renderWallForecast, renderWallClock } from './wall-display.js';
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -34,6 +36,7 @@ export function until(epochSec, now = Date.now() / 1000) {
 }
 
 function renderHero(fc) {
+  if (wallEnabled()) renderWallCurrent(fc);
   const c = fc.current_conditions, d = fc.forecast.daily[0];
   setSky(Date.now() / 1000, d, fc.forecast.daily[1]);
   setText($('hero-place'), settings().stationName || 'Station');
@@ -56,11 +59,8 @@ function renderHero(fc) {
   const moonHtml = `${moonGlyph(m.age)} ${m.name} · ${m.illum}%`;
   if ($('hero-moon').innerHTML !== moonHtml) $('hero-moon').innerHTML = moonHtml;
   setText($('hero-moonset'), `${m.nextName} ${m.nextDate.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric' })}`);
-  if (c.icon) setWx($('hero-icon'), c.icon, 150);
-  else {
-    $('hero-icon').replaceChildren();
-    delete $('hero-icon').dataset.wx;
-  }
+  heroIcon = c.icon;
+  syncHeroIcon();
   setScene(c.icon);
   if ($('hero-normal')?.getClientRects().length) renderNormal(d);
   if (fc._provenance) {
@@ -339,7 +339,8 @@ function setArc(el, lo, hi) {
 // un-tweenable.
 function renderDays(fc) {
   const days = fc.forecast.daily.slice(0, 10);
-  const labels = ['Today'];
+  const now = Date.now() / 1000;
+  const today = forecastCalendarDate(fc, now);
   const wrap = $('daycards');
   const built = wrap.children.length !== days.length;
   if (built) {
@@ -361,11 +362,13 @@ function renderDays(fc) {
   days.forEach((d, i) => {
     const card = wrap.children[i];
     if (!card) return;
-    const date = new Date(d.day_start_local * 1000);
+    const date = forecastCalendarDate(fc, d.day_start_local) || new Date(d.day_start_local * 1000);
+    const end = fc.forecast.daily[i + 1]?.day_start_local ?? d.day_start_local + 86400;
+    const isToday = today ? date.getTime() === today.getTime() : d.day_start_local <= now && now < end;
     card.dataset.dayStart = String(d.day_start_local);
-    card.dataset.dayEnd = String(days[i + 1]?.day_start_local || d.day_start_local + 86400);
+    card.dataset.dayEnd = String(end);
     const amount = d.precip_accum ?? qpf?.[i];
-    setText(card.querySelector('.dc-name'), labels[i] || date.toLocaleDateString([], { weekday: 'short' }));
+    setText(card.querySelector('.dc-name'), isToday ? 'Today' : date.toLocaleDateString([], { weekday: 'short' }));
     setText(card.querySelector('.dc-date'), date.toLocaleDateString([], { month: 'short', day: 'numeric' }));
     setArc(card.querySelector('[data-arc]'), d.air_temp_low, d.air_temp_high);
     // Let the card supply motion without a separate SVG animation timeline for every day.
@@ -381,11 +384,11 @@ function renderDays(fc) {
     tweenNumber(card.querySelector('.dc-temp span'), d.air_temp_low, (v) => `${num(v)}°`);
     setText(card.querySelector('.dc-cond'), d.conditions || '');
     setText(card.querySelector('.dc-pop'), Number.isFinite(d.precip_probability) ? `${num(d.precip_probability)}%` : '—');
-    const dayHours = (fc.forecast.hourly || []).filter(h => h.time >= d.day_start_local && h.time < (days[i + 1]?.day_start_local || d.day_start_local + 86400));
+    const dayHours = (fc.forecast.hourly || []).filter(h => h.time >= d.day_start_local && h.time < end);
     const winds = dayHours.map(h => h.wind_avg).filter(Number.isFinite);
     const wind = d.wind_avg ?? (winds.length ? Math.max(...winds) : null);
     setText(card.querySelector('.dc-wind'), `Wind ${num(wind)} ${U.wind()}`);
-    card.dataset.agreement = modelAgreement(agreement, d.day_start_local, days[i + 1]?.day_start_local || d.day_start_local + 86400, settings().units === 'metric');
+    card.dataset.agreement = modelAgreement(agreement, d.day_start_local, end, settings().units === 'metric');
     let modelNote = card.querySelector('.dc-agreement');
     if (!modelNote) { modelNote = document.createElement('small'); modelNote.className = 'dc-agreement'; card.append(modelNote); }
     setText(modelNote, card.dataset.agreement.split(' · ')[0]);
@@ -393,6 +396,7 @@ function renderDays(fc) {
     card.dataset.precipAmount = Number.isFinite(amount) ? `${num(amount, 2)} ${U.precip()}` : '';
     card.setAttribute('aria-label', `${card.querySelector('.dc-name').textContent}, ${card.querySelector('.dc-date').textContent}. ${d.conditions || 'Conditions unavailable'}. High ${num(d.air_temp_high)}${U.temp()}, low ${num(d.air_temp_low)}${U.temp()}. Rain chance ${Number.isFinite(d.precip_probability) ? `${num(d.precip_probability)}%` : 'unavailable'}. ${card.dataset.agreement}.`);
   });
+  if (wallEnabled()) renderWallForecast(fc);
   return built;
 }
 
@@ -404,6 +408,20 @@ function setWx(box, key, size, still = false) {
   box.dataset.wx = want;
   box.innerHTML = icon.wx(key, size, still);
 }
+
+// An SVG image has its own animation timeline, independent of CSS play state.
+let heroIcon;
+function syncHeroIcon() {
+  const box = $('hero-icon');
+  if (!box) return;
+  if (heroIcon) setWx(box, heroIcon, 150, document.body.classList.contains('wall-mode') || document.documentElement.hasAttribute('data-gauges-paused'));
+  else if (box.firstChild || box.dataset.wx) {
+    box.replaceChildren();
+    delete box.dataset.wx;
+  }
+}
+window.addEventListener('wd:desk-motion', syncHeroIcon);
+window.addEventListener('wd:motion', syncHeroIcon);
 
 // ---------- dial gauges ----------
 
@@ -435,10 +453,11 @@ function gauge(id, spec) {
     'g-press': 'sea_level_pressure', 'g-dew': 'dew_point', 'g-uv': 'uv', 'g-ltg': 'lightning_strike_count_last_3hr',
     'g-wet': 'wet_bulb_temperature', 'g-wbgt': 'wbgt' };
   const fc = deskForecast();
-  const field = id === 'g-rain' && fc?.current_conditions?.observed_rain_today == null ? 'forecast_rain_today' : fields[id];
+  const field = spec.field || fields[id];
   box.dataset.source = !(spec.available ?? Number.isFinite(spec.value)) ? 'Reading unavailable'
     : fc ? readingInfo(fc, field) : readingInfo({ _provider: ['g-dew', 'g-wet', 'g-wbgt'].includes(id) ? 'Calculated from station readings' : 'Station observation', current_conditions: { time: localAt } }, field);
   box.title = box.dataset.source;
+  if (wallEnabled()) renderWallReading(id, spec, box.dataset.source);
   if (box.closest('[data-metric]')) box.closest('[data-metric]').dataset.source = box.dataset.source;
   const faceKey = `${spec.face}|${spec.min}|${spec.max}`;
   box.dataset.unavailable = String(!(spec.available ?? Number.isFinite(spec.value)));
@@ -467,7 +486,7 @@ function gauge(id, spec) {
 // Sea-level pressure from the station's own obs (every `refreshSec`, 60s by default) rather than
 // the forecast payload, which is rounded to two decimals and only refreshes every five minutes —
 // on a quiet day the gauge looked frozen.
-let slp = null;
+let slp = null, pressureContext;
 
 function renderPress(v, label = 'sea level') {
   const metric = settings().units === 'metric';
@@ -482,7 +501,8 @@ function renderPress(v, label = 'sea level') {
 
 window.addEventListener('wd:obs', (e) => {
   const v = e.detail?.sea_level_pressure;
-  if (v == null) return;
+  if (v == null || settings().activePlace) return;
+  pressureContext = cacheContext('forecast');
   slp = v;
   if (deskForecast()) renderPress(v);
 });
@@ -498,11 +518,14 @@ function renderGauges(fc) {
     sub: `1h gust ${num(c.wind_gust)} · ${deg2compass(c.wind_direction)}`,
   });
 
-  const rain = c.observed_rain_today ?? c.forecast_rain_today ?? c.precip_accum_local_day;
-  const measured = c.observed_rain_today != null;
+  // Tempest supplies the observed total under precip_accum_local_day. Only
+  // use the model total if neither observed field exists, including on dry days.
+  const rainField = Number.isFinite(c.observed_rain_today) ? 'observed_rain_today'
+    : Number.isFinite(c.precip_accum_local_day) ? 'precip_accum_local_day' : 'forecast_rain_today';
+  const rain = c[rainField], measured = rainField !== 'forecast_rain_today';
   gauge('g-rain', {
     face: 'dial', min: 0, max: metric ? 25 : 1, frac: rain / (metric ? 25 : 1),
-    value: rain, fmt: (x) => num(x, 2), unit: U.precip(),
+    value: rain, fmt: (x) => num(x, 2), unit: U.precip(), field: rainField,
     sub: rain == null ? 'Measured rainfall unavailable' : measured ? 'Today · Station' : 'Today · Forecast',
   });
 
@@ -513,7 +536,7 @@ function renderGauges(fc) {
     sub: rhT == null ? '' : `${rhT >= 0 ? '↑' : '↓'} ${num(Math.abs(rhT))} pts / 3h`,
   });
 
-  renderPress(slp ?? c.sea_level_pressure);
+  renderPress(pressureContext === cacheContext('forecast') ? slp : c.sea_level_pressure);
 
   const dT = trend(I.temp, 3, true);
   gauge('g-dew', {
@@ -705,6 +728,7 @@ function renderLocal(o) {
   const r = (mm) => (mm == null ? null : metric ? mm : mm / 25.4);
 
   const temp = t(o[I.temp]), rh = o[I.rh];
+  if (wallEnabled()) renderWallCurrent({current_conditions:{_station:true, air_temperature:temp, time:localAt}});
   $('hero-place').textContent = settings().stationName
     || (settings().stationSource ? 'Local station' : 'Local station · UDP');
   tweenNumber($('hero-temp'), temp, (v) => `${num(v)}°`);
@@ -712,8 +736,8 @@ function renderLocal(o) {
   $('hero-apparent').title = 'Feels-like temperature unavailable from this station report';
   setText($('hero-feels'), 'Feels-like temperature unavailable');
   setText($('hero-cond'), 'Conditions unavailable');
-  $('hero-icon').replaceChildren();
-  delete $('hero-icon').dataset.wx;
+  heroIcon = null;
+  syncHeroIcon();
   $('hero-live').className = 'live on';
   $('hero-live').textContent = settings().stationSource ? '● Live' : '● Live · UDP';
   $('hero-batt').textContent = o[I.battery] ? `${num(o[I.battery], 2)} V` : '';
@@ -764,7 +788,22 @@ function renderLocal(o) {
 // Module level, not inside initPro: initPro re-runs on every settings save and a listener per
 // save stacks up. Both the websocket and the UDP poller dispatch wd:ws-obs; with a forecast in
 // hand the normal render owns the screen and this does nothing.
-window.addEventListener('wd:ws-obs', (e) => { if (!deskForecast() && !settings().activePlace) queueRender({ localObs: e.detail }); });
+let lastLocal;
+window.addEventListener('wd:ws-obs', e => {
+  if (!deskForecast() && !settings().activePlace) {
+    lastLocal = { localObs: e.detail, context: cacheContext('forecast') };
+    queueRender(lastLocal);
+  }
+});
+function replayWeather() {
+  const fc = deskForecast();
+  if (fc) queueRender(fc, true);
+  else if (lastLocal?.context === cacheContext('forecast')) queueRender(lastLocal);
+}
+window.addEventListener('wd:wall-idle', () => {
+  registerClock();
+  replayWeather();
+});
 let pendingRender = null, renderFrame = 0, fullRender = false;
 function queueRender(fc, full = false) {
   if (!fc) return;
@@ -797,6 +836,7 @@ window.addEventListener('wd:models', e => {
 });
 window.addEventListener('wd:settings', e => {
   agreement = null;
+  if (Object.hasOwn(e.detail || {}, 'wallDisplay')) replayWeather();
   if (!Object.hasOwn(e.detail || {}, 'gaugeStyle')) return;
   document.querySelectorAll('#gauges .gauge > div[id]').forEach(box => {
     const face = box.querySelector('.gwrap > span');
@@ -833,7 +873,9 @@ export function registerClock() {
       const h12 = settings().clock24 === 'auto' || !settings().clock24 ? {} : { hour12: settings().clock24 === '12' };
       timeFormat = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit', second: '2-digit', ...h12 });
       dateFormat = new Intl.DateTimeFormat([], { weekday: 'long', month: 'long', day: 'numeric' });
-      zoneText = `Device local · ${new Intl.DateTimeFormat([], { timeZoneName: 'short' }).formatToParts(d).find(p => p.type === 'timeZoneName')?.value || ''}`;
+      const zone = new Intl.DateTimeFormat([], { timeZoneName: 'short' }).formatToParts(d).find(p => p.type === 'timeZoneName')?.value || '';
+      zoneText = `Device local · ${zone}`;
+      if (wallEnabled()) renderWallClock(d, h12, dateFormat.format(d), zone);
     }
     setText($('clock-time'), timeFormat.format(d));
     const zone = document.getElementById('clock-zone');

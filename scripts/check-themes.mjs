@@ -18,6 +18,23 @@ const publicContext=vm.createContext({
 });
 vm.runInContext(settingsCode, publicContext);
 assert.equal(publicContext.settings().palette,'spruce','public displays read their own preferences');
+// Explicit desktop launches update the pinned preference once. Ordinary restarts
+// keep that choice and never infer the pinned setting from the idle option.
+{
+ const boot = app.slice(app.indexOf('const DEFAULTS'), app.indexOf("if (location.search.includes('selftest'))")).replace(/^export /gm,'');
+ let saved = {wallDisplay:true, wallIdle:false};
+ const launch = window => {
+  const localStorage = {getItem:()=>JSON.stringify(saved),setItem:(_,json)=>{saved=JSON.parse(json)}};
+  const context = vm.createContext({structuredClone,window,localStorage,URLSearchParams,location:{search:''}});
+  vm.runInContext(boot,context);
+  return context.settings().wallDisplay;
+ };
+ assert.equal(launch({}),true,'Normal launch keeps a manually pinned Wall display');
+ assert.equal(launch({__WD_FULL_DASHBOARD:true}),false,'Explicit full launch unpins Wall display');
+ assert.equal(launch({}),false,'The dashboard stays unpinned on next launch');
+ assert.equal(launch({__WD_WALL_DISPLAY:true}),true,'Explicit wall launch can pin it again');
+ assert.equal(saved.wallIdle,false,'Launch preferences preserve the local idle opt-out');
+}
 const palettes=['graphite','violet','carbon','abyss','spruce','oxblood','copper','indigo','petrol','espresso'];
 for(const id of palettes){
  assert.match(html,new RegExp('<option value="'+id+'">'));

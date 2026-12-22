@@ -9,6 +9,12 @@
   // Only appliance browsers default to Lite; other browsers open the full dashboard.
   // ?full=1 keeps the full UI available on appliances too.
   (function () {
+    // A local file has neither a module origin nor the desktop's weather endpoints.
+    // Only open the local launcher. Never forward the file path or query string.
+    if (location.protocol === 'file:' && !window.__TAURI__ && !window.__WD_SRV) {
+      location.replace('http://127.0.0.1:8088/');
+      return;
+    }
     if (window.__WD_PUBLIC || !/(\/|\/index\.html)$/.test(location.pathname)) return;
     var forcedFull = new URLSearchParams(location.search).get('full') === '1';
     var appliance = /Family\s*Hub|Tizen|SMART-TV|Smart\s*Hub/i.test(navigator.userAgent)
@@ -926,11 +932,13 @@
 <link rel="stylesheet" href="desk-customize.css">
 <link rel="stylesheet" href="home-alerts.css">
 <link rel="stylesheet" href="welcome.css?v=cards-20260926">
+<link rel="stylesheet" href="wall-display.css">
+<link rel="stylesheet" href="planner.css">
 </head>
 <body>
 <header>
   <img id="brand" src="stormdesk-icon-512.png?v=20260907" alt="StormDesk">
-  <h1>Stormdesk</h1>
+  <h1>StormDesk</h1>
   <nav aria-label="Main navigation">
     <button class="tab" data-section="desk"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="7" r="3"/><path d="M8 1v1M2 7H1m2.1-4.9.7.7M13 2l-.7.7M18.5 20H8a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.4-1.5 4.8 4.8 0 0 1 .6 9.5Z"/></svg></span><span>Weather</span></button>
     <button class="tab" data-section="lab"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v9l6.4-6.4M12 21v-2M3 12h2m14 0h2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span>Radar</span></button>
@@ -1290,7 +1298,7 @@
       <div class="card" data-panel="data-records-7-days"><h2 id="board-records">Records · 7 days</h2><div id="extremes" class="kv-rows"></div></div>
       <details class="card" data-panel="data-model-comparison" style="grid-column: span 2"><summary><h2 id="board-models">Model comparison</h2></summary><canvas id="c-models" class="chart"></canvas></details>
       <details class="card" data-panel="data-forecast-accuracy"><summary><h2 id="board-accuracy">Forecast accuracy</h2></summary><canvas id="c-accuracy" class="chart"></canvas></details>
-      <details class="card" data-panel="data-nws-vs-tempest"><summary><h2>NWS vs Tempest</h2></summary><div id="official" class="kv-rows"></div></details>
+      <details class="card" data-panel="data-nws-vs-tempest"><summary><h2>NWS vs hourly forecast</h2></summary><div id="official" class="kv-rows"></div></details>
       <details class="card" data-panel="data-precip-outlook"><summary><h2 id="board-qpf">Precip outlook</h2></summary><canvas id="c-qpf" class="chart"></canvas></details>
       <details class="card" data-panel="data-garden"><summary><h2>Garden</h2></summary><div id="garden" class="kv-rows"></div></details>
       <details class="card" data-panel="data-almanac-all-time"><summary><h2>Almanac · all time</h2></summary><div id="almanac" class="kv-rows"></div></details>
@@ -1394,6 +1402,10 @@
     <label><input id="set-desk-radar" type="checkbox"> Radar on the Weather page for this session</label>
     <label><input id="set-storm-auto" type="checkbox"> Show radar automatically during warnings on this screen</label>
     <h2 style="font-size:13px;margin-top:18px">Appearance</h2>
+    <label><input id="set-wall-display" type="checkbox"> Keep Wall display on this screen</label>
+    <p class="muted">Show large readings, the daily forecast and eight hours of weather until you choose Full dashboard.</p>
+    <label><input id="set-wall-idle" type="checkbox"> Show Wall display after 5 minutes of inactivity</label>
+    <p class="muted">On Forecast &amp; sky, move the pointer, tap or press a key to return. Radar and open dialogs stay visible.</p>
     <label>Theme</label>
     <select id="set-palette">
       <optgroup label="Dark themes">
@@ -1460,6 +1472,7 @@
     <select id="set-motion">
       <option value="auto">Auto — full on capable hardware</option>
       <option value="full">Full — live sky, animated icons</option>
+      <option value="continuous" hidden>Continuous — keep visible artwork moving when idle</option>
       <option value="lite">Lite — movement only, no effects</option>
       <option value="off">Off — nothing moves</option>
     </select>

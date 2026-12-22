@@ -7,6 +7,7 @@ import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
 const weather = (await readFile(join(root, '.github/ci/fixture.js'), 'utf8')).split("addEventListener('load'")[0];
+const station = await readFile(join(root, 'scripts/fixtures/planner-station.js'), 'utf8');
 const seed = `<script>${weather}
 fc.current_conditions.wind_gust = 150;
 fc.forecast.daily[0].air_temp_low = 0;
@@ -14,7 +15,7 @@ fc.forecast.daily[0].air_temp_low = 0;
 window.__WD_SOFTWARE_RENDERER = true;
 fc.forecast.hourly[0].conditions = 'Snow';
 window.fixtureForecast = fc;
-localStorage.setItem('wd.settings', JSON.stringify({stationSource:'ecowitt',stationName:'Test station',lat:32.75,lon:-97.33,units:'imperial',deskRadar:false,stormAuto:true,eco:'off',motion:'off'}));
+localStorage.setItem('wd.settings', JSON.stringify({wallDisplay:false,stationSource:'ecowitt',stationName:'Test station',lat:32.75,lon:-97.33,units:'imperial',deskRadar:false,stormAuto:true,eco:'off',motion:'off'}));
 localStorage.setItem('wd.setupComplete', '1');
 localStorage.setItem('wd.cache.forecast:ecowitt::32.75:-97.33:imperial::auto:["","","","",""]',JSON.stringify(fc));
 window.requests = [];
@@ -43,10 +44,13 @@ window.fetch = async (input) => {
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   try {
-    const file = path === '/fixtures/weather-check.js' ? join(root, 'scripts', path) : join(root, 'site', path === '/' || path === '/public' ? 'index.html' : path);
+    const file = path === '/fixtures/weather-check.js' ? join(root, 'scripts', path) : join(root, 'site', ['/', '/wall', '/public', '/station'].includes(path) ? 'index.html' : path);
     let body = await readFile(file);
     if(path === '/') body = Buffer.from(body.toString().replace('</head>',seed+'</head>').replace('</body>','<script type="module" src="/fixtures/weather-check.js"></script></body>'));
+    if(path === '/wall') body = Buffer.from(body.toString().replace('</head>', '<script>window.__WD_WALL_DISPLAY=!location.search; window.wallErrors=[]; addEventListener("error", e=>wallErrors.push(e.message));</script>'+seed+'</head>'));
     if(path === '/public') body = Buffer.from(body.toString().replace('</head>','<script>window.__WD_PUBLIC=true;</script>'+seed+'</head>'));
+    if(path === '/station') body = Buffer.from(body.toString().replace('</head>', '<script>'+weather+station+'</script></head>'));
+    res.setHeader('Content-Security-Policy', "connect-src 'self'; frame-src 'self'; img-src 'self' data: blob:");
     res.setHeader('Content-Type',path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':'text/html');
     res.end(body);
   } catch { res.writeHead(404).end(); }
@@ -91,6 +95,42 @@ try {
       const shot=await send('Page.captureScreenshot',{format:'png'});
       await writeFile(join(root,'shots','weather-'+size.replace(',','x')+'.png'),Buffer.from(shot.data,'base64'));
       assert.equal(status,'ok');
+      // Desktop can request wall mode before any UI is mounted. The saved
+      // forecast arrives synchronously while the network request is pending.
+      if (width === 1280 || width === 996) {
+        const launch = width === 1280 ? '/wall' : '/wall?wall=1&full=1';
+        await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+launch});
+        let startup;
+        for (let i=0; i<100; i++) {
+          startup = (await send('Runtime.evaluate',{expression:`(() => {
+            if (!window.wallErrors) return;
+            if (wallErrors.length) return {errors:wallErrors};
+            if (!document.getElementById('wall-display')?.getClientRects().length) return;
+            return {
+              search: location.search,
+              temperature: document.getElementById('wall-temp')?.textContent,
+              rain: document.querySelector('#wall-readings [data-reading="g-rain"]')?.firstElementChild.textContent,
+              days: document.querySelectorAll('#wall-days > button').length,
+              hours: document.querySelectorAll('#wall-hours > button').length
+            };
+          })()`,returnByValue:true})).result.value;
+          if (startup?.errors || (startup?.days && startup?.hours && startup.temperature?.includes('72°'))) break;
+          await pause();
+        }
+        assert.deepEqual(startup,{search:width === 1280 ? '' : '?full=1',temperature:'72°',rain:'Rain today',days:10,hours:8},'Explicit wall launches restore saved weather and consume only the wall parameter');
+        const totals = await send('Runtime.evaluate',{expression:`(() => {
+          const rain = document.querySelector('#wall-readings [data-reading="g-rain"]');
+          const read = measured => {
+            const data = structuredClone(window.fixtureForecast);
+            data.current_conditions.precip_accum_local_day = measured;
+            data.current_conditions.forecast_rain_today = 1.25;
+            dispatchEvent(new CustomEvent('wd:forecast',{detail:data}));
+            return [rain.firstElementChild.textContent, rain.querySelector('b').textContent];
+          };
+          return [read(0), read(null)];
+        })()`,returnByValue:true});
+        assert.deepEqual(totals.result.value,[['Rain today','0.00'],['Rain forecast','1.25']],'Zero observed rain takes precedence over a model estimate');
+      }
       await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/public'});
       let viewer;
       for(let i=0;i<100;i++) {
@@ -111,11 +151,24 @@ try {
         await pause();
       }
       assert.deepEqual(viewer,{settingsHidden:true,pairingHidden:true,ownerUnchanged:true,publicReads:1,privateReads:0});
+      if (width === 1280) {
+        for (const query of ['?full=1', '?full=1&replay']) {
+          await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/station'+query});
+          let stationCheck;
+          for(let i=0;i<80;i++) {
+            const state = await send('Runtime.evaluate', {expression:'location.search === '+JSON.stringify(query)+' && document.body?.dataset.stationCheck', returnByValue:true});
+            stationCheck = state.result.value;
+            if (stationCheck) break;
+            await pause();
+          }
+          assert.equal(stationCheck,'ok');
+        }
+      }
     } finally {
       clearTimeout(timer); socket?.close();
       const closed = new Promise(resolve => browser.once('close', resolve));
       if (browser.exitCode == null) { browser.kill(); await closed; }
     }
   }
-  console.log('Weather UI: saved boot, data and alert details, radar opt-in, gauge events, customization and read-only sharing passed at three viewport sizes.');
+  console.log('Weather UI: Planner, Classic, saved boot, alerts, radar opt-in, gauge events, customization, pinned and idle Wall display and read-only sharing passed at three viewport sizes. Station blend and Tempest hours passed on first load and reload.');
 } finally { server.close(); await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100}); }

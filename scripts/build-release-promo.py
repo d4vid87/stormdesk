@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build release 4.13.1's narrated 30-second promo from real UI recordings.
+"""Build release 4.14.0's narrated 30-second promo from real UI recordings.
 
 Requires ffmpeg plus the optional media-tool environment (not app dependencies):
   uv run --with kokoro-onnx==0.6.1 --python 3.12 python scripts/build-release-promo.py
@@ -14,16 +14,16 @@ import wave
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = ROOT / "shots/release-4131/promo"
-STEM = "stormdesk-4131-promo"
+WORK = ROOT / "shots/release-4140/promo"
+STEM = "stormdesk-4140-promo"
 SCENES = [
-    ("welcome", 3.0, "Meet StormDesk. Your weather, at a glance.", "MEET STORMDESK", "Your weather at a glance"),
-    ("warning", 4.0, "See local warnings and advisories right on Home.", "Weather alerts on Home", "Affected area, expiration, and important instructions"),
-    ("bulletin", 5.0, "Read the full bulletin and official instructions in one panel.", "Read the full bulletin", "Stay on your weather dashboard"),
-    ("activity", 5.0, "Fresh rain, stronger wind, and lightning stand out as they happen.", "See fresh station activity", "Rain, wind, and lightning gauges respond to new readings"),
-    ("customize", 4.0, "Move gauges and menus, and choose from twenty themes.", "Arrange your desk", "Movable gauges and menus, with twenty themes"),
-    ("gauges", 2.5, "Pick your favorite gauge style.", "Choose your gauges", "Five instrument styles"),
-    ("radar", 3.0, "Open full HookEcho radar whenever you need it.", "Follow the weather", "Full HookEcho radar integration"),
+    ("welcome", 3.0, "Meet the StormDesk forecast planner.", "STORMDESK 4.14", "Forecast planner"),
+    ("planner", 4.0, "Check your station readings and compare ten days of weather.", "Plan the next ten days", "Current readings stay above the forecast"),
+    ("hours", 5.0, "Choose a day to see hourly temperatures, rain chances and wind from Tempest.", "Pick a day", "Explore the hourly forecast from your Tempest account"),
+    ("learning", 5.0, "StormDesk learns from your station to adjust future highs and lows.", "A forecast that learns locally", "Daily adjustments use recent observations and matched model forecasts"),
+    ("wall", 4.0, "After five quiet minutes, the wall display takes over.", "See the weather across the room", "Move the pointer or tap to return to your planner"),
+    ("activity", 2.5, "Spot warnings and fresh readings.", "Follow changing conditions", "Example warning and simulated station activity"),
+    ("radar", 3.0, "Track storms on HookEcho radar.", "Open HookEcho radar", "Recorded KFWS radar near Fort Worth, September 26, 2026"),
     ("outro", 3.5, "Get StormDesk at My Storm Desk dot com.", "GET STORMDESK", "mystormdesk.com"),
 ]
 TRANSCRIPT = " ".join(scene[2] for scene in SCENES)
@@ -72,25 +72,21 @@ def build():
         titlefile.write_text(title); subfile.write_text(subtitle)
         ratio = duration / scene["duration"]
         source = f"setpts={ratio:.8f}*(PTS-STARTPTS),fps=30"
-        if name == "gauges":
-            picture = source + ",crop=1160:620:380:220,scale=1740:930,pad=1920:1080:90:100:color=0x0c141a"
-            title_y, sub_y, title_size, sub_size = 22, 70, 36, 24
-        else:
-            picture = source + ",scale=1664:936,pad=1920:1080:128:82:color=0x0c141a"
-            title_y, sub_y, title_size, sub_size = 20, 1040, 36, 19
+        picture = source + ",scale=-2:936,pad=1920:1080:(ow-iw)/2:82:color=0x080808"
+        title_y, sub_y, title_size, sub_size = 20, 1040, 36, 19
         if name in ("welcome", "outro"):
-            picture += ",drawbox=x=0:y=0:w=iw:h=ih:color=0x071016@0.80:t=fill"
-            title_y, sub_y, title_size, sub_size = 425, 530, 67, 84 if name == "outro" else 84
+            picture += ",drawbox=x=0:y=0:w=iw:h=ih:color=0x000000@0.80:t=fill"
+            title_y, sub_y, title_size, sub_size = 425, 530, 67, 84
             xpos = "(w-text_w)/2"
         else:
-            xpos = "128"
+            xpos = "332"
         picture += (
-            f",drawtext=fontfile={bold}:textfile={titlefile}:fontcolor=0x8de4f5:fontsize={title_size}:x={xpos}:y={title_y}"
+            f",drawtext=fontfile={bold}:textfile={titlefile}:fontcolor=0xffdc35:fontsize={title_size}:x={xpos}:y={title_y}"
             f",drawtext=fontfile={bold if name in ('welcome','outro') else regular}:textfile={subfile}:fontcolor=0xf1f6f7:fontsize={sub_size}:x={xpos}:y={sub_y}"
-            ",drawbox=x=0:y=1074:w=1920:h=6:color=0x1e333e:t=fill"
-            f",drawbox=x=0:y=1074:w={int(1920*(elapsed+duration)/30)}:h=6:color=0x83d6ec:t=fill"
+            ",drawbox=x=0:y=1074:w=1920:h=6:color=0x252525:t=fill"
+            f",drawbox=x=0:y=1074:w={int(1920*(elapsed+duration)/30)}:h=6:color=0xffdc35:t=fill"
         )
-        picture += f",drawtext=fontfile={regular}:text='DEMO WEATHER  /  STORMDESK':fontcolor=0x91a4ae:fontsize=15:x=1540:y=1045"
+        picture += f",drawtext=fontfile={regular}:text='DEMO WEATHER  /  STORMDESK':fontcolor=0xbdbdbd:fontsize=15:x=1540:y=1045"
         with wave.open(str(WORK / f"voice-{name}.wav"), "rb") as narration:
             voice_seconds = narration.getnframes() / narration.getframerate()
         tempo = max(1.0, voice_seconds / (duration - 0.28))
@@ -113,6 +109,6 @@ def build():
 
 if __name__ == "__main__":
     WORK.mkdir(parents=True, exist_ok=True)
-    if not all((WORK / f"voice-{s[0]}.wav").exists() for s in SCENES):
+    if not (WORK / "narration.txt").exists() or (WORK / "narration.txt").read_text().strip() != TRANSCRIPT or not all((WORK / f"voice-{s[0]}.wav").exists() for s in SCENES):
         voice()
     build()

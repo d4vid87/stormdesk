@@ -7,6 +7,20 @@
     <language>en</language>
     <atom:link href="https://mystormdesk.com/updates/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>StormDesk 4.14.0</title>
+      <description>Planner is the default with station-adjusted daily highs and lows, Tempest hourly forecasts and automatic Wall display after five idle minutes.</description>
+      <link>https://mystormdesk.com/releases</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-release-4-14-0</guid>
+      <pubDate>Mon, 21 Dec 2026 23:50:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Watch the StormDesk 4.14.0 tour</title>
+      <description>Explore the ten-day Planner, station-adjusted highs and lows, Tempest hourly forecasts, Wall display and HookEcho radar in 30 seconds.</description>
+      <link>https://mystormdesk.com/watch/</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-tour-4-14-0</guid>
+      <pubDate>Mon, 21 Dec 2026 23:50:00 GMT</pubDate>
+    </item>
+    <item>
       <title>StormDesk 4.13.5</title>
       <description>StormDesk 4.13.5 restores custom-server uploads from Ambient WS-2000 consoles.</description>
       <link>https://mystormdesk.com/updates/?from=rss&amp;edition=release#releases</link>

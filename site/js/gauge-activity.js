@@ -25,6 +25,13 @@ function paint(kind, entry) {
   const title = entry ? timeStr(entry.at) : '';
   if (badge.title !== title) badge.title = title;
   if (card.hasAttribute('data-weather-active') !== !!entry) card.toggleAttribute('data-weather-active', !!entry);
+  if (document.body?.classList.contains('wall-mode')) {
+    const reading = document.querySelector(`#wall-readings [data-reading="${ids[kind]}"]`);
+    if (reading && reading.getAttribute('aria-description') !== (text || null)) {
+      if (text) reading.setAttribute('aria-description', text);
+      else reading.removeAttribute('aria-description');
+    }
+  }
   return card;
 }
 
@@ -63,7 +70,7 @@ function highlight(kind, entry, animate) {
   if (document.hidden) return;
   update();
   const t = now(), previous = pulses.get(kind);
-  if (!animate || t - (previous?.at ?? -Infinity) < 10 || motionLevel() !== 'full' || ecoOn()
+  if (!animate || document.body?.classList.contains('wall-mode') || t - (previous?.at ?? -Infinity) < 10 || motionLevel() !== 'full' || ecoOn()
       || !document.getElementById('desk')?.classList.contains('active')) return;
   const card = document.querySelector(`#gauges > [data-panel="${ids[kind]}"]`);
   const icon = card?.querySelector('.wx-icon');
@@ -186,6 +193,7 @@ window.addEventListener('wd:settings', () => {
   update();
 });
 window.addEventListener('wd:motion', () => { if (motionLevel() !== 'full') stopMotion(); });
+window.addEventListener('wd:wall-idle', update);
 window.addEventListener('wd:section', ({ detail }) => { if (detail !== 'desk') stopMotion(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopMotion();

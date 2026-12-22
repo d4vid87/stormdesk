@@ -1,0 +1,403 @@
+
+@font-face { font-family:PlannerSerif; src:url(fonts/source-serif-4.woff2) format("woff2"); font-weight:200 900; font-display:swap; }
+#planner, #planner-radar, #planner-month, .pl-trail, #planner-motion, #gauges .reading-glyph {display:none}
+#customize-layout .pl-choice {margin-bottom:12px}
+.pl-choice small {color:var(--muted);line-height:1.5}
+body.planner-open {
+  --pl-font:WallManrope,system-ui,sans-serif;
+  --pl-serif:PlannerSerif,Georgia,serif;
+  --pl-rule:color-mix(in srgb,var(--line) 65%,var(--panel));
+  --pl-tint:color-mix(in srgb,var(--accent) 12%,var(--panel));
+  background:var(--bg);
+}
+html[data-theme="dark"]:is([data-palette="graphite"],:not([data-palette])) body.planner-open {
+  --bg:#000; --panel:#000; --panel2:#171719; --line:#2b2b2e; --text:#f7f7f8; --muted:#b3b3ba;
+}
+html[data-theme="dark"]:is([data-palette="graphite"],:not([data-palette])) body.planner-yellow {--accent:#ffdc32}
+html body.planner-open > header {
+  display:flex; align-items:center; min-height:58px; gap:clamp(10px,2vw,36px); padding:10px max(1.9vw,calc((100% - 1820px)/2));
+  font-family:var(--pl-font); background:var(--bg);border-bottom:1px solid var(--pl-rule); box-shadow:none;
+}
+html body.planner-open header :is(#brand,h1) {display:none}
+html body.planner-open header .wall-brand {display:flex; align-items:center; gap:9px; font:700 24px/1 var(--pl-serif); letter-spacing:-1px; color:var(--text)}
+.planner-open header .wall-brand svg {width:33px;color:var(--accent)}
+html body.planner-open header nav {margin:0 auto 0 0;border:0;background:none;box-shadow:none;gap:8px;padding:0}
+html body.planner-open header nav :is(.tab,#btn-settings) {
+  border:none; background:none; box-shadow:none; color:var(--muted);font:600 13px var(--pl-font);
+  display:flex;align-items:center;gap:8px;padding:8px 13px;min-height:36px;border-radius:8px;
+}
+html body.planner-open header nav :is(.tab,#btn-settings):hover {background:var(--pl-tint);color:var(--text)}
+html body.planner-open header nav :is(.tab,#btn-settings).active {background:var(--accent);color:var(--panel);font-weight:700}
+html body.planner-open header nav .tab::after {display:none}
+html body.planner-open header nav .nav-glyph {border:0;background:none;box-shadow:none;color:inherit;width:18px;height:18px}
+.planner-open header #planner-clock {white-space:nowrap;display:flex;align-items:baseline;gap:7px;order:4}
+.planner-open header #planner-clock b {font:700 17px var(--pl-font);letter-spacing:-.4px;font-variant-numeric:tabular-nums;color:var(--text)}
+.planner-open header #planner-clock small {font:600 11px var(--pl-font);color:var(--muted)}
+.planner-open header #wall-enter {order:5;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;box-shadow:none;min-height:36px;white-space:nowrap;font:600 13px var(--pl-font);color:var(--text);padding:7px 13px;border-radius:8px}
+.planner-open :is(#wall-enter,#planner-radar) .view-glyph {display:flex}
+.planner-open :is(#wall-enter,#planner-radar) svg {width:18px;height:18px}
+html body.planner-open > header #station-name:not(:empty) {display:block;background:none;border:0;width:auto;margin:0;padding:0;font:500 12px var(--pl-font);color:var(--muted);max-width:16vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-left:auto}
+.planner-open #station-name::before {content:"";display:inline-block;background:var(--accent);width:7px;height:7px;border-radius:50%;margin-right:7px}
+
+html[data-palette="graphite"][data-theme="dark"] body.planner-open #desk.active.planner-view {
+  --panel:inherit; --panel2:inherit; --line:inherit; --text:inherit; --muted:inherit; --accent:inherit;
+}
+#desk.planner-view #weather-extras {order:2;grid-column:1/-1}
+#desk.planner-view #radar-shelf #gauges [data-panel="g-ltg"] h3::before {display:none}
+html body.planner-open #desk.active.planner-view {
+  --font:var(--pl-font); --num:var(--pl-font);
+  display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1fr) minmax(0,1.65fr);grid-template-rows:none;grid-auto-rows:max-content;
+  gap:14px;align-content:start;overflow:auto;min-height:0; padding:14px max(1.9vw,calc((100% - 1820px)/2)) 20px;
+  background:var(--bg);color:var(--text);font-family:var(--pl-font);
+}
+#desk.planner-view #desk-stack, #desk.planner-view #observatory-grid,
+#desk.planner-view #observatory-radar, #desk.planner-view #forecast-sidebar {display:contents!important}
+#desk.planner-view #observatory-forecast,#desk.planner-view #observatory-heading .weather-view,
+#desk.planner-view:not(.pl-chart-open) #forecast-hourly {display:none!important}
+#desk.planner-view #observatory-grid #radar-shelf {
+  display:grid;grid-column:1/-1;grid-row:auto;order:-3;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;
+  gap:8px;padding:10px 16px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:none;
+}
+#desk.planner-view #radar-shelf .fd-gauge-title {display:flex;align-items:center;gap:10px;font:750 19px var(--pl-font);color:var(--text);text-transform:none;letter-spacing:-.7px;margin:0}
+#desk.planner-view #planner-motion {display:grid;place-items:center;width:27px;height:27px;min-height:0;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--muted)}
+#planner-motion svg {width:14px;height:14px}
+#desk.planner-view #radar-shelf .gauge-style-control {gap:16px;display:flex;align-items:center}
+#desk.planner-view #radar-shelf :is(#desk-customize,#gauge-style,#planner-radar) {
+  display:flex;align-items:center;gap:6px;background:none;color:var(--muted);border:0;box-shadow:none;border-radius:0;padding:2px;
+  width:auto;height:auto;min-height:25px;font:600 12px var(--pl-font);
+}
+#desk.planner-view #radar-shelf :is(#desk-customize,#gauge-style,#planner-radar):hover {color:var(--accent)}
+#desk.planner-view #radar-shelf :is(#desk-customize,#gauge-style) small {font:inherit;letter-spacing:0;color:inherit;font-size:0}
+#desk.planner-view #desk-customize small:after {content:"Customize desk";font-size:12px}
+#desk.planner-view #gauge-style small:after {content:"Gauge style";font-size:12px}
+#desk.planner-view #radar-shelf :is(#desk-customize,#gauge-style) :is(b,span:last-child[aria-hidden],.wx-icon) {display:none}
+#desk.planner-view #radar-shelf .customize-grid-glyph {color:inherit;font-size:18px;background:none;border:0;width:auto;height:auto}
+#desk.planner-view #gauge-style:before {content:"";width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M3 19a10 10 0 1 1 18 0ZM12 16l4-8M4 13h2m12 0h2M7 7l1.5 2M12 5v3'/%3E%3C/svg%3E") center/contain no-repeat}
+#desk.planner-view #radar-shelf #gauges {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-column:1/-1;gap:0;padding:0;border:none;background:none;box-shadow:none}
+#desk.planner-view #radar-shelf #gauges .gauge {
+  position:relative;padding:2px clamp(8px,1.05vw,18px);min-height:88px;order:0;border:0;border-left:1px solid var(--pl-rule);
+  border-radius:0;box-shadow:none;background:none;
+}
+#desk.planner-view #radar-shelf #gauges .gauge:first-child {border:0}
+#desk.planner-view #radar-shelf #gauges .gauge:hover {background:var(--pl-tint)}
+#desk.planner-view #radar-shelf #gauges h3 {font:600 clamp(11px,.94vw,14px) var(--pl-font);letter-spacing:0;color:var(--text);min-height:30px;padding:0 0 0 35px;text-align:left;display:flex;align-items:center;margin:0 0 4px}
+#desk.planner-view #radar-shelf #gauges .ginner {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px;margin-top:0}
+#desk.planner-view #radar-shelf #gauges .ginner b {font:700 clamp(22px,1.77vw,30px)/1.2 var(--pl-font);letter-spacing:-.7px;color:var(--text)}
+#desk.planner-view #radar-shelf #gauges .ginner :is(small,span) {font:500 clamp(10px,.84vw,13px)/1.4 var(--pl-font);color:var(--muted)}
+#desk.planner-view #radar-shelf #gauges .ginner span {flex-basis:100%;margin:1px 0 0}
+#desk.planner-view #radar-shelf #gauges #g-ltg .ginner small {display:none}
+#desk.planner-view #radar-shelf #gauges .gwrap > span[aria-hidden], #desk.pl-line-icons #gauges .reading-glyph {position:absolute;display:block;top:2px;left:clamp(8px,1.05vw,18px);width:28px;height:28px;color:var(--accent)}
+#desk.planner-view.pl-line-icons #radar-shelf #gauges .gwrap > span[aria-hidden] {display:none}
+#desk.planner-view #observatory-heading {
+  order:-2;grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;min-height:66px;
+  padding:0 6px;margin:0;gap:10px;border:0;box-shadow:none;background:none;
+}
+#desk.planner-view #observatory-heading :is(.forecast-conditions,.observatory-place) {display:contents}
+#desk.planner-view #observatory-heading #hero-place, #desk.planner-view .pl-trail {display:inline;color:var(--accent);font:700 12px var(--pl-font);letter-spacing:0;margin:0}
+#desk.planner-view #observatory-heading .observatory-place {display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:center;flex:1;max-width:none;padding:0;border:0;background:none;box-shadow:none;min-width:0}
+#desk.planner-view #planner-month {display:block;grid-column:1/3;font:650 clamp(30px,2.55vw,42px)/1.2 var(--pl-serif);letter-spacing:-1.4px;color:var(--text)}
+#desk.planner-view #observatory-heading .observatory-clock {display:none}
+#desk.planner-view #observatory-heading #clock-date {grid-area:1/3/3/4;justify-self:end;max-width:110px;text-align:right;color:var(--muted);border-right:1px solid var(--line);padding:8px 16px 8px 0;line-height:1.4;font-size:12px}
+#desk.planner-view #observatory-heading .pl-trail {grid-area:1/2}
+#desk.planner-view #observatory-heading #hero {flex:none;margin:0;padding:0;box-shadow:none;border:0;background:none}
+#desk.planner-view #observatory-heading #hero .hero-now {display:grid;grid-template-columns:54px auto auto;grid-template-rows:auto auto;gap:0 12px;align-items:center}
+#desk.planner-view #observatory-heading #hero :is(.hero-temperature,.hero-conditions,.hero-condition-copy) {display:contents}
+#desk.planner-view #observatory-heading #hero :is(.hero-reading-label,.observatory-current-label) {display:none}
+#desk.planner-view #observatory-heading #hero #hero-icon {grid-column:1;grid-row:1/3;width:53px;height:53px;background:none;filter:none}
+#desk.planner-view #observatory-heading #hero #hero-temp {grid-column:2;grid-row:1/3;font:800 44px/1 var(--pl-font);letter-spacing:-2px}
+#desk.planner-view #observatory-heading #hero #hero-cond {grid-column:3;grid-row:1;font:750 17px var(--pl-font);color:var(--text);align-self:end}
+#desk.planner-view #observatory-heading #hero .hero-feels-like {grid-column:3;grid-row:2;font:500 13px var(--pl-font);color:var(--muted);align-self:start}
+#desk.planner-view #observatory-heading #hero #hero-apparent {font:inherit;color:inherit}
+#desk.planner-view #observatory-heading #hero-alerts:not(:empty) {flex:1 0 100%}
+
+
+#desk.planner-view #planner {
+  display:grid;grid-column:1/-1;order:-1;grid-template-columns:minmax(0,1.65fr) minmax(375px,1fr);
+  gap:14px;min-width:0;color:var(--text);font:500 clamp(13px,.97vw,16px)/1.35 var(--pl-font);
+}
+#planner .pl-panel, #desk.planner-view #observatory-grid .fd-panel, #planner-dialog {
+  min-width:0;padding:16px clamp(14px,1.55vw,26px);border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);box-shadow:none;color:var(--text);
+}
+#planner .pl-panel {display:flex;flex-direction:column;scroll-margin:10px}
+#planner button, #planner-dialog button {
+  appearance:none;font:inherit;color:inherit;background:none;padding:0;min-width:0;
+  box-shadow:none;border:none;border-radius:0;letter-spacing:normal;text-align:inherit;
+}
+#planner button:disabled {opacity:.42;cursor:default}
+#planner .pl-heading {display:flex;align-items:center;gap:14px;min-height:32px;margin:0 0 10px}
+#planner .pl-heading h2 {font:750 19px/1.35 var(--pl-font);letter-spacing:-.7px;color:var(--text);text-transform:none;margin:0 auto 0 0}
+#planner .pl-list .pl-heading button,#planner .pl-foot button {font:650 12px var(--pl-font);color:var(--accent)}
+#planner :is(.pl-list .pl-heading,.pl-foot) button:hover {text-decoration:underline}
+#planner :is(.pl-row,.pl-hour) {
+  display:grid;align-items:center;min-width:0;gap:6px;width:100%;text-align:left;
+  min-height:clamp(40px,3.32vw,56px);padding:3px 10px;border-bottom:1px solid var(--pl-rule);
+}
+#planner .pl-row {grid-template-columns:1.13fr 1.45fr 2.2fr .75fr .72fr 14px}
+#planner .pl-caption.pl-row span:nth-child(n+3),
+#planner .pl-row > span:nth-child(n+4) {justify-self:center}
+#planner :is(.pl-row,.pl-hour):last-child {border-bottom:0}
+#planner :is(.pl-caption,.pl-foot) {font-size:.9em;color:var(--muted);min-height:32px}
+#planner-days {flex:1;display:grid;grid-auto-rows:1fr}
+#planner-days button {height:100%}
+#planner :is(.pl-row,.pl-hour):not(.pl-caption):hover, #planner-summary:hover {background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+#desk.planner-view #planner-days button[aria-pressed=true] {background:var(--pl-tint);box-shadow:inset 3px 0 var(--accent)}
+#planner :is(.pl-date,.pl-description,.pl-range,.pl-chance) {display:flex;align-items:center;gap:7px}
+#planner .pl-date, #planner small, #planner .pl-chance, #planner .pl-range>span:first-child {font-size:.95em;color:var(--muted)}
+#planner .pl-date b {width:3.6em;color:var(--text);font-size:1.06em}
+#planner-days button:first-child .pl-date b, #planner-days [aria-pressed=true] :is(.pl-date b,svg:last-child) {color:var(--accent)}
+#planner .pl-wet {color:var(--accent);font-weight:700}
+#planner svg {width:15px;height:15px;flex:none}
+#planner .pl-chance {gap:3px}
+#planner .pl-range {font-size:1.06em;width:100%}
+#planner .pl-range > :is(span:first-child,b) {width:2.55em}
+#planner .pl-range > span:first-child {text-align:right}
+#planner .pl-bar {flex:1;position:relative;height:6px;border-radius:4px;background:var(--line)}
+#planner .pl-bar i {position:absolute;height:100%;border-radius:inherit;min-width:2px;background:linear-gradient(95deg,color-mix(in srgb,var(--accent) 51%,var(--text)),var(--accent))}
+#planner .pl-wx,#planner-dialog .pl-wx {width:37px;height:37px;color:var(--accent);vertical-align:middle}
+.pl-wx .pl-cloud {fill:color-mix(in srgb,var(--text) 90%,var(--panel));stroke:none}
+#planner .pl-detail .pl-heading {gap:7px;margin-bottom:2px}
+#planner .pl-detail .pl-heading > div {margin-right:auto}
+#planner .pl-detail .pl-heading h2 {font:650 clamp(20px,1.65vw,29px)/1.3 var(--pl-serif);letter-spacing:-.8px}
+#planner-label {font-size:.9em;color:var(--accent);font-weight:700}
+#planner .pl-detail .pl-heading button, #planner-dialog button {display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:7px}
+#planner .pl-detail .pl-heading button:hover,#planner-dialog button:hover,.planner-open header #wall-enter:hover {border-color:var(--accent)}
+#planner-previous svg {transform:rotate(180deg)}
+#planner #planner-summary {display:flex;gap:14px;align-items:center;text-align:left;min-height:85px;border-bottom:1px solid var(--pl-rule);padding:6px 0 12px}
+#planner #planner-summary[hidden], #planner-empty[hidden],#planner-empty-hours:empty {display:none}
+#planner #planner-summary .pl-wx,#planner-dialog .pl-wx {width:68px;height:68px}
+#planner-range {font:650 22px var(--pl-font);letter-spacing:-1px;color:var(--muted);white-space:nowrap}
+#planner-range b {font-size:1.55em;color:var(--text)}
+#planner-conditions {display:block}
+#planner-outlook {display:grid;gap:6px;margin-left:auto;justify-items:end;color:var(--muted)}
+#planner-outlook span {display:flex;align-items:center;gap:4px}
+#planner-outlook svg {width:18px;height:18px}
+#planner .pl-hour {
+  grid-template-columns:1.32fr 1.5fr repeat(4,1fr);padding:2px 0;min-height:clamp(34px,2.88vw,48px);text-align:right;
+}
+#planner .pl-hour > span:first-child {text-align:left}
+#planner .pl-hour .pl-wx {margin-right:4px;width:28px;height:28px}
+#planner .pl-hour.pl-caption {min-height:32px}
+#planner-hours {flex:1 0 auto;overflow-y:auto;max-height:clamp(273px,23.45vw,384px);border-bottom:1px solid var(--pl-rule)}
+#planner-hours:empty {display:none}
+#planner .pl-foot {display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:23px;font-size:11.5px}
+#planner .pl-foot:first-of-type {margin-top:auto}
+#planner-empty, #planner-empty-hours {flex:1;color:var(--muted);margin:24px 0}
+#planner-dialog {width:min(520px,94vw);font:500 14px/1.55 var(--pl-font);padding:22px;overflow:auto}
+#planner-dialog form {float:right}
+#planner-dialog button {font-size:22px}
+#planner-dialog h2 {font:650 24px var(--pl-serif);letter-spacing:-.8px;margin:0 38px 18px 0;color:var(--text)}
+#planner-dialog p {color:var(--muted);margin:12px 0}
+#planner-dialog table {text-align:right;width:100%;border-collapse:collapse;font-size:13px}
+#planner-dialog :is(td,th) {border-bottom:1px solid var(--line);padding:8px 4px}
+#planner-dialog th:first-child {text-align:left}
+#planner-dialog tbody tr:first-child {color:var(--accent)}
+#planner-dialog .pl-hour-hero {display:flex;align-items:center;gap:12px;font-size:36px;font-weight:700}
+#desk.planner-view #observatory-grid #forecast-hourly {grid-column:1/-1;grid-row:auto;order:0}
+#desk.planner-view #observatory-grid :is(#forecast-precip,#outlook-astronomy,#balanced-contexts) {grid-column:auto;grid-row:auto;order:1;min-width:0}
+#desk.planner-view #observatory-grid #balanced-contexts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+#desk.planner-view #observatory-grid .fd-panel:not(#forecast-hourly) {padding:12px 14px;min-height:0}
+#desk.planner-view #observatory-grid .balanced-card {gap:4px}
+#desk.planner-view #observatory-grid .balanced-card .balanced-summary {font-size:11px;line-height:1.45}
+#desk.planner-view #observatory-grid .balanced-card .balanced-reading {font-size:15px}
+#desk.planner-view #observatory-grid .balanced-card h2 {font-size:13px;color:var(--muted)}
+#desk.planner-view #observatory-grid .balanced-card .balanced-detail-link {font-size:11px}
+#desk.planner-view #observatory-grid .fd-panel .balanced-detail-link {color:var(--accent)}
+
+#desk.planner-view #observatory-grid #balanced-contexts > .balanced-card {position:relative;padding:12px 16px;border:0}
+#desk.planner-view #observatory-grid #balanced-contexts > .balanced-card:nth-child(even) {border-left:1px solid var(--pl-rule)}
+#desk.planner-view #observatory-grid #balanced-contexts > .balanced-card:nth-child(n+3) {border-top:1px solid var(--pl-rule)}
+#desk.planner-view #observatory-grid #balanced-contexts :is(.balanced-summary,.change-timeline) {display:none}
+#desk.planner-view #observatory-grid #balanced-contexts .balanced-detail-link {
+  position:absolute;inset:0;width:100%;height:100%;padding:12px 15px;display:flex;align-items:flex-start;justify-content:end;
+  border:0;font-size:0;cursor:pointer;overflow:hidden;color:var(--muted);
+}
+#desk.planner-view #observatory-grid #balanced-contexts .balanced-detail-link::after {content:"›";font-size:17px;line-height:1}
+#desk.planner-view #observatory-grid #balanced-contexts .balanced-detail-link:hover {background:var(--pl-tint)}
+#desk.planner-view #observatory-grid #forecast-precip .fd-rain-days small {display:none}
+#desk.planner-view #observatory-grid #forecast-precip .fd-precip-lead {margin:7px 0}
+#desk.planner-view #observatory-grid #forecast-precip .fd-rain-days strong {font-size:16px}
+#desk.planner-view #radar-shelf #gauges .gwrap {min-height:0;height:auto}
+
+#desk .reading-glyph .charge {opacity:.38}
+@media (prefers-reduced-motion:reduce) {
+  #desk.planner-view #planner-motion {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .drops path {animation:pl-rainfall 1.85s ease-in infinite}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .drops path:nth-child(2) {animation-delay:-1.2s}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .drops path:nth-child(3) {animation-delay:-.6s}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .charge {animation:pl-charge 4.8s ease-in-out infinite}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .breeze {animation:pl-breeze 3.2s ease-in-out infinite alternate}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .breeze:last-child {animation-delay:-2.8s}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .column {transform-origin:13px 23px;animation:pl-mercury 3.5s ease-in-out infinite alternate}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .rays {transform-origin:16px 16px;animation:pl-solar-spin 22s linear infinite}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .needle {transform-origin:16px 21px;animation:pl-pressure 5.4s ease-in-out infinite}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .water {animation:pl-water 2.7s ease-in-out -1s infinite alternate}
+  html[data-motion="full"] #desk.pl-line-icons .reading-glyph .dew {transform-origin:23px 18px;animation:pl-dew 4s ease-in-out infinite alternate}
+  html[data-gauges-paused] #desk .reading-glyph *, #desk.pl-paused .reading-glyph * {animation-play-state:paused!important}
+}
+@keyframes pl-rainfall {
+  0% {transform:translate(1px,-2px);opacity:.1}
+  32%,70% {opacity:1}
+  100% {transform:translate(-1.5px,4px);opacity:0}
+}
+@keyframes pl-charge {0%,65%,100% {opacity:.15} 82% {opacity:.95}}
+@keyframes pl-breeze {from {transform:translateX(-2px)} to {transform:translateX(4px)}}
+@keyframes pl-mercury {to {transform:scaleY(.48)}}
+@keyframes pl-solar-spin {to {transform:rotate(360deg)}}
+@keyframes pl-pressure {0%,100% {transform:rotate(-18deg)} 40% {transform:rotate(14deg)} 70% {transform:rotate(3deg)}}
+@keyframes pl-water {from {transform:translateY(1px);opacity:.72} to {transform:translateY(-3px)}}
+@keyframes pl-dew {from {transform:scale(.72) translateY(-1px)} to {transform:translateY(1px)}}
+
+html:not([data-motion=full]) #desk.planner-view #planner-motion,
+#desk.planner-view:not(.pl-line-icons) #planner-motion {display:none}
+#desk.planner-view #observatory-grid #balanced-contexts > .balanced-card {border-radius:0}
+@media(max-width:1200px) {
+  html body.planner-open > header {gap:16px;padding-inline:14px}
+  html body.planner-open > header #station-name:not(:empty) {display:none}
+  #desk.planner-view #radar-shelf #gauges .gauge {padding-inline:8px}
+  #desk.planner-view #radar-shelf #gauges h3 {padding-left:29px}
+  #desk.planner-view #radar-shelf #gauges .gwrap > span[aria-hidden],#desk.pl-line-icons #gauges .reading-glyph {width:23px;height:23px;left:8px;top:6px}
+  #planner .pl-panel {padding:12px}
+  #planner .pl-row {grid-template-columns:1fr 1.4fr 1.9fr .7fr .72fr 10px;padding-inline:7px}
+  #planner .pl-row .pl-date {font-size:11px;gap:3px}
+  #planner .pl-description {font-size:12px;gap:4px}
+  #planner .pl-description .pl-wx {width:31px}
+  #planner .pl-caption {font-size:11px}
+  #desk.planner-view #planner {grid-template-columns:minmax(0,1.55fr) minmax(365px,1fr);gap:10px}
+  html body.planner-open #desk.active.planner-view {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;padding:10px 14px 16px}
+  #desk.planner-view #observatory-grid #balanced-contexts {grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #desk.planner-view #observatory-grid #balanced-contexts > .balanced-card:nth-child(n+2) {border-left:1px solid var(--pl-rule);border-top:0}
+}
+@media(max-width:1080px) {
+  #desk.planner-view #radar-shelf #gauges {grid-template-columns:repeat(4,minmax(0,1fr));row-gap:5px}
+  #desk.planner-view #radar-shelf #gauges .gauge:nth-child(4n+1) {border-left:0}
+  #desk.planner-view #radar-shelf #gauges .gauge:nth-child(n+5) {border-top:1px solid var(--pl-rule)}
+  #desk.planner-view #radar-shelf #gauges .gauge {min-height:80px}
+  #planner .pl-row .pl-date {flex-direction:column;align-items:start}
+  #planner .pl-row .pl-date b {font-size:13px}
+  #planner .pl-description span {overflow-wrap:anywhere}
+  #planner .pl-row {grid-template-columns:.68fr 1.52fr 1.9fr .7fr .72fr 10px}
+  #planner .pl-heading {gap:8px}
+  #planner-range {font-size:19px}
+  #planner #planner-summary {gap:9px}
+  #planner #planner-summary .pl-wx {width:58px;height:58px}
+  #planner .pl-foot {font-size:11px}
+  html body.planner-open header nav :is(.tab,#btn-settings) {padding-inline:8px;gap:5px}
+  html body.planner-open header nav {gap:2px}
+}
+@media(max-width:950px) {
+  #desk.planner-view #planner {grid-template-columns:minmax(0,1fr)}
+  #planner .pl-row {grid-template-columns:1fr 1.3fr 1.9fr .72fr .8fr 14px}
+  #planner .pl-row .pl-date {flex-direction:row;gap:4px;align-items:center}
+  #planner .pl-row .pl-date b {width:3.3em}
+  #planner .pl-description span {font-size:12px}
+  #planner .pl-hour {min-height:40px}
+  #planner-hours {max-height:321px}
+  #planner .pl-detail .pl-heading button {width:40px;height:40px}
+  #planner .pl-foot {min-height:30px;font-size:12px}
+  #desk.planner-view #observatory-grid #balanced-contexts {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #desk.planner-view #observatory-grid #balanced-contexts > .balanced-card:nth-child(n+3) {border-top:1px solid var(--pl-rule)}
+  #desk.planner-view #observatory-grid #balanced-contexts > .balanced-card:nth-child(3) {border-left:none}
+  html body.planner-open > header {flex-wrap:wrap;row-gap:6px}
+  html body.planner-open header nav {order:8;width:100%;justify-content:space-between}
+  html body.planner-open header #planner-clock {margin-left:auto}
+  html body.planner-open #desk.active.planner-view {gap:10px}
+  #desk.planner-view #observatory-heading #clock-date {display:none}
+}
+@media(max-width:700px) {
+  html body.planner-open > header {gap:5px 10px;padding:7px 10px}
+  html body.planner-open header .wall-brand {font-size:20px;gap:6px}
+  .planner-open header .wall-brand svg {width:26px}
+  .planner-open header #planner-clock b {font-size:14px}
+  .planner-open header #planner-clock small {display:none}
+  .planner-open header #wall-enter {padding:5px 7px}
+  html body.planner-open #desk.active.planner-view {padding:9px;grid-template-columns:minmax(0,1fr)}
+  #desk.planner-view #radar-shelf .fd-gauge-title {font-size:17px;gap:7px}
+  #desk.planner-view #observatory-grid #radar-shelf {padding:8px 8px 10px;gap:5px}
+  #desk.planner-view #radar-shelf .gauge-style-control {gap:9px}
+  #desk.planner-view #radar-shelf #gauges .ginner b {font-size:20px}
+  #desk.planner-view #observatory-heading {min-height:52px;padding:0 3px;gap:5px}
+  #desk.planner-view #planner-month {font-size:25px}
+  #desk.planner-view #observatory-heading .pl-trail {display:none}
+  #desk.planner-view #observatory-heading #hero-place {grid-column:1/3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #desk.planner-view #observatory-heading #hero .hero-now {grid-template-columns:36px auto auto;gap:0 7px}
+  #desk.planner-view #observatory-heading #hero #hero-icon,
+  #desk.planner-view #observatory-heading #hero #hero-icon :is(img,svg) {width:35px;height:35px}
+  #desk.planner-view #observatory-heading #hero #hero-temp {font-size:30px}
+  #desk.planner-view #observatory-heading #hero #hero-cond {font-size:13px;max-width:100px;overflow-wrap:anywhere}
+  #desk.planner-view #observatory-heading #hero .hero-feels-like {font-size:10.5px;margin:0}
+  #planner .pl-row {grid-template-columns:.62fr 1.5fr 1.7fr .7fr .72fr 10px;gap:4px;min-height:45px}
+  #planner .pl-row .pl-date {flex-direction:column;align-items:flex-start;gap:1px}
+  #planner .pl-description .pl-wx {width:29px}
+  #planner .pl-range {font-size:13px;gap:3px}
+  #planner .pl-range > :is(span:first-child,b) {width:2.2em}
+  #planner .pl-row .pl-chance svg {display:none}
+}
+@media(max-width:560px) {
+  html body.planner-open header nav :is(.tab,#btn-settings) {font-size:12px;gap:4px;padding:6px}
+  html body.planner-open header nav :is(.tab,#btn-settings) .nav-glyph,html body.planner-open header nav .nav-glyph svg {width:16px;height:16px}
+  #desk.planner-view #radar-shelf #gauges {grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 0}
+  #desk.planner-view #radar-shelf #gauges .gauge {min-height:77px;padding:3px 9px}
+  #desk.planner-view #radar-shelf #gauges .gauge:nth-child(odd) {border-left:0}
+  #desk.planner-view #radar-shelf #gauges .gauge:nth-child(n+3) {border-top:1px solid var(--pl-rule)}
+  #desk.planner-view #radar-shelf #gauges h3 {font-size:12px;min-height:25px;margin:0 0 3px}
+  #desk.planner-view #radar-shelf #gauges .ginner :is(small,span) {font-size:11px}
+  #desk.planner-view #radar-shelf :is(#desk-customize,#gauge-style,#planner-radar) {width:32px;height:32px;justify-content:center;padding:4px}
+  #desk.planner-view #radar-shelf :is(#desk-customize,#gauge-style) small:after {display:none}
+  #desk.planner-view #planner-radar > span:last-child {display:none}
+  #desk.planner-view #radar-shelf .gauge-style-control {gap:3px}
+  #desk.planner-view #radar-shelf .fd-gauge-title {font-size:16px}
+  #desk.planner-view #planner-month {font-size:22px;letter-spacing:-.75px}
+  #desk.planner-view #observatory-heading #hero-place {font-size:11px}
+  #planner .pl-panel {padding:10px}
+  #planner .pl-list .pl-heading {display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:4px}
+  #planner .pl-list .pl-heading h2 {grid-column:1/-1;font-size:18px}
+  #planner .pl-list .pl-heading button {font-size:12px;min-height:28px}
+  #planner-changes {justify-self:end}
+  #planner .pl-row {grid-template-columns:48px 37px minmax(0,1fr) 39px 43px 9px;padding-inline:5px;gap:4px}
+  #planner .pl-row > span:nth-child(5) {display:flex;align-items:center;gap:2px}
+  #planner .pl-row small {font-size:10px}
+  #planner .pl-row .pl-description {justify-content:center}
+  #planner .pl-row .pl-description span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #planner .pl-row.pl-caption span:nth-child(2) {font-size:10px;text-align:center}
+  #planner .pl-row > svg {width:10px}
+  #planner .pl-foot {font-size:11px}
+  #planner .pl-hour {grid-template-columns:1.27fr 1.27fr repeat(4,1fr);gap:3px}
+  #planner .pl-hour .pl-wx {width:23px;margin-right:2px}
+  #planner .pl-hour span {font-size:12px}
+  #planner .pl-hour.pl-caption span {font-size:11px}
+  #planner .pl-detail .pl-heading h2 {font-size:19px}
+  #planner-dialog {padding:14px}
+  #planner-dialog table {font-size:12px}
+  #planner-dialog :is(td,th) {padding:6px 2px}
+  #desk.planner-view #observatory-grid #balanced-contexts > .balanced-card {padding:12px 10px}
+  #desk.planner-view #observatory-grid #balanced-contexts .balanced-card h2 {font-size:12px;margin-right:14px}
+}
+@media(max-width:455px) {
+  .planner-open header #wall-enter span:last-child {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  html body.planner-open header #planner-clock {order:3}
+  html body.planner-open header nav {order:8}
+}
+@media(max-width:380px) {
+  html body.planner-open header nav :is(.tab,#btn-settings) {font-size:11.5px;padding:4px;gap:2px}
+  #desk.planner-view #observatory-heading #hero .hero-now {grid-template-columns:27px auto auto;gap:3px}
+  #desk.planner-view #observatory-heading #hero #hero-temp {font-size:26px}
+  #desk.planner-view #observatory-heading #hero #hero-icon, #desk.planner-view #observatory-heading #hero #hero-icon :is(img,svg) {width:26px;height:26px}
+  #desk.planner-view #planner-month {font-size:19px}
+  #planner .pl-row {grid-template-columns:43px 38px minmax(0,1fr) 34px 40px;padding-inline:3px;gap:3px}
+  #planner .pl-row>:last-child {display:none}
+  #planner .pl-hour {grid-template-columns:1.3fr 1.25fr repeat(4,.84fr)}
+  #planner .pl-hour .pl-wx {width:19px}
+  #planner .pl-hour span {font-size:11px}
+  #planner .pl-row.pl-caption span:nth-child(3) {font-size:10px}
+  #planner .pl-foot button {font-size:11px}
+}
+
+#planner-dialog a {color:var(--accent)}
+body[data-desk-icons="right"] #desk.planner-view #radar-shelf #gauges :is(.reading-glyph,.gwrap > span[aria-hidden]) {left:auto;right:9px}
+body[data-desk-icons="right"] #desk.planner-view #radar-shelf #gauges h3 {padding-left:0;padding-right:30px}
+body[data-desk-icons="above"] #desk.planner-view #radar-shelf #gauges .gauge {padding-top:35px}
+body[data-desk-icons="above"] #desk.planner-view #radar-shelf #gauges :is(.reading-glyph,.gwrap > span[aria-hidden]) {left:50%;top:4px;transform:translateX(-50%)}
+body[data-desk-icons="above"] #desk.planner-view #radar-shelf #gauges h3 {padding:0;justify-content:center;min-height:20px}

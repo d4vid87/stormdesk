@@ -33,7 +33,7 @@ const DEFAULTS = {
   // written once a second by the embedded viewer — not here, where it would re-init the app.
   radarSite: '',
   // Forecast & sky is the opening view; radar is available on demand.
-  deskRadar: false,
+  deskRadar: false, wallIdle: true,
   // This key requires a new opt-in, including on screens that inherited the old default.
   warningRadarOptIn: false,
   // Stations the user can flip between from the header. One token, one set of preferences —
@@ -58,7 +58,7 @@ const DEFAULTS = {
   // 'auto' | 'on' | 'off' — see ecoOn(). Auto is the point of the setting: the tablet on the wall
   // should not need anyone to know it is the slow machine.
   eco: 'auto',
-  // 'auto' | 'full' | 'lite' | 'off' — see motion.js. Auto means Full on a desktop and Lite on
+  // 'auto' | 'full' | 'continuous' | 'lite' | 'off' — see motion.js. Auto means Full on a desktop and Lite on
   // the same hardware eco mode calls slow.
   motion: 'auto', gaugeStyle: 'orbit',
   // 'HH:MM' local, blank = off. A spoken summary at a fixed time — see intel.js briefing().
@@ -77,7 +77,8 @@ const DEFAULTS = {
   // Browser notifications, secure origins only. Off until asked for: the permission prompt is
   // rude unprompted, and the desktop app already raises real ones through Tauri.
   webNotif: false,
-  // New installations start with Graphite Silver; saved palettes remain intact.
+  // The OLED Planner has its own colors. Classic desk keeps the saved palette.
+  deskPlanner: true,
   palette: 'graphite',
   // The LAN server's port. Empty means 8088. Desktop only, and a restart applies it.
   httpPort: '',
@@ -116,7 +117,7 @@ _settings.deskRadar = false;
 export const LOCAL_SETTING_KEYS = new Set([
   'activePlace', 'theme', 'accent', 'palette', 'density', 'fontScale', 'bigNumbers',
   'deskStyle', 'deskMatchGauges', 'deskLayout', 'gaugeStyle', 'motion', 'eco', 'kiosk', 'kioskCycleSec', 'nightDim', 'layoutLocked', 'hiddenTabs',
-  'deskRadar', 'warningRadarOptIn', 'stormAuto', 'radarSite', 'heroSummary', 'clock24', 'render',
+  'deskPlanner', 'deskRadar', 'wallDisplay', 'wallIdle', 'warningRadarOptIn', 'stormAuto', 'radarSite', 'heroSummary', 'clock24', 'render',
 ]);
 
 export function settings() { return _settings; }
@@ -142,6 +143,19 @@ export function load(key, fallback) {
 // Callers re-store the same payload constantly (the cached forecast on every obs, the forecast
 // snapshot list on every fetch). Serialising is cheap; the write and its disk flush are not.
 const written = new Map();
+
+// Only an explicit launch changes the saved view. Idle transitions never write it.
+const wallLink = new URLSearchParams(location.search).get('wall') === '1';
+const pinWall = !!window.__WD_WALL_DISPLAY || wallLink;
+if ((pinWall || window.__WD_FULL_DASHBOARD) && pinWall !== !!_settings.wallDisplay) {
+  _settings.wallDisplay = pinWall;
+  store(SETTINGS_KEY, _settings);
+}
+if (wallLink) {
+  const url = new URL(location.href);
+  url.searchParams.delete('wall');
+  history.replaceState(history.state, '', url);
+}
 
 export function store(key, value) {
   try {

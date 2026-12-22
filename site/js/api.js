@@ -245,6 +245,34 @@ export async function deviceObs(deviceId, timeStart, timeEnd) {
   return j;
 }
 
+// Keep training input in SI. The charts convert their tuples in place and
+// would silently change the learned offsets when display units switch.
+export async function stationTemperatures(deviceId, first, end) {
+  const j = await getJSON(`${SWD}/observations/device/${deviceId}?${qs({
+    token: settings().token, time_start: first, time_end: end - 1,
+  })}`, {cache:'no-store'});
+  if (j.status?.status_code || (j.type && j.type !== 'obs_st')
+    || (j.device_id != null && String(j.device_id) !== String(deviceId))
+    || !Array.isArray(j.obs)) throw Error('Station observations unavailable');
+  return j.obs;
+}
+
+export async function blendRun(lat, lon, run, ids) {
+  const conus = lat >= 24 && lat <= 50 && lon >= -125 && lon <= -66;
+  const models = ids.filter(id => conus || id !== 'ncep_nbm_conus');
+  const query = names => getJSON('https://single-runs-api.open-meteo.com/v1/forecast?' + qs({
+    latitude:+lat.toFixed(3), longitude:+lon.toFixed(3), temperature_unit:'fahrenheit',
+    timezone:'GMT', forecast_days:11, run:run+'T12:00', models:names.join(','),
+    hourly:'temperature_2m', timeformat:'unixtime',
+  }), {cache:'no-store'});
+  try { return await query(models); }
+  catch (error) {
+    // The archive rejects the entire query if a model missed that cycle.
+    if (!/^400 /.test(error.message)) throw error;
+    return query(['gfs_seamless','ecmwf_ifs025','gem_seamless','ecmwf_ifs']);
+  }
+}
+
 // SI tuples to whatever the user reads. Its own function because the archive route
 // (`/history/tuples`, every non-Tempest station) hands back the same SI tuples this endpoint
 // does, and one copy of these factors is the difference between a chart being right and a
@@ -293,7 +321,7 @@ export async function betterForecast(stationId = settings().stationId) {
   const s = settings(), place = s.places.find(p => p.id === s.activePlace);
   const selected = place?.forecastProvider || s.forecastProvider || 'auto';
   const models = { gfs: 'gfs_seamless', ecmwf: 'ecmwf_ifs025', icon: 'icon_seamless', gem: 'gem_seamless' };
-  if (selected === 'auto' && !s.activePlace && s.token && !s.stationSource) {
+  if (['auto','tempest'].includes(selected) && !s.activePlace && s.token && (!s.stationSource || s.stationSource === 'tempest')) {
     try {
       const result = await getJSON(`${SWD}/better_forecast?${qs({station_id:stationId,token:s.token,...unitParams()})}`);
       return {...result, _forecastSource:'Tempest'};

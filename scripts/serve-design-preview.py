@@ -99,7 +99,7 @@ const captureTheme=new URLSearchParams(location.search).get('theme');
 const prior=JSON.parse(localStorage.getItem('wd.settings')||'{}');
 const priorTheme=prior.theme==='light'&&['solarized','contrast'].includes(prior.palette)?`${prior.palette}-light`:prior.palette||(prior.theme==='light'?'light':prior.theme==='auto'?'auto':'graphite');
 const selectedTheme=captureTheme||priorTheme;
-const appearance=Object.fromEntries(['deskLayout','deskStyle','deskMatchGauges','gaugeStyle'].filter(key=>Object.hasOwn(prior,key)).map(key=>[key,prior[key]]));
+const appearance=Object.fromEntries(['deskPlanner','deskLayout','deskStyle','deskMatchGauges','gaugeStyle','wallDisplay'].filter(key=>Object.hasOwn(prior,key)).map(key=>[key,prior[key]]));
 localStorage.setItem('wd.settings',JSON.stringify({...appearance,token:'demo-not-a-real-token',stationId:'1',deviceId:'1',stationName:'Fort Worth · DEMO DATA',lat:32.75,lon:-97.33,units:'imperial',theme:['light','solarized-light','contrast-light'].includes(selectedTheme)?'light':selectedTheme==='auto'?'auto':'dark',palette:['blue','light','auto'].includes(selectedTheme)?'':selectedTheme.replace(/-light$/,''),deskRadar:new URLSearchParams(location.search).get('view')==='radar',eco:'off',motion:new URLSearchParams(location.search).get('motion')||'auto',nightDim:false,kioskCycleSec:0,nearbyRadius:0,speakAlerts:false,webNotif:false}));
 let demoAlerts = /[?&]demo=alerts(?:&|$)/.test(location.search) ? [{
  properties:{event:'Wind Advisory',severity:'Moderate',areaDesc:'Tarrant County, TX',senderName:'StormDesk demo',
@@ -108,7 +108,7 @@ let demoAlerts = /[?&]demo=alerts(?:&|$)/.test(location.search) ? [{
 }] : null;
 const realFetch=window.fetch.bind(window);
 window.fetch=async (input,options)=>{
- const u=new URL(typeof input==='string'?input:input.url,location.href);
+ const u=new URL(input.url||input,location.href);
  let body;
  if(u.hostname==='swd.weatherflow.com'){
   if(u.pathname.includes('better_forecast'))body=fc;
@@ -118,7 +118,8 @@ window.fetch=async (input,options)=>{
  }else if(u.hostname==='api.weather.gov'&&u.pathname==='/alerts/active'&&demoAlerts) {
   return new Response(JSON.stringify({features:demoAlerts}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
  }else if(u.hostname==='api.weather.gov')body={_provenance:'DEMO DATA · no illustrative alerts',features:[],properties:{cwa:'FWD',periods:[],observationStations:'https://api.weather.gov/gridpoints/FWD/80,100/stations'}};
- else if(u.hostname.includes('open-meteo.com'))body=modelDemo(u);
+ else if(u.hostname==='single-runs-api.open-meteo.com')return new Response('{}',{status:503});
+ else if(u.hostname.endsWith('.open-meteo.com'))body=modelDemo(u);
  else if(u.hostname==='mapservices.weather.noaa.gov'){
   if(u.pathname.includes('wpc_wssi'))body={_provenance:'DEMO DATA · no illustrative winter impact',features:[]};
   else if(u.pathname.includes('NWS_HeatRisk'))body={_provenance:'DEMO DATA · illustrative HeatRisk',samples:fc.forecast.daily.slice(0,7).map(d=>({value:0,attributes:{idp_validtime:d.day_start_local*1000,idp_filedate:now*1000}}))};
@@ -135,7 +136,8 @@ window.fetch=async (input,options)=>{
    d.sunset=Math.floor((crossing(new Date(d.sunset*1000),32.75,-97.33,-0.833,false)?.getTime()||d.sunset*1000)/1000);
   });
  }
- return body===undefined?realFetch(input,options):new Response(JSON.stringify(body),{headers:{'Content-Type':'application/json'}});
+ if(body===undefined)return u.origin===location.origin?realFetch(input,options):new Response('{}',{status:503});
+ return new Response(JSON.stringify(body),{headers:{'Content-Type':'application/json'}});
 };
 window.WebSocket=class extends EventTarget {constructor(){super();this.readyState=0;}close(){}send(){}};
 window.EventSource=class extends EventTarget {close(){}};

@@ -1,10 +1,32 @@
-# Changelog
+# StormDesk release notes
 
-All notable changes to StormDesk. Versions follow [semantic versioning](https://semver.org),
-and the format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+[Current downloads](https://github.com/d4vid87/stormdesk/releases/latest) · [Open StormDesk](https://app.mystormdesk.com/) · [Upgrade and setup](README.md#install-stormdesk)
 
-Every release ships desktop installers (Linux `.deb`, Windows, macOS), an arm64 `.deb` for the
-Raspberry Pi, an Android APK, and the `ghcr.io/d4vid87/stormdesk` container image.
+The current release supersedes every earlier build. Older versions are deprecated and retained for rollback. Their original release notes appear below for reference.
+
+## [4.14.0] - 2026-12-21
+
+### Plan the next ten days
+
+- Weather now opens in Planner with an OLED-black background and yellow accents. Eight live readings sit above the daily temperature ranges. Choose a date to inspect hours, rain, wind and gusts alongside it.
+- Open **Compare models** to see the station-adjusted forecast, original Tempest range and available model estimates. Expand **All hours** for finer detail.
+- **Customize desk → Forecast layout** brings back Classic. Custom panel and header arrangements stay in place. The reading animations can be paused.
+
+### Forecasts that learn from a Tempest station
+
+- On Automatic, the home station learns high and low corrections separately for each model and forecast distance. Each needs 25 matched days in a rolling 30-day window. At least three models must qualify for a day.
+- Tempest supplies today, every hourly value and any future range that lacks enough evidence. The first calculation runs in the background. A new model cycle refreshes the local history automatically.
+- Choose **Tempest only (home)** in Weather sources to skip learning. Other station types and saved locations keep their existing forecast options.
+
+### Wall display and performance
+
+- After five idle minutes the forecast changes to Wall display. Interact to return, pin the display from Weather or disable the timer under Appearance.
+- Linux WebKit pauses idle artwork. The dashboard skips redundant updates, shares rain rendering and avoids scanning the whole archive to find its date range.
+- Forecast details handle local calendar boundaries, missing hours and incomplete warning periods more carefully.
+
+### Upgrade
+
+Install the matching package over your existing copy. Back up each station before upgrading. Version 4.14.0 replaces all earlier builds, which are deprecated. Keep your collector running for other household displays.
 
 ## [4.13.5] - 2026-12-10
 

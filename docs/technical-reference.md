@@ -1,5 +1,3 @@
-<p align="center"><img src="../site/stormdesk-icon-512.png" alt="StormDesk icon" width="180"></p>
-
 # StormDesk technical reference
 
 This guide keeps the detailed setup, integration, hosting, and development notes out of the main
@@ -10,17 +8,17 @@ embedded here and centered on the station.
 
 If StormDesk is useful to you, please [give the project a star](https://github.com/d4vid87/stormdesk/stargazers).
 
-![StormDesk 4.11.0 Observatory with Orbit Glass gauges and Sky Theater forecasts](stormdesk-4110-weather.jpg)
+![StormDesk Planner with live readings and a selected date](stormdesk-4140-weather.jpg)
 
-![StormDesk 4.11.0 History using sample station observations](stormdesk-4110-history.jpg)
+![History with sample station observations](stormdesk-4140-history.jpg)
 
-StormDesk 4.11.0 · demo weather captured November 17, 2026. Illustrative readings and recorded interface; not current weather. [Watch the current narrated tour](https://mystormdesk.com/watch/), with captions and a transcript. The narration is AI-generated.
+These captures use illustrative station data. [Watch the narrated tour](https://mystormdesk.com/watch/) with captions and a transcript. The narration is AI-generated.
 
 ## The three destinations
 
-The hosted dashboard opens Observatory by default, including on ChromeOS and small-memory browsers. Refreshing or interrupting a load does not switch the next visit to Lite. Samsung Smart Hub/Family Hub and other appliance browsers still open **StormDesk Lite** before loading the full dashboard modules; use `?full=1` to open the full dashboard there. Lite remains available at `/lite/` with Today, Forecast, still Radar, and basic History. Lite browser samples cover up to seven days, are collected while the page is running, and are replaced by longer station history when a StormDesk host or Tempest history is available. The live radar viewer is optional in Lite and is disabled on constrained browsers.
+The hosted dashboard opens Planner by default, including on ChromeOS and small-memory browsers. Refreshing or interrupting a load does not switch the next visit to Lite. Samsung Smart Hub/Family Hub and other appliance browsers still open **StormDesk Lite** before loading the full dashboard modules; use `?full=1` to open the full dashboard there. Lite remains available at `/lite/` with Today, Forecast, still Radar, and basic History. Lite browser samples cover up to seven days, are collected while the page is running, and are replaced by longer station history when a StormDesk host or Tempest history is available. The live radar viewer is optional in Lite and is disabled on constrained browsers.
 
-- **Weather** opens each new session with Observatory: actual temperature above feels-like, eight live gauges, up to ten Sky Theater forecast cards, hourly weather, Weather Changes, and compact astronomy. The main desktop view fits without page scrolling at normal desktop sizes; smaller screens reflow. Detailed weather information opens in dialogs. The view switch enables HookEcho radar for the current session; reopening returns to Forecast & sky. Provider coverage determines which readings are available.
+- **Weather** opens Planner. Eight readings sit above the daily forecast and selected hours. **Customize desk → Forecast layout** switches to Classic. A saved custom panel or header arrangement takes precedence. **Wall display** pins a distance-readable view. The default five-minute idle switch is temporary and can be disabled under Appearance. See [desktop performance and Wall display](desktop-performance.md).
 - **Radar** gives the embedded [HookEcho](https://hookecho.io/) map the page. Official warnings and emergencies appear in a bottom banner. Radar controls and playback remain available inside HookEcho.
 - **History** starts with temperature, rain, wind, and pressure snapshots. Selecting a measurement or changing the range opens charts and records. Gauge details link to the relevant filtered History view.
 
@@ -142,11 +140,23 @@ The **Sensor alert** form saves an above/below threshold and hold duration for t
 
 Open **Settings → More tools → Weather sources, sensors & camera** and use **Save weather sources**. Forecast provider and official warning source apply to the selected saved place, or to home when no away place is selected. Other inputs apply to the home station.
 
-Automatic forecasts use Tempest where configured or Open-Meteo; GFS, ECMWF, ICON, and GEM can also be selected through Open-Meteo. A failed selected source can fall back to automatic Open-Meteo, with the forecast source/fallback identified. Official warnings support US NWS and Canadian ECCC; original warning text is retained.
+Automatic uses the home Tempest station for today's forecast, hourly detail and non-temperature fields. Future daily high and low temperatures can use the [station-adjusted blend](#station-adjusted-blend). Select **Tempest only (home)** to skip adjustment. Other places use Open-Meteo. GFS, ECMWF, ICON and GEM are also selectable. Open-Meteo automatic serves as a fallback if the selected feed fails. Official warnings support US NWS and Canadian ECCC.
 
 Configured Weather panels provide European seasonal pollen forecasts, a local PurpleAir's observed PM2.5, NOAA river-gauge observations and published thresholds, and an HTTP(S) weather-camera image. Panels fetch while visible. Camera captions report receipt time because a generic snapshot URL does not establish capture time. **Outdoor activity windows** groups consecutive forecast hours meeting chosen temperature, wind, rain-chance, and daylight limits; walking, cycling, outdoor-work, and custom presets are available.
 
 See [Additional weather sources](provider-setup.md) for credentials, network requirements, geographic coverage, stale-data handling, and provider limitations.
+
+### Station-adjusted blend
+
+The full dashboard needs a home Tempest token, station ID, device ID, coordinates and the time zone returned with the Tempest forecast. It presents Tempest immediately and fills a local cache in the background. Public guest views have no access to station credentials.
+
+1. Fetch up to 30 completed days of station observations in blocks of four days. Group by station-local midnight, including 23- and 25-hour days. A day must cover at least 95% of five-minute slots with no more than two consecutive empty slots.
+2. Fetch the 12 UTC model runs from the [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api). Switch cycles at 19 UTC to allow for publication. For each model and target date, calculate extrema only from a complete set of local hours. Available models include GFS, ECMWF IFS, ECMWF IFS 0.25°, ECMWF AIFS, GEM, ICON, UK Met Office and NOAA NBM within its coverage.
+3. For each model and forecast distance, subtract its historical high from the observed high on the same date. Add the median of those differences to its latest forecast high. Repeat independently for lows. Only dates before the run date can contribute. Require at least 25 matches from the last 30 days.
+4. Take the median corrected high and median corrected low across three or more qualifying models. Otherwise keep the Tempest range for that date. No individual model or blend is guaranteed to win at every location. The daily range can differ from the extremes visible in Tempest hours.
+
+Only reduced daily values are retained for training. The local cache is specific to station, device, coordinates and time zone. It keeps up to 41 cycles so ten-day forecasts can be matched against 30 days of outcomes. A complete cache normally needs one new run and one observation day per cycle. A new browser or cleared site storage starts its own history. Requests to Open-Meteo include the coordinates rounded to three decimal places, requested model names and cycle. They exclude station readings, IDs and the Tempest token.
+
 
 ## Fixed gauge arrangement
 
@@ -625,7 +635,7 @@ it never contains credentials, webhook addresses or station coordinates.
 |---|---|
 | *token rejected: create or check a personal use token…* | The token is wrong, expired, or was never created. tempestwx.com → Settings → Data Authorizations. |
 | *Token works but has no access to station N* | The token is valid but belongs to a different account, or the station ID isn't yours. The ID is the number in your `tempestwx.com/station/NNNNN` URL. |
-| *not found: check the station/device ID* | A real 404 — usually a station ID typo, or a serial number (`ST-00176465`) where a numeric ID belongs. |
+| *not found: check the station/device ID* | A real 404 — usually a station ID typo, or a serial number (`ST-XXXXXXXX`) where a numeric ID belongs. |
 | *Device ID corrected* | Something that wasn't one of this station's devices was in the Device ID box. Fixed automatically; leave that box blank. |
 | *Forecast stale — showing cached copy* | The last good forecast is on screen with its age marked; the source is unreachable right now. |
 | *network unreachable* / *timed out (15s)* | Wi-Fi, DNS or the API itself. Diagnostics will show whether it's one source or all of them. |

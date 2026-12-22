@@ -4,7 +4,7 @@ const DRAW_SCALE = 2 / 3;
 const FLASH_MS = 135;
 
 export function initForecastRain(grid, desk) {
-  if (!window.__WD_SOFTWARE_RENDERER || !window.IntersectionObserver || !window.ResizeObserver) return;
+  if (!(window.__WD_SOFTWARE_RENDERER || window.__WD_LINUX_WEBKIT) || !window.IntersectionObserver || !window.ResizeObserver) return;
   const panel = grid.parentElement;
   const root = document.documentElement;
   const layer = document.createElement('div');

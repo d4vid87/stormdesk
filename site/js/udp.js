@@ -93,7 +93,8 @@ function apply(j) {
   if (fresh(w) && w.ob) {
     renderRapid(w.ob[1], w.ob[2], w.ob[0]);
     const el = document.getElementById('ws-state');
-    if (el) { el.textContent = 'live · local UDP'; el.className = 'ok'; }
+    if (el && el.textContent !== 'live · local UDP') el.textContent = 'live · local UDP';
+    if (el && el.className !== 'ok') el.className = 'ok';
   }
 
   const s = j.evt_strike;

@@ -17,6 +17,9 @@ localStorage.setItem('wd.cache.forecast:ecowitt:fixture-A:52:13:imperial::auto',
 window.archiveNotes=[{id:1,ts:now-3600,until:now-3600,kind:'note',text:'<img src=x onerror="window.noteXss=true">',value:null}];
 window.archiveRows=Array.from({length:18},(_,i)=>[now-5400+i*300,0,3,6,180,60,1010,i===2?120:20+i/10,60,0,2,100,i<5?.1:0,0,0,0,2.6,1,2,3]);
 let nextNote=2;window.archiveDailyMissing=false;
+// Daily history returns local calendar dates. Use a completed year so all eight
+// readings are in scope even around midnight, New Year's Day and DST changes.
+const reportDays=['2024-07-04','2024-07-03','2024-07-02','2024-07-01','2024-06-30','2024-06-29','2024-06-28','2024-06-27'];
 window.fetch=async(input,init={})=>{
  const url=new URL(input,location.href);archiveRequests.push(url.href);
  const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
@@ -27,7 +30,7 @@ window.fetch=async(input,init={})=>{
  }
  if(url.pathname==='/history/review')return reply({obs:archiveRows,notes:archiveNotes,context:'fixture-context-A',from:+url.searchParams.get('from'),to:+url.searchParams.get('to')});
  if(url.pathname==='/history/tuples')return reply({obs:archiveRows.map(row=>row.slice(0,19))});
- if(url.pathname==='/history/daily')return reply(Array.from({length:8},(_,i)=>({day:new Date((now-i*86400)*1000).toISOString().slice(0,10),tempMin:12+i/10,tempMax:23+i/10,rain:archiveDailyMissing?null:i/2+(archiveNotes.some(n=>n.text==='Report invalidation check')?1:0),gustMax:8,strikes:0,battMin:2.6,readings:60,sampleMinutes:60})));
+ if(url.pathname==='/history/daily')return reply(reportDays.map((day,i)=>({day,tempMin:12+i/10,tempMax:23+i/10,rain:archiveDailyMissing?null:i/2+(archiveNotes.some(n=>n.text==='Report invalidation check')?1:0),gustMax:8,strikes:0,battMin:2.6,readings:60,sampleMinutes:60})));
  if(url.pathname==='/history/channels')return reply([
    ...[2,1,0].map(i=>({ts:now-i*300,name:'soil_moisture_1',value:35+i,unit:'%'})),
    ...[2,1,0].map(i=>({ts:now-i*300,name:'greenhouse_temperature',value:20+i,unit:'°C'})),

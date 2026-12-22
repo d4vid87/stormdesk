@@ -199,25 +199,41 @@ export function disconnectWs() {
     try { old.close(); } catch { /* already gone */ }
   }
 }
+let pendingWind = null;
 window.addEventListener('wd:settings', () => {
-  if (api.stationContext() !== wsContext) connectWs();
+  if (api.stationContext() !== wsContext) {
+    pendingWind = null;
+    connectWs();
+  }
 });
 
 export function renderRapid(mps, dir, at) {
+  // Gauges need each sample, but only the Local signals page displays the raw wind.
   if (Number.isFinite(at)) window.dispatchEvent(new CustomEvent('wd:rapid-wind', { detail: [at, mps] }));
-  if (document.hidden) return;   // 3-second frames into a tab nobody is watching
-  const v = msToWind(mps);   // rapid_wind is always m/s
-  $('live-wind').textContent = num(v, 1);
-  $('live-wind-unit').textContent = U.wind();
-  $('live-dir').textContent = `${deg2compass(dir)} ${num(dir)}°`;
-  if ($('signal-wind')) $('signal-wind').textContent = `${num(v, 1)} ${U.wind()}`;
-  if ($('signal-wind-sub')) $('signal-wind-sub').textContent = `${deg2compass(dir)} ${num(dir)}°`;
+  pendingWind = { mps, dir };
+  paintWind();
+}
+
+const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+function paintWind() {
+  if (!pendingWind || document.hidden || !$('signals').classList.contains('active')) return;
+  const { mps, dir } = pendingWind;
+  pendingWind = null;
+  const speed = num(msToWind(mps), 1), unit = U.wind();
+  const direction = `${deg2compass(dir)} ${num(dir)}°`;
+  setText($('live-wind'), speed);
+  setText($('live-wind-unit'), unit);
+  setText($('live-dir'), direction);
+  setText($('signal-wind'), `${speed} ${unit}`);
+  setText($('signal-wind-sub'), direction);
   // Only a Tempest hub sends true 3-second wind. A polled brand's "rapid" packet is the
   // station's own 1-minute average resent every 10s; saying so beats implying a fast needle.
-  $('live-rate').textContent = settings().stationSource ? '1-min avg · polled' : '3-second';
+  setText($('live-rate'), settings().stationSource ? '1-min avg · polled' : '3-second');
   const needle = $('live-needle');
   if (needle) needle.style.transform = `rotate(${dir}deg)`;
 }
+window.addEventListener('wd:section', paintWind);
+document.addEventListener('visibilitychange', paintWind);
 
 // --- strikes: one line was the whole record, so a storm overwrote itself ---
 

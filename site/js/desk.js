@@ -4,6 +4,7 @@ import { wx } from './icons.js';
 import { settings, coords, configured, hasSource, hasLocation, U, num, timeStr, dayStr, notify, dismissStale, every, stamp, store, load, setStorm } from './app.js';
 import { syncSpokenAlerts } from './app.js';
 import { forecastTime } from './weather-context.js';
+import { blendContext, blendModels, isoDay, learnForecast } from './station-blend.js';
 import { alertContext, alertRevision, activeAlerts, renderHeroAlerts } from './storm-watch.js';
 
 // Last-good copies of the two payloads the Desk can't render without. An outage that spans a
@@ -39,6 +40,7 @@ let severe = [];
 export const severeAlerts = () => severe;
 
 let latestForecast = null, forecastContext = null;
+let refreshRevision = 0, recentHistory = null;
 export const forecast = () => forecastContext === cacheContext('forecast') ? latestForecast : null;
 
 const $ = (id) => document.getElementById(id);
@@ -58,8 +60,10 @@ export async function refreshDesk() {
   const timingStarted = performance.now();
   if (!hasSource() && !hasLocation()) return;
   const requestContext = cacheContext('forecast');
+  const serial = ++refreshRevision, s = settings(), token = s.token;
+  const valid = () => serial === refreshRevision && requestContext === cacheContext('forecast') && token === settings().token;
   const publish = (fc, fresh) => {
-    if (requestContext !== cacheContext('forecast')) return;
+    if (!valid()) return;
     latestForecast = fc;
     forecastContext = requestContext;
     fc._cached = !fresh;
@@ -68,22 +72,48 @@ export async function refreshDesk() {
       ? 'Station where available · forecast otherwise' : 'Forecast estimates'}`;
     renderCurrent(fc.current_conditions, fresh);
     renderTenDay(fc.forecast.daily);
-    $('tenday').setAttribute('aria-description', `${fc._forecastSource || 'Forecast'}${fc._forecastFallback ? ' · ' + fc._forecastFallback : ''}`);
+    $('tenday').setAttribute('aria-description', `${fc._blendStatus || fc._forecastSource || 'Forecast'}${fc._forecastFallback ? ' · ' + fc._forecastFallback : ''}`);
     if (fresh) stamp('tenday', 300);
     else $('tenday').classList.add('stale');
     window.dispatchEvent(new CustomEvent('wd:forecast', { detail: fc }));
   };
   try {
     const res = await cached('forecast', api.betterForecast, fc => { if (!latestForecast || forecastContext !== requestContext) publish(fc, false); });
-    if (requestContext !== cacheContext('forecast')) return;
+    if (!valid()) return;
     if (res.fresh) toldFcFail = false;
     else if (!toldFcFail) {
       toldFcFail = true;
       notify({ title: 'Forecast stale — showing saved weather', body: res.err.message });
     }
-    publish(res.j, res.fresh);
+    const raw = res.j;
+    if (!res.fresh || window.__WD_PUBLIC || !blendContext(raw,s) || raw.forecast.daily.some(d=>d._blend)) {
+      publish(raw, res.fresh);
+    } else {
+      // Only a cold cache needs a preliminary render. Never hold the forecast
+      // or scheduler open during backfill, or replay a previous station's data.
+      let pending = false;
+      const io = {
+        now: Date.now()/1000, valid,
+        read: key => recentHistory?.key === key ? recentHistory.data : load(key,{}),
+        write: (key,data) => { recentHistory = {key,data}; store(key,data); },
+        getRun: day => api.blendRun(s.lat,s.lon,isoDay(day),blendModels),
+        getObservations: (a,b) => api.stationTemperatures(s.deviceId,a,b),
+        wait(ms) {
+          if (!pending && valid()) {
+            pending = true;
+            publish({...raw,_blendStatus:'Learning · Tempest forecast',_blendPending:true},true);
+          }
+          return new Promise(resolve=>setTimeout(resolve,ms));
+        },
+      };
+      learnForecast(raw,s,io).catch(()=>null).then(fc=>{
+        if (!valid()) return;
+        if (fc) store('wd.cache.'+requestContext,fc);
+        publish(fc || raw,true);
+      });
+    }
   } catch (e) {
-    if (requestContext !== cacheContext('forecast')) return;
+    if (!valid()) return;
     if (!toldFcFail) { toldFcFail = true; notify({ title: 'Forecast failed', body: e.message }); }
     throw e;
   }
@@ -114,7 +144,8 @@ window.addEventListener('wd:ws-obs', (e) => applyObservation(e.detail));
 
 function renderCurrent(c, fresh = true) {
   if (!c) return;
-  document.title = `${num(c.air_temperature)}${U.temp()} · StormDesk`;
+  const title = `${num(c.air_temperature)}${U.temp()} · StormDesk`;
+  if (document.title !== title) document.title = title;
   if (fresh && c.wind_gust >= settings().windGustAlert) {
     notify({
       id: `gust-${Math.floor(c.time / 1800)}`, category: 'wind',

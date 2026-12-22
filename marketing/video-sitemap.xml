@@ -3,12 +3,12 @@
   <url>
     <loc>https://mystormdesk.com/watch/</loc>
     <video:video>
-      <video:thumbnail_loc>https://mystormdesk.com/images/stormdesk-4131-tour-thumbnail.jpg</video:thumbnail_loc>
-      <video:title>Watch the StormDesk 4.13.1 tour</video:title>
-      <video:description>See the Home alert drawer, live rain, wind and lightning activity, desk customization, and integrated HookEcho radar in a 30-second StormDesk tour.</video:description>
-      <video:content_loc>https://mystormdesk.com/images/stormdesk-4131-promo.mp4</video:content_loc>
+      <video:thumbnail_loc>https://mystormdesk.com/images/stormdesk-4140-tour-thumbnail.jpg</video:thumbnail_loc>
+      <video:title>Watch the StormDesk 4.14.0 tour</video:title>
+      <video:description>Explore the ten-day Planner, station-adjusted highs and lows, Tempest hourly forecasts, Wall display and HookEcho radar in 30 seconds.</video:description>
+      <video:content_loc>https://mystormdesk.com/images/stormdesk-4140-promo.mp4</video:content_loc>
       <video:duration>30</video:duration>
-      <video:publication_date>2026-11-29T16:25:51Z</video:publication_date>
+      <video:publication_date>2026-12-21T23:50:00Z</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
     </video:video>
   </url>

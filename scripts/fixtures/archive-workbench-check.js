@@ -77,7 +77,11 @@ try {
  check(archiveRecoveries.length>=6&&archiveRecoveries.every(x=>x.to-x.from<=86400),'Week recovery splits into one-day requests');
  for(let i=1;i<archiveRecoveries.length;i++)check(archiveRecoveries[i].from===archiveRecoveries[i-1].to,'Recovery windows cover period without gaps');
  stage('calendar and printable report');
- const annual=await open(section(archive,'Seasonal calendar & printable reports'));
+ const annual=section(archive,'Seasonal calendar & printable reports');
+ const year=field(annual,'Year');
+ check(year.value===String(new Date().getFullYear()),'Report defaults to the current local year');
+ year.value='2024';year.dispatchEvent(new Event('input',{bubbles:true}));
+ await open(annual);
  await until(()=>$('archive-report').querySelector('tbody tr'),'annual report generated');
  check($('archive-report').querySelectorAll('button').length>0,'Calendar days are explorable');
  check(button(annual,'Print / save PDF'),'Print action exists without invoking browser print');
@@ -109,12 +113,11 @@ try {
  await until(()=>$('archive-report-summary'),'Report reloads after partial recovery');
  window.failRecoveryAt=0;
  stage('monthly summary');
- const chosenMonth=new Date().getMonth()+1;
- field(annual,'Month').value=String(chosenMonth);field(annual,'Month').dispatchEvent(new Event('input',{bubbles:true}));
+ field(annual,'Month').value='7';field(annual,'Month').dispatchEvent(new Event('input',{bubbles:true}));
  check(!$('archive-report-summary'),'Changing report period invalidates the printable report');
  button(annual,'Load calendar / report').click();await until(()=>$('archive-report-summary'),'monthly report');
- const monthPrefix=String(new Date().getFullYear())+'-'+String(chosenMonth).padStart(2,'0');
- check([...$('archive-report').querySelectorAll('tbody tr')].every(row=>row.firstElementChild.textContent.startsWith(monthPrefix)),'Monthly rows stay within selected month');
+ const monthlyRows=[...$('archive-report').querySelectorAll('tbody tr')];
+ check(monthlyRows.length===4&&monthlyRows.every(row=>row.firstElementChild.textContent.startsWith('2024-07-')),'Monthly rows include all July readings and exclude June');
  field(annual,'Month').value='0';button(annual,'Load calendar / report').click();await until(()=>$('archive-report-summary'),'annual report restored');
  stage('additional sensor history');
  const sensors=await open($('sensor-channels'));
