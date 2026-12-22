@@ -65,7 +65,10 @@ async function checkIdleWall() {
 
   // Advance only the idle deadline. Weather, the clock and request timeouts keep real time.
   const nativeTimeout = window.setTimeout, nativeClear = window.clearTimeout;
-  let now = performance.now(), pending;
+  // Keep exact millisecond deadlines as the fake clock crosses powers of two.
+  // A fractional start can leave a sub-nanosecond remainder at 2^21 ms and
+  // rearm the real timer outside this fixture's simulated deadline queue.
+  let now = Math.trunc(performance.now()), pending;
   try {
     performance.now = () => now;
     window.setTimeout = (callback, ms, ...args) => {
