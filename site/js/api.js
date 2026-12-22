@@ -293,6 +293,33 @@ export function siToDisplay(obs) {
   return obs;
 }
 
+// Desktop and Ingress inject a server URL. Ordinary LAN pages have only the binary's
+// version and use same-origin paths. A standalone Android or static site has neither host.
+export function hasLocalArchive() {
+  return window.__WD_SRV !== undefined || !!(window.__WD_VER && !window.__TAURI__);
+}
+
+// Share the short request cache between the boards and the Almanac during first sync.
+export async function archiveCoverage() {
+  try {
+    const data = await getJSON(`${window.__WD_SRV || ''}/history/coverage`);
+    return Number.isSafeInteger(data?.count) ? data : null;
+  } catch { return null; }
+}
+
+export function archiveStatus(coverage) {
+  if (!coverage) return 'Local archive status unavailable.';
+  if (coverage.backfill === 'running') return 'Syncing Tempest history…';
+  if (coverage.backfill === 'partial') {
+    if (coverage.lastError === 'authorization') return 'Tempest access denied. Check the station and token in Settings.';
+    if (coverage.lastError === 'storage') return 'Archive write failed. Check available disk space. StormDesk will retry.';
+    return 'Tempest sync paused. StormDesk will retry automatically.';
+  }
+  if (['done', 'complete'].includes(coverage.backfill)) return coverage.count
+    ? 'Tempest history synced.' : 'Tempest returned no observations for this station.';
+  return coverage.count ? 'Local archive.' : 'Waiting for the first station readings.';
+}
+
 // The same window of history for a station that has no cloud behind it: our own archive, which
 // is where every ingested report lands whatever brand sent it. Shaped like `deviceObs` so
 // `pro.js` reads one or the other without knowing which.

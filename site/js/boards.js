@@ -98,7 +98,9 @@ export async function refreshBoards() {
   const request = ++historyRequest;
   const context = stationContext();
   const current = () => request === historyRequest && context === stationContext();
-  if (!hasSource()) {
+  const station = settings();
+  const local = api.hasLocalArchive() || !!station.stationSource;
+  if (!hasSource() && !local) {
     clearSnapshot();
     note('data-history-status', 'Connect a weather station to explore measured history. Forecast analysis remains available below.');
     drawAnalysis();
@@ -107,11 +109,30 @@ export async function refreshBoards() {
   const end = Math.floor(Date.now() / 1000);
   const hours = historyHours;
   const mode = $('history-compare').value;
-  const range = (until) => window.__WD_SRV !== undefined || settings().stationSource
-    ? api.localObs(hours, null, until)
-    : api.deviceObs(settings().deviceId, until - hours * 3600, until);
+  const archive = until => api.localObs(hours, null, until);
+  const cloud = until => api.deviceObs(station.deviceId, until - hours * 3600, until);
+  let range = local ? archive : cloud, status = '';
   try {
-    const j = await range(end);
+    let j;
+    if (local) {
+      const fallback = !station.stationSource && configured() && /^\d+$/.test(station.deviceId);
+      try { j = await archive(end); }
+      catch (error) { if (!fallback) throw error; }
+      if (!current()) return;
+      if (!j?.obs?.length) {
+        const coverage = await api.archiveCoverage();
+        if (!current()) return;
+        // Empty windows may be intentional exclusions. Use the cloud only for an
+        // unavailable archive or a first sync, and compare like sources.
+        if (fallback && (!j || !coverage || coverage.count === 0)) {
+          range = cloud;
+          status = j ? api.archiveStatus(coverage) : 'Local archive unavailable.';
+        } else if (!coverage?.count || ['running', 'partial'].includes(coverage.backfill)) {
+          status = api.archiveStatus(coverage);
+        }
+      }
+    }
+    if (range === cloud) j = await cloud(end);
     if (!current()) return;
     history = (j.obs || []).filter(o => o[I.time] >= end - hours * 3600 && o[I.time] < end);
     comparison = [];
@@ -122,9 +143,13 @@ export async function refreshBoards() {
     note('data-history-status', `History unavailable: ${e.message}`);
     return;
   }
-  if (!history.length) { clearSnapshot(); note('data-history-status', 'No history returned for this device.'); return; }
+  if (!history.length) {
+    clearSnapshot();
+    note('data-history-status', status || 'No station readings in this period.');
+    return;
+  }
 
-  $('data-history-status').textContent = '';
+  $('data-history-status').textContent = local && range === cloud ? 'Showing Tempest cloud history. ' + status : status;
   filterBoards();
   drawTemp();
   drawRain();
@@ -394,6 +419,9 @@ function analysisRequest(name) {
 // re-init doesn't stack listeners.
 window.addEventListener('wd:section', (e) => { if (e.detail === 'data') refreshBoards().catch(() => {}); });
 window.addEventListener('wd:settings', syncBoardContext);
+window.addEventListener('wd:archive-progress', () => {
+  if ($('data').classList.contains('active')) refreshBoards();
+});
 
 export function initBoards() {
   every('boards', 3600, () => {

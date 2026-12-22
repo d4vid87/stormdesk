@@ -4,6 +4,19 @@
 
 The current release supersedes every earlier build. Older versions are deprecated and retained for rollback. Their original release notes appear below for reference.
 
+## [4.14.2] - 2026-12-21
+
+### Automatic Tempest history
+
+- Desktop and server hosts now sync by default when you connect a Tempest station. Existing connections start automatically on upgrade. An empty archive can fill even when the computer receives no local hub broadcasts.
+- StormDesk requests the latest day first, then works back one day at a time to station registration or your retention limit. It keeps existing observations and avoids counting rain and lightning twice when older five-minute summaries overlap new readings.
+- While the host runs, it checks for new readings about once a minute, revisits recent intervals for delayed uploads and catches up after downtime. Failed requests retry from the last successful batch.
+- Open **History → Almanac · all time** to check progress. History charts on the host and connected screens refresh as readings arrive. Phones and browsers can view the archive through the host’s dashboard.
+
+### Upgrade
+
+Back up each station and install 4.14.2 on the desktop or server that stores your history. Leave that host running during the first import. Updating a standalone mobile app or web page alone cannot start a local archive.
+
 ## [4.14.1] - 2026-12-21
 
 ### Plan the next ten days

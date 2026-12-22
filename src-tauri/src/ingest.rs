@@ -894,7 +894,7 @@ fn poll_lacrosse(state: &Arc<State>, token: &str, identity: &str) {
 ///
 /// ponytail: no Ecowitt `get_livedata_info` poller. Push covers every gateway they sell, and it
 /// costs the user nothing that their console isn't already configured to spend.
-fn retention_cutoff(now: i64, years: i64) -> i64 {
+pub(crate) fn retention_cutoff(now: i64, years: i64) -> i64 {
     now.saturating_sub(years.saturating_mul(365 * 86400))
 }
 

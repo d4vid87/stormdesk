@@ -797,7 +797,7 @@ fn not_modified(tag: &str, mime: &str) -> ResponseBox {
 /// the desktop window separately (`gui.rs`) — that window loads the site over Tauri's asset
 /// protocol and never touches this server.
 pub fn ver_script() -> String {
-    format!("window.__WD_VER='{}'", env!("CARGO_PKG_VERSION"))
+    format!("window.__WD_VER='{}';", env!("CARGO_PKG_VERSION"))
 }
 
 /// Where this page should send its own requests.
@@ -1335,7 +1335,12 @@ fn handle(state: &Arc<State>, mut req: Request) {
                         cleared && tx.commit().is_ok()
                     }).unwrap_or(false)
                 }).unwrap_or(false);
-                if ok { json("{\"ok\":true,\"backup\":\"/backup/station-replacement\"}".into()) }
+                if ok {
+                    // A cloud request for the old archive may still be in flight.
+                    state.archive_generation.fetch_add(1, Ordering::SeqCst);
+                    *state.backfill.lock().unwrap_or_else(|e| e.into_inner()) = "off";
+                    json("{\"ok\":true,\"backup\":\"/backup/station-replacement\"}".into())
+                }
                 else { Response::empty(500).boxed() }
             }
         }
@@ -1727,44 +1732,64 @@ pub fn start_air(state: Arc<State>) {
 }
 
 pub fn start_backfill(state: Arc<State>) {
+    use store::tempest::{self, Progress, Settings};
     std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_secs(30));
-        let mut previous = String::new();
+        let client = tempest::agent();
+        let settings = || Settings::read(&serde_json::from_str(&read_config(&state.cfg_path)).unwrap_or_default());
+        let phase = |value| *state.backfill.lock().unwrap_or_else(|e| e.into_inner()) = value;
+        let mut previous = None;
         let mut next_attempt = 0;
         loop {
-            std::thread::sleep(Duration::from_secs(5));
-            let cfg: serde_json::Value = serde_json::from_str(&read_config(&state.cfg_path)).unwrap_or_default();
-            let identity = station_fingerprint_value(&cfg);
-            if identity != previous {
-                previous = identity.clone(); next_attempt = 0;
-                *state.backfill.lock().unwrap_or_else(|e|e.into_inner()) = "off";
+            std::thread::sleep(Duration::from_secs(if next_attempt > now() { 5 } else { 1 }));
+            let current = (settings(), state.archive_generation.load(Ordering::SeqCst));
+            if previous.as_ref() != Some(&current) {
+                previous = Some(current);
+                next_attempt = 0;
+                phase("off");
             }
-            if !identity.starts_with("tempest:") || now() < next_attempt { continue; }
-            let token = cfg.pointer("/settings/token").and_then(|v|v.as_str()).unwrap_or("");
-            let device = cfg.pointer("/settings/deviceId").and_then(|v|v.as_str()).unwrap_or("");
-            if token.is_empty() || device.is_empty() { continue; }
-            let generation = state.archive_generation.load(Ordering::SeqCst);
+            let Some((Some(cfg), generation)) = previous.as_ref() else {
+                next_attempt = now() + 5;
+                continue;
+            };
+            if now() < next_attempt { continue; }
             let gate = || {
-                let guard = state.config_write.lock().unwrap_or_else(|e|e.into_inner());
-                if state.maintenance.load(Ordering::SeqCst) || state.archive_generation.load(Ordering::SeqCst) != generation || station_fingerprint(&state.cfg_path) != identity { None } else { Some(guard) }
+                let guard = state.config_write.lock().unwrap_or_else(|e| e.into_inner());
+                if state.maintenance.load(Ordering::SeqCst)
+                    || state.archive_generation.load(Ordering::SeqCst) != *generation
+                    || settings().as_ref() != Some(cfg) {
+                    None
+                } else {
+                    Some(guard)
+                }
             };
             let conn = {
                 let Some(_guard) = gate() else { continue; };
+                let identity = format!("tempest:{}", cfg.device);
                 let path = store::station_db_path_for(&state.data_dir, &identity);
-                let Ok(conn) = store::open(&path) else { continue; };
+                let Ok(conn) = store::open(&path) else {
+                    phase("partial");
+                    next_attempt = now() + 60;
+                    continue;
+                };
                 if !state.archive_accepts(&conn) { continue; }
                 conn
             };
-            if store::meta_get(&conn,"backfill_done").is_some() {
-                *state.backfill.lock().unwrap_or_else(|e|e.into_inner()) = "complete";
-                next_attempt = now()+60; continue;
+            if store::meta_get(&conn, "backfill_done").is_none() { phase("running"); }
+            let result = tempest::sync(&conn, cfg, now() as i64, gate, &client);
+            let Some(_guard) = gate() else { continue; };
+            match result {
+                Ok(Progress::Cancelled) => continue,
+                Ok(Progress::More) => phase("running"),
+                Ok(Progress::Current) => {
+                    phase("complete");
+                    next_attempt = now() + 60;
+                }
+                Err(error) => {
+                    store::meta_set(&conn, "backfill_error", error);
+                    phase("partial");
+                    next_attempt = now() + 300;
+                }
             }
-            *state.backfill.lock().unwrap_or_else(|e|e.into_inner()) = "running";
-            let complete = store::backfill_checked(&conn,token,device,gate);
-            if station_fingerprint(&state.cfg_path) == identity {
-                *state.backfill.lock().unwrap_or_else(|e|e.into_inner()) = if complete { "complete" } else { "partial" };
-            }
-            next_attempt = now()+300;
         }
     });
 }

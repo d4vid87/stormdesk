@@ -434,11 +434,17 @@ desktop jobs. Paste the token once per device.
 
 **The observation archive.** The desktop app stores readings for the selected station in SQLite. The original station retains `<app data>/stormdesk.db`; additional station identities use separate files under `<app data>/stations/`. Notes, exclusions, manual snow, extra channels, counters, and daily-summary caches belong to that station's database. On first run of v3 it imports the v2 JSONL log and then leaves those files alone forever as a backup.
 
-About thirty seconds after start it also **backfills from WeatherFlow**: it walks backwards from
-the oldest observation it holds, four days at a time, one request a second, until the station's own
-history runs out. A station that has been up for years gets years of records on the first evening,
-and the almanac says how much it has and whether it is still fetching. The walk is resumable — kill
-the app halfway and it picks up from where it stopped.
+With a Tempest token and device ID, the desktop or headless host **syncs directly with WeatherFlow**.
+An empty archive starts with the latest 24 hours, even if no hub broadcasts reach the computer.
+StormDesk requests older observations in one-day windows to retain minute resolution, working
+back to station registration or your retention limit. Empty days can occur during outages.
+History shows the observation count and sync status.
+
+While the host runs, it checks for new readings about once a minute, overlaps recent requests by
+15 minutes and revisits the last 24 hours every six hours for delayed uploads. Restarting resumes
+from the last successful request, including gaps while the computer was off. The host saves each
+batch and its progress together, keeps existing readings at matching timestamps and retries failed
+requests automatically. Keep the host running in the tray to continue collecting with the window closed.
 
 `Settings → More tools → Data & backups → Keep history for` sets how far back the archive goes: forever, which is the default,
 or 1, 2, 5 or 10 years. Anything older is deleted an hour after you save, a week at a time so an

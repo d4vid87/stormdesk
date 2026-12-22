@@ -21,6 +21,13 @@ localStorage.setItem('wd.liteHistory.v2', JSON.stringify({ context:${JSON.string
 ] }));
 window.fetch = async (url) => new Response(String(url).includes('sites.json') ? '[]' : '{}',
   { status:String(url).includes('sites.json') ? 200 : 503, headers:{ 'Content-Type':'application/json' } });
+if (location.search.includes('archive')) {
+  window.__WD_VER = 'test';
+  const saved = window.fetch;
+  window.fetch = async url => String(url).includes('/history/tuples?')
+    ? new Response(JSON.stringify({ obs: [[Math.floor(Date.now()/1000)-60,0,2,0,0,0,0,25]] }))
+    : saved(url);
+}
 if (location.search.includes('soak')) {
   setTimeout(() => { window.gc?.(); document.body.dataset.heapStart = performance.memory?.usedJSHeapSize || 0; }, 600000);
   setTimeout(() => { window.gc?.(); document.body.dataset.heapEnd = performance.memory?.usedJSHeapSize || 0; }, 3600000);
@@ -56,6 +63,9 @@ try {
   const dom = await capture('/lite/?page=history', ['--virtual-time-budget=5000']);
   assert.match(dom, /hourly samples/, 'History rendered after dynamic import');
   assert.match(dom, /70°F/, 'Saved sample is visible in the chosen unit system');
+  const archive = await capture('/lite/?page=history&archive=1', ['--virtual-time-budget=5000']);
+  assert.match(archive, /hourly samples · StormDesk archive/, 'LAN Lite opens the host archive without an explicit server URL');
+  assert.match(archive, /77°F/, 'archived SI temperatures are converted once');
   for (const agent of ['Mozilla/5.0 (Linux; Tizen 9.0) Family Hub', 'Mozilla/5.0 SMART-TV']) {
     const routed = await capture('/?page=history', ['--virtual-time-budget=5000', `--user-agent=${agent}`]);
     assert.match(routed, /<title>Stormdesk Lite<\/title>/, 'Appliance browser opens Lite before full boot');

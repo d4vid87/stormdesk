@@ -6,7 +6,7 @@
 
 [![StormDesk Planner showing eight readings, daily ranges and Tuesday’s hourly weather](docs/stormdesk-4140-weather.jpg)](https://app.mystormdesk.com/)
 
-*StormDesk 4.14.1 · Illustrated with demo readings. The [captioned tour](https://mystormdesk.com/watch/) uses AI-generated narration.*
+*StormDesk 4.14.2 · Illustrated with demo readings. The [captioned tour](https://mystormdesk.com/watch/) uses AI-generated narration.*
 
 ## Read the forecast
 
@@ -43,9 +43,15 @@ For example, if a model usually predicts tomorrow's high 2°F too low at your st
 
 A desktop or server host can collect supported station data and keep a local archive. Leave the host running and open the address in its window title on your other screens. New hosts give unpaired screens read-only access. Pair trusted editors and use `/public` for a guest view. Keep the server on a trusted network. See [access and sharing](docs/technical-reference.md#sharing-a-read-only-dashboard).
 
+### Automatic Tempest history
+
+Desktop and server hosts sync history by default once you connect a Tempest station. An empty archive starts with the latest day, then works backward to station registration or your chosen retention limit. You can follow progress under **History → Almanac · all time**.
+
+Leave the host running to check for readings about once a minute. After downtime, it catches up automatically. Phones and browsers can view the archive by opening the host’s dashboard. The standalone web app and Android app need a host for this feature.
+
 ## Install StormDesk
 
-Use the [current release](https://github.com/d4vid87/stormdesk/releases/latest). **4.14.1 supersedes every earlier build.** Older packages are deprecated and retained for rollback. Back up each station before upgrading. The web app updates separately from an installed collector.
+Use the [current release](https://github.com/d4vid87/stormdesk/releases/latest). **4.14.2 supersedes every earlier build.** Older packages are deprecated and retained for rollback. Back up each station before upgrading. The web app updates separately from an installed collector.
 
 | Device | Choose from Assets |
 | --- | --- |

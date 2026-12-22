@@ -16,7 +16,7 @@ function browserRows(context, since) {
 async function measuredRows(since, now) {
   let observations = [];
   let source = '';
-  if (window.__WD_SRV !== undefined) {
+  if (api.hasLocalArchive()) {
     try {
       observations = (await api.localObs(Math.ceil((now - since) / 3600))).obs || [];
       source = 'StormDesk archive';

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build release 4.14.1's narrated 30-second promo from real UI recordings.
+"""Build release 4.14.2's narrated 30-second promo from real UI recordings.
 
 Requires ffmpeg plus the optional media-tool environment (not app dependencies):
   uv run --with kokoro-onnx==0.6.1 --python 3.12 python scripts/build-release-promo.py

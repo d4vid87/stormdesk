@@ -716,114 +716,7 @@ pub fn replace_from_bundle(conn: &Connection, path: &Path) -> rusqlite::Result<(
     result
 }
 
-// --- Backfill: WeatherFlow keeps the station's whole history; we only have what we heard ---
-
-/// Walk backwards from the oldest observation we hold, four days at a time, until the station's
-/// own history runs out. Resumable: the cursor is in `meta`, and every insert is idempotent.
-///
-/// The token rides in the query string of every request here, so failures are reported by status
-/// code only — a formatted `ureq` error echoes the URL, and this goes to a log file.
-pub fn backfill_checked<G>(conn: &Connection, token: &str, device_id: &str, gate: impl Fn() -> Option<G>) -> bool {
-    if meta_get(conn, "backfill_done").is_some() || token.is_empty() || device_id.is_empty() {
-        return meta_get(conn, "backfill_done").is_some();
-    }
-    let chunk = 4 * 86_400;
-    let mut cursor: i64 = meta_get(conn, "backfill_cursor")
-        .and_then(|v| v.parse().ok())
-        .or_else(|| {
-            conn.query_row("SELECT MIN(ts) FROM obs", [], |r| {
-                r.get::<_, Option<i64>>(0)
-            })
-            .ok()
-            .flatten()
-        })
-        .unwrap_or(0);
-    if cursor == 0 {
-        return false; // nothing heard yet — no idea where the station's history ends
-    }
-    let mut empty = 0;
-    let mut retries = 0;
-    while empty < 3 {
-        if gate().is_none() { return false; }
-        let start = cursor - chunk;
-        let url = format!(
-            "https://swd.weatherflow.com/swd/rest/observations/device/{device_id}?token={token}&time_start={start}&time_end={cursor}"
-        );
-        let body = match ureq::get(&url)
-            .timeout(std::time::Duration::from_secs(30))
-            .call()
-        {
-            Ok(r) => r.into_string().unwrap_or_default(),
-            Err(ureq::Error::Status(code, _)) => {
-                if (code == 429 || code >= 500) && retries < 5 {
-                    retries += 1;
-                    eprintln!(
-                        "stormdesk: backfill paused on HTTP {code}, retrying in 60s ({retries}/5)"
-                    );
-                    std::thread::sleep(std::time::Duration::from_secs(60));
-                    continue;
-                }
-                eprintln!("stormdesk: backfill stopped on HTTP {code}");
-                meta_set(
-                    conn,
-                    "backfill_error",
-                    if code == 401 || code == 403 {
-                        "authorization"
-                    } else {
-                        "upstream"
-                    },
-                );
-                return false;
-            }
-            Err(_) if retries < 5 => {
-                retries += 1;
-                eprintln!("stormdesk: backfill paused (network), retrying in 60s ({retries}/5)");
-                std::thread::sleep(std::time::Duration::from_secs(60));
-                continue;
-            }
-            Err(_) => {
-                eprintln!(
-                    "stormdesk: backfill paused after 5 retries; the same window will resume later"
-                );
-                meta_set(conn, "backfill_error", "network");
-                return false;
-            }
-        };
-        let rows: Vec<Vec<Option<f64>>> = serde_json::from_str::<serde_json::Value>(&body)
-            .ok()
-            .and_then(|v| v.get("obs").cloned())
-            .and_then(|o| o.as_array().cloned())
-            .unwrap_or_default()
-            .iter()
-            .map(|o| {
-                o.as_array()
-                    .map(|a| a.iter().map(|x| x.as_f64()).collect())
-                    .unwrap_or_default()
-            })
-            .collect();
-        let Some(guard) = gate() else { return false; };
-        let mut added = 0;
-        for o in &rows {
-            if insert(conn, o, SRC_BACKFILL) {
-                added += 1;
-            }
-        }
-        eprintln!(
-            "stormdesk: backfill {start}..{cursor} — {} rows, {added} new",
-            rows.len()
-        );
-        empty = if rows.is_empty() { empty + 1 } else { 0 };
-        cursor = start;
-        meta_set(conn, "backfill_cursor", &cursor.to_string());
-        meta_set(conn, "backfill_error", "");
-        drop(guard);
-        std::thread::sleep(std::time::Duration::from_secs(1));
-    }
-    let Some(_guard) = gate() else { return false; };
-    meta_set(conn, "backfill_done", "1");
-    eprintln!("stormdesk: backfill complete");
-    true
-}
+pub mod tempest;
 
 // ponytail: one check, on the two things here that can be silently wrong — an insert that
 // silently drops a field, and a day boundary that puts yesterday's high on the wrong row.
@@ -925,15 +818,6 @@ mod tests {
     }
 
     /// The cache key for /history/daily: no COUNT(*), and it still moves when the archive does.
-    #[test]
-    fn cancelled_backfill_never_requests_or_writes() {
-        let c=open(Path::new(":memory:")).unwrap();
-        insert(&c,&obs(1000,20.0,0.0),SRC_UDP);
-        assert!(!backfill_checked(&c,"token","7",|| None::<()>));
-        assert_eq!(stamp(&c),(1000,1000));
-        assert!(meta_get(&c,"backfill_cursor").is_none());
-    }
-
     #[test]
     fn stamp_is_the_range_not_a_count() {
         let conn = open(std::path::Path::new(":memory:")).unwrap();

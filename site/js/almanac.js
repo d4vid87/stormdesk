@@ -1,17 +1,14 @@
 // 04b Almanac — all-time records, this day last year, month by month.
 //
-// Source is the desktop app's own observation log (`/history/daily`), not the Tempest REST API:
-// the REST history is capped and paged, and the point of the log is to keep going once it ends.
-// Nothing here backfills — the archive starts the day the app was first run, and the panel says
-// so rather than pretending the record is older than it is.
-import { settings, coords, U, num, every, expires, msToWind } from './app.js';
+// The host combines live measurements and imported Tempest history. Only daily
+// summaries cross the wire here, regardless of the size of the raw archive.
+import { settings, coords, U, num, every, msToWind } from './app.js';
 import { chart } from './charts.js';
 import { openDetail } from './detail.js';
-import { normals, normalFor, monthlyPrecipArchive, stationContext } from './api.js';
+import { normals, normalFor, monthlyPrecipArchive, stationContext, hasLocalArchive, archiveCoverage, archiveStatus } from './api.js';
 import { dailyHistory } from './history-daily.js';
 
 const $ = (id) => document.getElementById(id);
-const SRV = window.__WD_SRV || '';
 
 // The log is SI, exactly as the hub broadcast it — the same conversion deviceObs() does, in the
 // one place the almanac needs it.
@@ -28,15 +25,21 @@ export function toDisplay(row) {
   };
 }
 
-let days = [];
+let days = [], coverage = null, request = 0, nextCheck = Infinity;
+const archiveContext = () => JSON.stringify([stationContext(), settings().units, settings().windUnit]);
+let loadedContext = null;
 
 async function load() {
   return (await dailyHistory()).map(toDisplay);
 }
 
 const note = (msg) => {
+  days = [];
   $('almanac').innerHTML = `<div class="muted">${msg}</div>`;
   $('board-monthly').textContent = 'Month by month';
+  $('ex-summary').textContent = '';
+  chart($('c-monthly'), [], { label: 'Rain by month' });
+  chart($('c-explore'), [], { label: 'Archive' });
 };
 
 // Widest value of a column, and the day it happened on.
@@ -52,21 +55,26 @@ export function extreme(rows, key, cmp) {
 const pretty = (day) => new Date(`${day}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 
 export async function refreshAlmanac() {
-  const context = JSON.stringify([stationContext(), settings().units, settings().windUnit]);
-  const current = () => context === JSON.stringify([stationContext(), settings().units, settings().windUnit]);
+  const context = archiveContext(), id = ++request;
+  loadedContext = context;
+  const current = () => id === request && context === archiveContext();
+  nextCheck = Infinity;
   try {
-    const [records, sourceCoverage] = await Promise.all([load(), loadCoverage()]);
+    const [records, sourceCoverage] = await Promise.all([load(), archiveCoverage()]);
     if (!current()) return;
     days = records; coverage = sourceCoverage;
   } catch (error) {
     if (!current() || error.name === 'AbortError') return;
-    // Browser and Android installs have no log server; say which app has the archive rather
-    // than leaving an empty card.
-    note('Records come from the desktop app’s observation log — open StormDesk on the machine with the hub.');
+    coverage = null;
+    note(hasLocalArchive() ? 'Local archive unavailable. StormDesk will retry.'
+      : 'Open StormDesk on the desktop or server that stores your station history.');
     return;
+  } finally {
+    if (current()) nextCheck = Date.now() + pollDelay();
   }
   if (!days.length) {
-    note('Collecting. Records appear after the first full day of observations.');
+    note(coverage?.count && !['running', 'partial'].includes(coverage.backfill)
+      ? 'No usable daily records in the local archive.' : archiveStatus(coverage));
     return;
   }
 
@@ -101,23 +109,28 @@ export async function refreshAlmanac() {
   drawExplore();
 }
 
-// The archive can reach back further than the app has been running — see the backfill in the
-// desktop server. Saying which is the difference between "we have one week" and "we have eight
-// years and are still fetching".
-let coverage = null;
-async function loadCoverage() {
-  try {
-    const r = await fetch(`${SRV}/history/coverage`, { signal: expires(5000) });
-    return r.ok ? await r.json() : null;
-  } catch { return null; }
-}
-
 function coverageNote() {
   if (!coverage) return '';
-  const state = coverage.backfill === 'running'
-    ? 'still fetching older observations from WeatherFlow'
-    : ['done', 'complete'].includes(coverage.backfill) ? 'backfilled from WeatherFlow' : 'from this app only';
-  return `<div><span>Archive</span><span class="muted">${num(coverage.count)} observations · ${state}</span></div>`;
+  return `<div><span>Archive</span><span class="muted">${num(coverage.count)} observations · ${archiveStatus(coverage)}</span></div>`;
+}
+
+// Check for the first batch promptly. Once records exist, avoid rebuilding years of
+// daily aggregates on every backfill batch, or redrawing charts for unchanged data.
+function pollDelay() {
+  if (!coverage?.count) return 30_000;
+  return ['running', 'partial'].includes(coverage.backfill) ? 120_000 : 300_000;
+}
+
+async function checkProgress() {
+  if (Date.now() < nextCheck || !hasLocalArchive() || !$('data').classList.contains('active')) return;
+  const context = archiveContext(), id = request;
+  const latest = await archiveCoverage();
+  if (context !== archiveContext() || id !== request || !$('data').classList.contains('active')) return;
+  nextCheck = Date.now() + pollDelay();
+  if (!latest || (coverage && ['first', 'last', 'count', 'backfill', 'lastError', 'stationFingerprint']
+    .every(key => latest[key] === coverage[key]))) return;
+  window.dispatchEvent(new CustomEvent('wd:archive-progress'));
+  await refreshAlmanac();
 }
 
 // Rain by month, because it is the number a year of logging actually answers.
@@ -258,10 +271,21 @@ export async function monthlyPrecipNormal(date) {
   return result;
 }
 
+// Invalidate the old station immediately. The host may still be saving the new
+// selection, so wait for its acknowledgement or the next coverage check to read.
+window.addEventListener('wd:settings', () => {
+  if (!loadedContext || loadedContext === archiveContext()) return;
+  ++request;
+  loadedContext = coverage = null;
+  nextCheck = 0;
+  note('Waiting for station history…');
+});
+window.addEventListener('wd:host-config', () => { if (nextCheck === 0) checkProgress(); });
 window.addEventListener('wd:section', (e) => { if (e.detail === 'data') refreshAlmanac(); });
 
 export function initAlmanac() {
   $('btn-explore').onclick = drawExplore;
+  every('archive-progress', 30, checkProgress);
   every('almanac', 3600, () => {
     if ($('data').classList.contains('active')) refreshAlmanac();
   });
