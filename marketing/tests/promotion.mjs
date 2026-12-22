@@ -57,9 +57,9 @@ try {
   assert.ok((await card.text()).includes(guide.title));
   const link = await invoke('/updates/latest?from=card', { slug: guide.id, day: '2026-11-29' });
   assert.equal(link.headers.get('location'), `${guide.url}?from=card`);
-  const release = { slug: tour.id, day: '2026-11-30', format: 'release', title: 'StormDesk 4.14.1' };
+  const release = { slug: tour.id, day: '2026-11-30', format: 'release', title: 'StormDesk 4.14.2' };
   const releaseCard = await invoke('/updates/latest.svg', release);
-  assert.match(await releaseCard.text(), /StormDesk 4[.]14[.]1/);
+  assert.match(await releaseCard.text(), /StormDesk 4[.]14[.]2/);
   const releaseLink = await invoke('/updates/latest?from=card', release);
   assert.equal(releaseLink.headers.get('location'), `${site}/updates/?from=card&edition=release`);
   const badRelease = await invoke('/updates/latest', { ...release, title: '<script>' });

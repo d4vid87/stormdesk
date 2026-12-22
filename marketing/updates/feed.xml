@@ -7,9 +7,23 @@
     <language>en</language>
     <atom:link href="https://mystormdesk.com/updates/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>StormDesk 4.14.2</title>
+      <description>Automatic Tempest history sync is on by default for desktop and server hosts. An empty archive fills without local hub broadcasts and catches up after downtime.</description>
+      <link>https://mystormdesk.com/releases#v4-14-2</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-release-4-14-2</guid>
+      <pubDate>Tue, 22 Dec 2026 01:44:47 GMT</pubDate>
+    </item>
+    <item>
+      <title>Watch the StormDesk 4.14.2 tour</title>
+      <description>Explore the ten-day Planner, station-adjusted highs and lows, Tempest hourly forecasts, Wall display and HookEcho radar in 30 seconds.</description>
+      <link>https://mystormdesk.com/watch/</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-tour-4-14-2</guid>
+      <pubDate>Tue, 22 Dec 2026 01:44:47 GMT</pubDate>
+    </item>
+    <item>
       <title>StormDesk 4.14.1</title>
       <description>Planner is the default with station-adjusted daily highs and lows, Tempest hourly forecasts and automatic Wall display after five idle minutes.</description>
-      <link>https://mystormdesk.com/releases</link>
+      <link>https://mystormdesk.com/releases#v4-14-1</link>
       <guid isPermaLink="false">urn:stormdesk:stormdesk-release-4-14-1</guid>
       <pubDate>Mon, 21 Dec 2026 23:50:00 GMT</pubDate>
     </item>
