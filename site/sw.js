@@ -1,6 +1,6 @@
 // Shell cache only. There is no precache list on purpose: this app has no bundler and twenty
 // unversioned modules, so a hand-written manifest would rot the first time one was renamed.
-// Everything is cached as it is fetched, and the network still wins whenever it answers.
+// Revalidate code and markup on each fetch, keeping usable assets through rollout failures.
 const VER = new URL(self.location).searchParams.get('v') || 'dev';
 const CACHE = `wd-shell-${VER}-public-assets`;
 
@@ -8,6 +8,10 @@ const CACHE = `wd-shell-${VER}-public-assets`;
 // /history streams CSV, /config carries the token, and a stale copy of any of them is a bug.
 const API = /^\/(api|events|config|config-public|udp|history|history\.csv|diag|health|ingest|alerts|ha|discover|backup(?:\.db|\.wdbak)|restore|archive|environment|proxy|pair)(\/|$|\?)/;
 const SHELL_DESTINATIONS = new Set(['document', 'script', 'style', 'image', 'font', 'manifest', 'worker']);
+
+function isHtml(response) {
+  return /^\s*text\/html\s*(?:;|$)/i.test(response.headers.get('Content-Type') || '');
+}
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -36,6 +40,10 @@ self.addEventListener('fetch', (e) => {
       // Revalidate the HTTP cache too: a fresh browser cache entry can otherwise
       // keep old modules alive even though this worker is network-first.
       const res = await fetch(req, { cache: 'no-cache' });
+      if ((dest === 'script' || dest === 'style') &&
+          (res.status === 404 || (res.status >= 500 && res.status < 600) || (res.ok && isHtml(res)))) {
+        return hit?.ok && !isHtml(hit) ? hit : res;
+      }
       if (cache && res.ok && !/\b(?:private|no-store)\b/i.test(res.headers.get('Cache-Control') || '')) {
         e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       }

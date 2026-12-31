@@ -37,7 +37,8 @@ function harness() {
     console, performance, location: { search: '' }, innerHeight: 900, queueMicrotask,
     document: { hidden: false, getElementById: node, createElement: () => node('created-' + nodes.size), addEventListener: listen,
       querySelector: () => null, querySelectorAll: () => [], documentElement: {}, activeElement: null },
-    window: { devicePixelRatio: 1, __WD_SRV: '', addEventListener: listen },
+    CustomEvent: class { constructor(type, { detail } = {}) { this.type = type; this.detail = detail; } },
+    window: { devicePixelRatio: 1, __WD_SRV: '', addEventListener: listen, dispatchEvent: e => emit(e.type, e.detail) },
     getComputedStyle: () => ({ getPropertyValue: () => '' }), requestAnimationFrame: fn => { fn(); return 1; },
     settings: () => settings, coords: () => ({ lat: settings.lat, lon: settings.lon }),
     cacheContext: kind => JSON.stringify([kind, settings.stationId, settings.lat, settings.lon, settings.units, settings.windUnit]),
@@ -65,7 +66,8 @@ assert.equal(canvas._wdAccessible.rows.length, 0);
 assert.equal(canvas._wdPrepared.high, -Infinity);
 assert.equal(canvas.getAttribute('aria-label'), 'Temperature: no data');
 assert.equal(canvas._wdAccessible.live.textContent, 'No chart data available.');
-const requests = [];
+const requests = [], stationSamples = [];
+boards.context.window.addEventListener('wd:station-history', e => stationSamples.push(e.detail.rows[0]?.[I.temp]));
 boards.context.api.localObs = () => { const request = deferred(); requests.push(request); return request.promise; };
 const oldHistory = boards.context.refreshBoards();
 boards.change({ stationId: 'B' }); boards.emit('wd:settings');
@@ -73,6 +75,7 @@ const newHistory = boards.context.refreshBoards();
 requests[1].resolve({ obs: [observation(20)] }); await newHistory;
 requests[0].resolve({ obs: [observation(99)] }); await oldHistory;
 assert.equal(canvas._wdPrepared.high, 20, 'late old-station history cannot repaint the current board');
+assert.deepEqual(stationSamples, [20], 'only current station history reaches the station screen');
 boards.change({ stationId: 'C' }); boards.emit('wd:settings');
 assert.equal(canvas._wdAccessible.rows.length, 0, 'switch clears samples before the replacement request finishes');
 const failedHistory = boards.context.refreshBoards(); requests[2].reject(Error('offline')); await failedHistory;

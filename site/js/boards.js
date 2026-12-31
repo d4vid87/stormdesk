@@ -135,6 +135,7 @@ export async function refreshBoards() {
     if (range === cloud) j = await cloud(end);
     if (!current()) return;
     history = (j.obs || []).filter(o => o[I.time] >= end - hours * 3600 && o[I.time] < end);
+    window.dispatchEvent(new CustomEvent('wd:station-history', { detail: { rows: history, hours } }));
     comparison = [];
     $('history-comparison-status').textContent = '';
   } catch (e) {

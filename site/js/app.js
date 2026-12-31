@@ -106,7 +106,7 @@ const DEFAULTS = {
 
 // New installations use the defaults; existing screens keep their saved choices.
 const SETTINGS_KEY = window.__WD_PUBLIC ? 'wd.publicSettings' : 'wd.settings';
-const FIRST_RUN = localStorage.getItem(SETTINGS_KEY) == null;
+export const FIRST_RUN = localStorage.getItem(SETTINGS_KEY) == null;
 let _settings = load(SETTINGS_KEY, { ...DEFAULTS, palette: FIRST_RUN ? 'graphite' : '' });
 // A new session always opens on the forecast, including upgrades from radar-first versions.
 _settings.deskRadar = false;
@@ -183,7 +183,8 @@ if (location.search.includes('selftest')) {
   console.assert(/1:05/.test(timeStr(noon, { clock24: '12' })), 'app: 12-hour clock reads 1:05');
 }
 
-export const configured = () => !!(_settings.token && _settings.stationId);
+export const configured = () => (!_settings.stationSource || _settings.stationSource === 'tempest')
+  && !!(_settings.token && _settings.stationId);
 
 // Whether there is a station behind this dashboard at all — a Tempest with a token, or any other
 // brand reporting into the LAN server. `configured()` still means "Tempest REST is usable" and
@@ -566,23 +567,26 @@ export function every(name, seconds, fn) {
 }
 
 // Closed details and off-screen charts do not need their own network refresh.
-export function everyVisible(name, seconds, element, fn) {
+export function everyVisible(name, seconds, element, fn, ...additional) {
+  const targets = [element, ...additional].filter(Boolean);
   let last = -Infinity;
   const run = async () => {
-    if (!element || !element.getClientRects().length) return;
-    const rect = element.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > innerHeight) return;
+    if (!targets.some(target => {
+      if (!target.getClientRects().length) return false;
+      const rect = target.getBoundingClientRect();
+      return rect.bottom >= 0 && rect.top <= innerHeight;
+    })) return;
     if (Date.now() - last < paceFor(name, seconds) * 1000) return;
     last = Date.now();
     await fn();
   };
   every(name, seconds, run);
-  if (element && 'IntersectionObserver' in window) {
+  if (targets.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) jobs.get(name)?.run();
     });
     jobs.get(name).observer = observer;
-    observer.observe(element);
+    for (const target of targets) observer.observe(target);
   }
 }
 
@@ -732,8 +736,17 @@ export function initNav() {
   document.querySelectorAll('[data-view]').forEach((button) => {
     button.onclick = () => show(button.dataset.view);
   });
-  show(location.hash.slice(1) || 'desk');
+  const section = () => {
+    const id = location.hash.slice(1);
+    return document.getElementById(id)?.matches('section.page') ? id : 'desk';
+  };
+  show(section());
+  window.addEventListener('hashchange', () => {
+    const id = section();
+    if (!document.getElementById(id)?.classList.contains('active')) show(id);
+  });
   applyTabs();
+  return show;
 }
 
 // Desk has no checkbox in the drawer, so it can never be hidden — that is the guard against

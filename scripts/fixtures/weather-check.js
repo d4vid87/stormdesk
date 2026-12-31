@@ -203,7 +203,23 @@ async function checkWallDisplay(observation, warning) {
 }
 
 try {
+  // An upgraded screen first opens the Classic station layout. Follow
+  // the actual All tools route before exercising the original dashboard.
+  let panel;
+  for (let attempt = 0; attempt < 35; attempt++) {
+    await wait();
+    panel = $('station').querySelector('div')?.shadowRoot;
+    if (panel?.querySelector('.forecast-status')?.textContent.includes('Update delayed')
+      && !panel.querySelector('.station').hidden) break;
+  }
+  check($('station').classList.contains('active') && panel?.querySelector('[name=deskLayout]')?.value === 'classic',
+    'An existing uncustomized screen starts with Classic');
+  check(panel.querySelector('.forecast-status').textContent.includes('Update delayed'),
+    'Station view labels a saved forecast while the network is pending');
+  panel.querySelector('[data-action=exit]').click();
   await wait();
+  check($('desk').classList.contains('active') && localStorage.getItem('stormdesk.home') === 'desk',
+    'All tools opens the original dashboard and remembers this screen');
   check(!notifHistory().some(n => /High wind|Frost expected|Snow \/ ice/.test(n.title)), 'Saved weather does not trigger fresh warnings');
   check(forecast()?._cached, 'Saved forecast paints while network is pending');
   check($('hero-live').textContent.includes('Saved data'), 'Saved weather is labelled');

@@ -52,13 +52,13 @@ export async function refreshSignals() {
     ...s.nearbyStations.map((id) => ({ id, type: 'wf' })),
     ...s.nearbyMetar.map((m) => ({ id: m.id, type: 'metar', name: m.name })),
   ];
-  const mine = await api.stationObs().then((j) => j.obs?.[0]).catch(() => null);
   if (!entries.length) {
     const empty = '<div class="muted">No nearby sensors. Set a radius in Settings, or add a public station ID from tempestwx.com/map.</div>';
     for (const el of [$('signals-table'), $('nearby-table')]) if (el) el.innerHTML = empty;
     if ($('nearby-ltg')) $('nearby-ltg').textContent = '';
     return;
   }
+  const mine = configured() ? await api.stationObs().then((j) => j.obs?.[0]).catch(() => null) : null;
   const rows = await Promise.all(entries.map(async (en) => {
     try {
       const j = en.type === 'metar' ? await api.metarObs(en.id) : await api.stationObs(en.id);

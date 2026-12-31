@@ -934,6 +934,15 @@
 <link rel="stylesheet" href="welcome.css?v=cards-20260926">
 <link rel="stylesheet" href="wall-display.css">
 <link rel="stylesheet" href="planner.css">
+<style>
+  html body.station-open { display:flex!important; flex-direction:column; }
+  html body.station-open > header, body.station-open #pair-viewer { display:none!important; }
+  html body.station-open > main { width:100%; height:100%; padding:0; margin:0; max-width:none; }
+  html body.station-open #station.page.active { display:block; padding:0; margin:0; width:100%; }
+  #station-open { min-height:44px; padding:6px 12px; font-weight:600; color:var(--text);
+    font-size:14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  #station-open:is(:hover,:focus-visible) { color:var(--accent); border-color:currentColor; }
+</style>
 </head>
 <body>
 <header>
@@ -1034,6 +1043,9 @@
   </div>
 </div>
 
+  <section id="station" class="page" aria-label="Station dashboard">
+    <button type="button" data-view="desk">All tools</button>
+  </section>
   <section class="page desk-expanded" id="desk">
     <div id="hero-alerts" role="region" aria-label="Weather alerts" hidden>
       <span class="home-alert-icon" aria-hidden="true">⚠</span>

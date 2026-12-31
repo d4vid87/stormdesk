@@ -114,7 +114,8 @@ export async function refreshDesk() {
     }
   } catch (e) {
     if (!valid()) return;
-    if (!toldFcFail) { toldFcFail = true; notify({ title: 'Forecast failed', body: e.message }); }
+    // During setup the wizard reports the error and handles retry itself.
+    if (!toldFcFail && !document.getElementById('wizard')?.open) { toldFcFail = true; notify({ title: 'Forecast failed', body: e.message }); }
     throw e;
   }
   (window.__WD_TIMINGS ||= {}).forecastRefreshMs = Math.round(performance.now() - timingStarted);

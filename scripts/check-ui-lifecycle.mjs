@@ -62,19 +62,24 @@ const element = id => {
   return nodes.get(id);
 };
 let clockSettings = { clock24: '12' };
+let stationTicks = 0;
 const clock = vm.createContext({
+  Event, window: new EventTarget(),
   wallEnabled: () => false,
   settings: () => clockSettings, $: element, document: { getElementById: element }, every: (_, seconds, fn) => { assert.equal(seconds, 1); tick = fn; },
   Date: class extends Date { constructor() { super(now); } },
   Intl: { DateTimeFormat: function (...args) { constructors++; return new Intl.DateTimeFormat(...args); } },
 });
 vm.runInContext(setText + part(pro, 'export function registerClock(', 'export function initPro('), clock);
+clock.window.addEventListener('wd:station-minute', () => stationTicks++);
 clock.registerClock();
 for (let i = 0; i < 60; i++) { tick(); now += 1000; }
+assert.equal(stationTicks, 1, 'station screen refreshes once in the first minute');
 assert.equal(constructors, 3, 'one formatter set per minute, not per second');
 assert.equal(writes, 62, 'date and zone each update once; seconds still tick');
 assert.equal(element('clock-time').textContent, new Date(now - 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }));
 tick(); assert.equal(constructors, 6, 'refresh cached device locale/timezone at the next minute');
+assert.equal(stationTicks, 2, 'station screen refreshes at the minute boundary');
 clockSettings = { clock24: '24' }; clock.registerClock(); tick();
 assert.equal(element('clock-time').textContent, new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }), 'clock preference changes immediately');
 const beforeWrites = writes, started = performance.now();

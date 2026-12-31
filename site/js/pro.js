@@ -604,6 +604,7 @@ const uvWord = (v) => (v == null ? 'Reading unavailable' : v >= 11 ? 'Extreme' :
 // ---------- data plumbing ----------
 
 async function loadHistory() {
+  const context = cacheContext('forecast'), revision = api.stationContext();
   const s = settings();
   const end = Math.floor(Date.now() / 1000);
   try {
@@ -615,8 +616,9 @@ async function loadHistory() {
     // send a Davis owner to WeatherFlow for history and every row would come back empty.
     if (s.stationSource) j = await api.localObs(3);
     else if (s.deviceId && /^\d+$/.test(s.deviceId)) j = await api.deviceObs(s.deviceId, end - 3 * 3600, end);
-    if (!j) return;
+    if (!j || revision !== api.stationContext() || context !== cacheContext('forecast')) return;
     history = j.obs || [];
+    window.dispatchEvent(new CustomEvent('wd:station-history', { detail: { rows: history, hours: 3 } }));
     renderStatus();
   } catch { /* trends fall back to '--' */ }
 }
@@ -870,6 +872,7 @@ export function registerClock() {
     // Refresh once a minute so device locale/timezone changes still appear on a running kiosk.
     if (minute !== nextMinute) {
       minute = nextMinute;
+      window.dispatchEvent(new Event('wd:station-minute'));
       const h12 = settings().clock24 === 'auto' || !settings().clock24 ? {} : { hour12: settings().clock24 === '12' };
       timeFormat = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit', second: '2-digit', ...h12 });
       dateFormat = new Intl.DateTimeFormat([], { weekday: 'long', month: 'long', day: 'numeric' });

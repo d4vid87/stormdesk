@@ -304,6 +304,6 @@ window.addEventListener('wd:obs', (e) => { if (!e.detail?._cached) scoreForecast
 
 export function initIntel() {
   every('intel-brief', 60, briefTick);
-  everyVisible('intel-models', 900, $('observatory-forecast'), refreshModels);
+  everyVisible('intel-models', 900, $('observatory-forecast'), refreshModels, $('station'));
   every('intel-nowcast', 600, refreshNowcast);
 }
