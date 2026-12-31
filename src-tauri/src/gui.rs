@@ -66,7 +66,9 @@ async fn speak_text(text: String) -> Result<(), String> {
                 command
             };
             // Both host speech engines need their system libraries, including libpulse.
-            command.env_remove("LD_LIBRARY_PATH").env_remove("LD_PRELOAD");
+            if natural || std::env::var_os("APPIMAGE").is_some() {
+                command.env_remove("LD_LIBRARY_PATH").env_remove("LD_PRELOAD");
+            }
             let mut child = command
                 .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped())
                 .spawn().map_err(|e| if e.kind() == std::io::ErrorKind::NotFound {

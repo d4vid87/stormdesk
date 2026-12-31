@@ -44,14 +44,12 @@ def main():
         print(f"Invalid AppDir: {sys.argv[1]!r}", file=sys.stderr)
         return 2
 
-    missing = PLUGINS | {SCANNER}
-    for directory, _, files in os.walk(root, followlinks=False):
-        folder = Path(directory)
-        for name in missing.intersection(files):
-            if name != SCANNER and folder.name != "gstreamer-1.0":
-                continue
-            if valid(folder / name, root):
-                missing.remove(name)
+    # These must match the paths selected at AppImage startup in main.rs.
+    audio = root / "usr/lib/stormdesk"
+    plugins = audio / "gstreamer-1.0"
+    missing = {name for name in PLUGINS if not valid(plugins / name, root)}
+    if not valid(audio / SCANNER, root):
+        missing.add(SCANNER)
 
     for name in sorted(missing):
         print(f"Missing or invalid bundled component: {name}", file=sys.stderr)

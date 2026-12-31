@@ -24,10 +24,10 @@ const scannerBody = '#!/bin/sh\ntouch "$AUDIO_MARKER"\n';
 
 function fixture(name) {
   const root = join(temporary, name);
-  const folder = join(root, 'usr/lib/x86_64-linux-gnu/gstreamer-1.0');
-  const executable = join(root, 'usr/libexec', scanner);
+  const audio = join(root, 'usr/lib/stormdesk');
+  const folder = join(audio, 'gstreamer-1.0');
+  const executable = join(audio, scanner);
   mkdirSync(folder, { recursive: true });
-  mkdirSync(join(root, 'usr/libexec'));
   for (const plugin of plugins) writeFileSync(join(folder, plugin), plugin);
   writeFileSync(executable, scannerBody);
   chmodSync(executable, 0o755);
@@ -65,6 +65,18 @@ try {
   renameSync(internal.file, join(internal.root, 'target'));
   symlinkSync(join(internal.root, 'target'), internal.file);
   check([internal.root]);
+
+  // A second complete directory elsewhere cannot satisfy the app's runtime paths.
+  const otherPlugins = fixture('other-plugins');
+  const multiarch = join(otherPlugins.root, 'usr/lib/x86_64-linux-gnu');
+  mkdirSync(multiarch);
+  renameSync(otherPlugins.folder, join(multiarch, 'gstreamer-1.0'));
+  check([otherPlugins.root], plugins[0]);
+  const otherScanner = fixture('other-scanner');
+  const libexec = join(otherScanner.root, 'usr/libexec');
+  mkdirSync(libexec);
+  renameSync(otherScanner.executable, join(libexec, scanner));
+  check([otherScanner.root], scanner);
 
   const missingScanner = fixture('missing-scanner');
   unlinkSync(missingScanner.executable);
