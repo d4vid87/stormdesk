@@ -42,6 +42,8 @@ async function render(rows = [night], input = fc) {
 }
 assert.deepEqual(await render([night, day]), ['NWS 39° · ECMWF 40° (-1)', 'NWS 68° · ECMWF 66° (+2)'],
   'A 13-hour autumn night and the following day each exclude adjacent values and ignore daily extrema');
+assert.deepEqual(await render([{ ...night, temperature: 0, temperatureUnit: 'C' }]),
+  ['NWS 32° · ECMWF 40° (-8)'], 'An official overnight temperature of 0°C converts to 32°F');
 const hourly = fc.forecast.hourly;
 const withHours = hours => ({ ...fc, forecast: { ...fc.forecast, hourly: hours } });
 assert.deepEqual(await render([night], withHours(hourly.toReversed())), ['NWS 39° · ECMWF 40° (-1)']);
