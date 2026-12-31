@@ -13,6 +13,10 @@ The current release supersedes every earlier build. Older versions are deprecate
 - Use **All tools** for Planner, settings, places, archives, station switching and the original radar workspace. Choose **Station view** to return. Existing display customizations and pinned wall screens are preserved.
 - Station view uses the existing host and weather providers. A selected non-Tempest source takes precedence over previously saved Tempest fields. Installed web screens can fall back to cached scripts and styles when an update temporarily returns an error page.
 
+### Linux
+
+- Updated the desktop D-Bus libraries to zbus 5.19.2 and zvariant 5.15.2 for [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html), [RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740.html) and [RUSTSEC-2026-0741](https://rustsec.org/advisories/RUSTSEC-2026-0741.html).
+
 ### Upgrade
 
 Keep a backup of each station. Install the update on your existing desktop or server host to update its built-in dashboard. No profile conversion or replacement collector is required. Standalone browsers still need a host for local uploads and archive tools.
