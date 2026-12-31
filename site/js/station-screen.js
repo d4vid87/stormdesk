@@ -103,7 +103,12 @@ export function initStationScreen({showSection, initialHash}) {
     try {
       screen = mount(container, {
         prefix, defaultLayout: FIRST_RUN ? 'console' : 'classic', exit, history,
-        ready: () => fallback.remove(),
+        ready: () => {
+          // Completing setup creates host settings. Preserve the first layout
+          // so the next visit doesn't inherit the upgrade default.
+          if (FIRST_RUN && !saved('layout')) remember('layout', 'console');
+          fallback.remove();
+        },
         unavailable: () => showSection('desk'),
         settings: byId('btn-settings').hidden ? undefined : () => byId('btn-settings').click(),
         units(metric) {
