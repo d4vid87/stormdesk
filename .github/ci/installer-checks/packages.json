@@ -1,0 +1,16 @@
+{
+  "StormDesk_4.14.2_amd64.deb": "d39069344ba211696e8295762c7bcafc1c590e406ce27b688aca21539f39e950",
+  "StormDesk_4.14.2_arm64.deb": "352368431d090ae3bf1caac6879468906eccf9e944d9cfbaca5432e1c9cea697",
+  "StormDesk_4.14.2_universal.dmg": "89c91a3478715324de4644f29f8fc1018b46b216e346bd15d4ba4a18b8265a07",
+  "StormDesk_4.14.2_x64-setup.exe": "b349d3f99ff6ea607ff314786016de16ec1ae8e628745c905e8db955bf0700ab",
+  "StormDesk_4.14.2_x64_en-US.msi": "771d969d0cfc6d2eac136d028ecc080dfac31b378883b6c883c5047a060bf2cf",
+  "StormDesk_4.15.0_amd64.deb": "bd93ca2fff2b555332142ebe37163a42c6bae75169b6feb362bf93e4421a2b3d",
+  "StormDesk_4.15.0_arm64.deb": "bc89dfb4da449afba0e478e85d92b0820e64a8bc7ad5cbed31aa19bac5de3de3",
+  "StormDesk_4.15.0_universal.dmg": "c00a751cc21cdbf030080c55bbde5c729ef8a657432a330e7ed6712892e820da",
+  "StormDesk_4.15.0_x64-setup.exe": "bba17b347856e43820e0a3b71495f1783f3aad08d5b9b1f6e5abe3005f9862da",
+  "StormDesk_4.15.0_x64_en-US.msi": "fce7349b94a7e5619596af77a173d609091690d59daa2105f1a282191250c8aa",
+  "StormDesk_v4.14.2_browser_amd64.tar.gz": "1ccb22352caf5d96c2ca7116eec4512097ed72ae9cb740c1e2e09b70948f2e75",
+  "StormDesk_v4.14.2_browser_arm64.tar.gz": "bf04b94a78aefc38345f8d204d2b3ea1ac7d1b28c455963d5c1b38830fbdbe92",
+  "StormDesk_v4.15.0_browser_amd64.tar.gz": "c788fd2030cc92848cf7a93f48a47ac6c85c3d1667ccc1ee912821661b578e6e",
+  "StormDesk_v4.15.0_browser_arm64.tar.gz": "c937760370d0f8bb3a4937a647120b7ec9bae5ff1b21cd3f8389c6aca29bfeb9"
+}

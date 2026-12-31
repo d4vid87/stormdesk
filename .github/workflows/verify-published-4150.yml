@@ -1,0 +1,48 @@
+name: Verify published 4.15.0 installers
+
+on:
+  push:
+    branches: [verify/published-installers-4150]
+    paths:
+      - .github/ci/installer-checks/**
+      - .github/workflows/verify-published-4150.yml
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, package: nsis }
+          - { runner: windows-latest, package: msi }
+          - { runner: macos-15, package: dmg }
+          - { runner: macos-15-intel, package: dmg }
+          - { runner: ubuntu-22.04, package: deb }
+          - { runner: ubuntu-22.04-arm, package: deb }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install virtual display tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth x11-utils dbus-x11
+      - name: Install 4.14.2, upgrade and test the installed 4.15.0 binary
+        shell: bash
+        env:
+          BUNDLE: ${{ matrix.package }}
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- python .github/ci/installer-checks/check.py
+          else
+            python .github/ci/installer-checks/check.py
+          fi
