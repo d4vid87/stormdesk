@@ -738,6 +738,15 @@ main:has(option.sd-breeze:checked) .sd-dial strong{font-size:clamp(24px,8cqi,48p
 [data-theme=nocturne]:not([data-theme=amber]) .reading strong[data-number]::before{font-weight:300}
 [data-theme=bauhaus]:not([data-theme=amber]) .reading strong[data-number]::before{font-weight:900}
 [data-theme]{--icon-sky:var(--lime);--icon-shade:var(--dim);--icon-cloud:var(--light);--icon-drops:var(--rain)}
+/* Keep the clock and reading within their flex items at enlarged text scales. */
+.timepiece{max-width:49%}
+.face,.face svg{min-width:0}
+.reading strong{max-width:100%}
+.reading strong svg{min-width:0}
+/* Leave room for a third digit or minus sign and the degree symbol. */
+@media(min-width:850px){
+ [data-theme]:not([data-theme=amber]) main:has(option:checked) .reading strong[data-number]:has(:nth-child(4))::before{font-size:min(15cqi,94px)}
+}
 /* Long condition names can move below the temperature when the clock needs room. */
 main:not(:has(option.sd-enhanced:checked)) .summary h2{font-size:clamp(16px,3.15cqi,22px);text-transform:none}
 .station{--station-ready:1}

@@ -89,6 +89,12 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
             libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 
+      - name: Install GStreamer for the AppImage alert chime
+        if: contains(matrix.args, 'appimage')
+        run: |
+          sudo apt-get install -y gstreamer1.0-tools gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good gstreamer1.0-pulseaudio
+
       - name: Set up the Android toolchain
         if: matrix.mobile == 'android'
         uses: actions/setup-java@v4
@@ -124,6 +130,10 @@ jobs:
           releaseBody: ${{ needs.create-release.outputs.notes }}
           args: ${{ matrix.args }}
           includeUpdaterJson: true
+
+      - name: Verify bundled AppImage audio components while the release is a draft
+        if: contains(matrix.args, 'appimage')
+        run: bash scripts/verify-built-appimage.sh src-tauri/target/release/bundle/appimage/*.AppImage
 
       # tauri-action has no notion of a mobile build — it would run `tauri build --apk`, which is
       # not a thing. So the APK is built and uploaded by hand. The upload goes through the API with
