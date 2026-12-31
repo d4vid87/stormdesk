@@ -149,13 +149,28 @@ def check(binary, version, home, gui):
         assert public["stationName"]=="Test Orchard" and public["units"]=="metric" and public["stationSource"]=="ecowitt"
         assert b"StormDesk" in get("/")
         if not old:
+            # Windows builds embed the checkout with CRLF. Pin each platform's
+            # exact bytes, including all line endings, without normalizing responses.
+            windows = platform.system() == "Windows"
             assert b"initStationScreen" in get("/js/station-screen.js")
             assert b"--station-ready" in get("/station/weather.css")
-            assert hashlib.sha256(get("/station/weather.css")).hexdigest() == "8a0f78f2e42b8a91f19e0bb247cc622af24bb65946038e14711f84972f73db24"
-            assert hashlib.sha256(get("/station/index.js")).hexdigest() == "b38c12eead0ca5e8ae7a1847c20f7944f3f681ae3cc3bbc58d797438837b5ab5"
-            assert hashlib.sha256(get("/js/app.js")).hexdigest() == "bf9a2528fc6acf8201274b00d36b087d7112e3a3a2756c3a2fec2480084d966e"
+            assert hashlib.sha256(get("/station/weather.css")).hexdigest() == (
+                "8f1a31fbbadc2aaf2f90fcbc5f77820baa2b2e63df4a00e7883e730edf606bd8" if windows else
+                "8a0f78f2e42b8a91f19e0bb247cc622af24bb65946038e14711f84972f73db24"
+            )
+            assert hashlib.sha256(get("/station/index.js")).hexdigest() == (
+                "0d54ffc0df8f0355d4db5690b34647ef20be7adbe128db1869c1b10b3b6628ff" if windows else
+                "b38c12eead0ca5e8ae7a1847c20f7944f3f681ae3cc3bbc58d797438837b5ab5"
+            )
+            assert hashlib.sha256(get("/js/app.js")).hexdigest() == (
+                "073af2b5d89a0eb5c5e911e0b0df89b32b175c3d567da71b9acb4d01f48bc5cf" if windows else
+                "bf9a2528fc6acf8201274b00d36b087d7112e3a3a2756c3a2fec2480084d966e"
+            )
             boot = get("/js/boot.js")
-            assert b"build=4151" in boot and hashlib.sha256(boot).hexdigest() == "c12b84aede7fe5a236e76dc8cf40cb1bf3b0873406bdf6e5fea30a4b2822c90e"
+            assert b"build=4151" in boot and hashlib.sha256(boot).hexdigest() == (
+                "664190c039e6a300fa0ef8a890a0939f406e2e2f4ce0afe3405f2eeeedf37ef6" if windows else
+                "c12b84aede7fe5a236e76dc8cf40cb1bf3b0873406bdf6e5fea30a4b2822c90e"
+            )
             print("PASS installed Station stylesheet, history interaction and build match 4.15.1", flush=True)
             assert any(r[7] == 20 for r in read("/history/tuples?hours=1")["obs"])
             print("PASS prior profile and archive retained after upgrade", flush=True)
