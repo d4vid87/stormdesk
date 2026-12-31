@@ -23,6 +23,15 @@ jobs:
           sudo apt-get install -qq -y libwebkit2gtk-4.1-dev build-essential curl wget file \
             libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
             gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pulseaudio
+      - name: Stage only the six audio plugins and scanner for this test
+        run: |
+          lib="/usr/lib/$(uname -m)-linux-gnu"
+          stage=$(mktemp -d)
+          mkdir "$stage/plugins" "$stage/helpers"
+          cp "$lib"/gstreamer-1.0/libgst{app,audioconvert,audioresample,autodetect,coreelements,pulseaudio}.so "$stage/plugins/"
+          cp "$lib/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner" "$stage/helpers/"
+          echo "GSTREAMER_PLUGINS_DIR=$stage/plugins" >> "$GITHUB_ENV"
+          echo "GSTREAMER_HELPERS_DIR=$stage/helpers" >> "$GITHUB_ENV"
       - name: Build unsigned test fixture only
         run: |
           npx --yes @tauri-apps/cli@2.11.4 build --bundles appimage \
@@ -36,6 +45,8 @@ jobs:
             find squashfs-root -name "libgst$plugin.so" -print | grep .
           done
           find squashfs-root -name gst-plugin-scanner -print | grep .
+          test ! -e squashfs-root/usr/lib/libwayland-client.so.0
+          test "$(find squashfs-root/usr/lib/gstreamer-1.0 -name 'libgst*.so' | wc -l)" -eq 6
           sha256sum audio-test-only.AppImage
       - uses: actions/upload-artifact@v4
         with:
