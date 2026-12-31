@@ -1,0 +1,45 @@
+name: Check AppImage audio packaging
+on:
+  push:
+    branches: [verify/published-installers-4150]
+    paths: [.github/workflows/check-appimage-audio.yml]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+      - name: Prepare audio test environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
+            gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pulseaudio
+      - name: Build unsigned test fixture only
+        run: |
+          npx --yes @tauri-apps/cli@2.11.4 build --bundles appimage \
+            --config '{"bundle":{"createUpdaterArtifacts":false,"linux":{"appimage":{"bundleMediaFramework":true}}}}'
+      - name: Check runtime plugins in the built fixture
+        run: |
+          cp src-tauri/target/release/bundle/appimage/*.AppImage ./audio-test-only.AppImage
+          chmod +x audio-test-only.AppImage
+          ./audio-test-only.AppImage --appimage-extract > files.log
+          for plugin in app audioconvert audioresample autodetect coreelements pulseaudio; do
+            find squashfs-root -name "libgst$plugin.so" -print | grep .
+          done
+          find squashfs-root -name gst-plugin-scanner -print | grep .
+          sha256sum audio-test-only.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-smoke-fixture
+          path: audio-test-only.AppImage
+          retention-days: 1
+          compression-level: 0
