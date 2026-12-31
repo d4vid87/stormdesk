@@ -15,4 +15,4 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup.sh 
     && rm /tmp/rustup.sh \
     && chmod -R a+rX /usr/local/rustup /usr/local/cargo
 COPY --from=node:22-bullseye-slim /usr/local/ /usr/local/
-RUN npm install --global @tauri-apps/cli@2.11.4 && npm cache clean --force
+RUN npm install --global @tauri-apps/cli@2.13.1 && npm cache clean --force
