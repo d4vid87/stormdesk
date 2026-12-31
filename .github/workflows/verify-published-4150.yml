@@ -1,4 +1,4 @@
-name: Verify published 4.15.0 installers
+name: Verify published 4.15.1 installers
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends xvfb xauth x11-utils dbus-x11
-      - name: Install 4.14.2, upgrade and test the installed 4.15.0 binary
+      - name: Install 4.15.0, upgrade and test the installed 4.15.1 binary
         shell: bash
         env:
           BUNDLE: ${{ matrix.package }}

@@ -118,7 +118,7 @@ def window(pid):
     return run("powershell", "-NoProfile", "-Command", command, capture_output=True, text=True).stdout.strip() == "True"
 
 def check(binary, version, home, gui):
-    old = version == "4.14.2"
+    old = version == "4.15.0"
     if old:
         home.mkdir(parents=True,exist_ok=True)
         config = home / "config.json"
@@ -151,6 +151,12 @@ def check(binary, version, home, gui):
         if not old:
             assert b"initStationScreen" in get("/js/station-screen.js")
             assert b"--station-ready" in get("/station/weather.css")
+            assert hashlib.sha256(get("/station/weather.css")).hexdigest() == "8a0f78f2e42b8a91f19e0bb247cc622af24bb65946038e14711f84972f73db24"
+            assert hashlib.sha256(get("/station/index.js")).hexdigest() == "b38c12eead0ca5e8ae7a1847c20f7944f3f681ae3cc3bbc58d797438837b5ab5"
+            assert hashlib.sha256(get("/js/app.js")).hexdigest() == "bf9a2528fc6acf8201274b00d36b087d7112e3a3a2756c3a2fec2480084d966e"
+            boot = get("/js/boot.js")
+            assert b"build=4151" in boot and hashlib.sha256(boot).hexdigest() == "c12b84aede7fe5a236e76dc8cf40cb1bf3b0873406bdf6e5fea30a4b2822c90e"
+            print("PASS installed Station stylesheet, history interaction and build match 4.15.1", flush=True)
             assert any(r[7] == 20 for r in read("/history/tuples?hours=1")["obs"])
             print("PASS prior profile and archive retained after upgrade", flush=True)
         fahrenheit = 68 if old else 77
@@ -171,11 +177,11 @@ def check(binary, version, home, gui):
         time.sleep(3)
 
 if kind == "deb":
-    for v in ("4.14.2","4.15.0"):
+    for v in ("4.15.0","4.15.1"):
         browser = fetch(v, f"StormDesk_v{v}_browser_{arch}.tar.gz")
         with (root / "browser").open("wb") as stream:
             run("tar","-xOf",browser,"./stormdesk", stdout=stream)
         (root / "browser").chmod(0o700)
         check(root / "browser", v, root / "browser-profile", False)
-for v in ("4.14.2","4.15.0"):
+for v in ("4.15.0","4.15.1"):
     check(install(v), v, profile, True)
