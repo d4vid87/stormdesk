@@ -1,5 +1,5 @@
 // All remote endpoints live here. Single choke point for token + units.
-import { settings, coords, expires, windUnit, msToWind, WIND_UNITS } from './app.js';
+import { settings, coords, configured, expires, windUnit, msToWind, WIND_UNITS } from './app.js';
 
 const SWD = 'https://swd.weatherflow.com/swd/rest';
 
@@ -374,6 +374,18 @@ export const stationContext = (s = settings()) => {
     'wllHost', 'lacrosseEmail', 'lacrossePass', 'ecowittMac', 'ecowittApiKey', 'ecowittAppKey',
     'ingestKey', 'awnApiKey', 'awnAppKey'].map(key => String(s[key] ?? '')), s.lat ?? null, s.lon ?? null]);
 };
+// Expose a per-page change counter to presentation code. The source identity
+// is only compared here and never becomes part of a DOM or storage key.
+let lastStation, revision = 0;
+export function stationRevision() {
+  const current = stationContext();
+  if (current !== lastStation) {
+    lastStation = current;
+    ++revision;
+  }
+  return revision;
+}
+
 // Current readings share one clock across REST, cloud WS and the local feed. History import
 // deliberately does not pass through this gate. A second transport may enrich the same report,
 // but an older report or an identical replay must not roll back gauges or advance alert holds.
@@ -923,7 +935,7 @@ export async function diagnostics() {
   // painted two red rows on every self-check and people read them as the app being broken.
   // Probe what this install actually uses — and name the forecast after where it comes from.
   const checks = [
-    ...(settings().token ? [
+    ...(configured() ? [
       ['Tempest station', () => station()],
       ['Tempest obs', () => stationObs()],
       ['Tempest forecast', () => betterForecast()],

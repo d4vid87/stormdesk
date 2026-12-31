@@ -4,6 +4,19 @@
 
 The current release supersedes every earlier build. Older versions are deprecated and retained for rollback. Their original release notes appear below for reference.
 
+## [4.15.0] - 2026-12-31
+
+### Station view
+
+- Choose from 15 layouts and 15 themes on each screen. Select Console for a wind compass and detailed forecast or Wall for a large display.
+- Open wind or rainfall history from a reading. Check observation age, forecast updates and weather alerts separately. Open HookEcho Open Sky only when you choose Radar.
+- Use **All tools** for Planner, settings, places, archives, station switching and the original radar workspace. Choose **Station view** to return. Existing display customizations and pinned wall screens are preserved.
+- Station view uses the existing host and weather providers. A selected non-Tempest source takes precedence over previously saved Tempest fields. Installed web screens can fall back to cached scripts and styles when an update temporarily returns an error page.
+
+### Upgrade
+
+Keep a backup of each station. Install the update on your existing desktop or server host to update its built-in dashboard. No profile conversion or replacement collector is required. Standalone browsers still need a host for local uploads and archive tools.
+
 ## [4.14.2] - 2026-12-21
 
 ### Automatic Tempest history

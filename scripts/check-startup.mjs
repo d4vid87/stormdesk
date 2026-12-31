@@ -57,6 +57,8 @@ fetchWindow.fetch(new Request('https://app.test/config', { method: 'PUT', body: 
 assert.equal(await sent.at(-1).input.text(), '{"test":true}', 'Authentication preserves request bodies');
 
 await import('./check-config-sync.mjs');
+await import('./check-station-snapshot.mjs');
+await import('./check-station-display.mjs');
 
 const motion = readFileSync(new URL('js/motion.js', site), 'utf8');
 let preference = 'auto', eco = false;

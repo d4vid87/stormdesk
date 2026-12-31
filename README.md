@@ -6,11 +6,15 @@
 
 [![StormDesk Planner showing eight readings, daily ranges and Tuesday’s hourly weather](docs/stormdesk-4140-weather.jpg)](https://app.mystormdesk.com/)
 
-*StormDesk 4.14.2 · Illustrated with demo readings. The [captioned tour](https://mystormdesk.com/watch/) uses AI-generated narration.*
+*Planner in StormDesk 4.14.2 · Illustrated with demo readings. The [captioned tour](https://mystormdesk.com/watch/) uses AI-generated narration.*
 
 ## Read the forecast
 
-**Planner** is the default Weather layout. Read rain, lightning, wind, wet-bulb globe temperature, UV, pressure, humidity and dew point across the top. The yellow bars put every daily low and high on the same temperature scale. Select a date to see its rain, wind and gusts. Choose **All hours** to fill in the hours between the three-hour steps.
+**Station view** brings the StormDesk Blood dashboard to the existing StormDesk host in 4.15.0. Start with a location or a station. Select a layout and a theme independently. Console includes wind and rainfall history shortcuts, Wall enlarges the main readings, and Model lab compares available forecasts. Every layout shows the status of official alerts. Radar opens [HookEcho Open Sky](https://app.hookecho.io/?dock=focus) on request.
+
+New screens start in Console. Returning screens without a chosen station layout start in Classic. Existing customized desktops, kiosks, pinned wall displays and direct bookmarks retain their view. The appearance controls only affect the current screen. Choose **All tools** for the original dashboard and **Station view** to return.
+
+**Planner** is the full dashboard's default Weather layout. Read rain, lightning, wind, wet-bulb globe temperature, UV, pressure, humidity and dew point across the top. The yellow bars put every daily low and high on the same temperature scale. Select a date to see its rain, wind and gusts. Choose **All hours** to fill in the hours between the three-hour steps.
 
 | To answer this question | Open |
 | --- | --- |
@@ -51,7 +55,7 @@ Leave the host running to check for readings about once a minute. After downtime
 
 ## Install StormDesk
 
-Use the [current release](https://github.com/d4vid87/stormdesk/releases/latest). **4.14.2 supersedes every earlier build.** Older packages are deprecated and retained for rollback. Back up each station before upgrading. The web app updates separately from an installed collector.
+Use the [current release](https://github.com/d4vid87/stormdesk/releases/latest). Older packages are deprecated and retained for rollback. Back up each station before upgrading. The web app updates separately from an installed collector.
 
 | Device | Choose from Assets |
 | --- | --- |

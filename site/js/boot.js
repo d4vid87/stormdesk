@@ -13,7 +13,7 @@ import { initAlmanac } from './almanac.js';
 import { initRules, renderRules } from './rules.js';
 import { initEnv } from './env.js';
 import { initPlaces, renderPlaces } from './places.js';
-import { initPro } from './pro.js';
+import { initPro, registerClock } from './pro.js';
 import { initLayout, snapshot, restore, hiddenPanels, unhide, panelIds, tabOf, setTab, TABS, NEVER_HIDE } from './layout.js';
 import { initUdp } from './udp.js';
 import { initOutlook } from './outlook.js';
@@ -1021,7 +1021,9 @@ if (shouldRegisterSW()) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (updatingShell) location.reload();
   }, { once: true });
-  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-release-4133`, { updateViaCache: 'none' }).catch(() => {});
+  // v names the compatible shell cache. Change the build independently so
+  // installed browsers retain their last good assets across an offline restart.
+  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-release-4133&build=4150`, { updateViaCache: 'none' }).catch(() => {});
 }
 function changelog() {
   if (!APP_VERSION) return; // served from a static host: no version to be honest about
@@ -1032,8 +1034,8 @@ function changelog() {
   if (!seen) return; // a fresh install has nothing to be new since
   notify({
     title: `StormDesk ${APP_VERSION}`,
-    body: 'New: Customize Desk beside Gauge Style. Move navigation, header items, gauges and weather panels. '
-      + 'Choose from five coordinated desk styles and all twenty themes, with preferences saved on this device.',
+    body: 'Station view has 15 layouts and 15 themes. Choose All tools to open your full dashboard, '
+      + 'or Station view beside Customize desk to return.',
   });
 }
 
@@ -1787,7 +1789,10 @@ applyEco();
 applyMotion();
 initKiosk();
 initRules();
-initNav();
+const initialHash = location.hash;
+const showSection = initNav();
+// Keep the complete desk usable even if an installed client is missing a new module.
+const stationScreen = $('station') ? import('./station-screen.js').catch(() => null) : null;
 
 // --- keyboard ---
 //
@@ -1798,6 +1803,7 @@ document.addEventListener('keydown', (e) => {
   // The detail slide-over owns Escape while it is open, or one press closed it and left kiosk.
   if (e.key === 'Escape' && document.getElementById('detail')?.classList.contains('open')) return;
   const el = document.activeElement;
+  if (el?.closest('#station') && e.key !== 'Escape') return;
   if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) {
     if (e.key === 'Escape') el.blur();
     return;
@@ -1838,7 +1844,22 @@ pulled.then(() => {
   initKiosk();
   applyLock();
   showWizard();
-  hydrateStation().then(() => {
+  // Install the station listeners before the first weather and alert requests.
+  // A missing or stalled optional module must not delay the clock or strand
+  // an installed screen without its original dashboard.
+  registerClock();
+  const mountStation = async () => {
+    let timer;
+    try {
+      const module = await Promise.race([
+        stationScreen, new Promise(resolve => { timer = setTimeout(resolve, 3500, null); }),
+      ]);
+      if (module) return module.initStationScreen({ showSection, initialHash });
+    } catch { console.warn('Station view unavailable. Using the full dashboard.'); }
+    finally { clearTimeout(timer); }
+    if ($('station')?.classList.contains('active')) showSection('desk');
+  };
+  Promise.all([hydrateStation(), mountStation()]).then(() => {
     loadDeskRadar();
     organizeSettings();
     initEnvironmentDashboard();
@@ -1851,7 +1872,7 @@ pulled.then(() => {
 });
 
 function showWizard() {
-if (!localStorage.getItem('wd.setupComplete') && !hasSource() && !PUBLIC) {
+if (!localStorage.getItem('wd.setupComplete') && !hasSource() && !hasLocation() && !PUBLIC) {
   $('wizard').hidden = false;
   $('wizard').showModal();
   $('wizard-title').focus();
