@@ -58,14 +58,17 @@ async fn speak_text(text: String) -> Result<(), String> {
             let mut command = if natural {
                 let mut command = Command::new(python);
                 command.args(["-c", include_str!("../../scripts/natural-voice.py")]).arg(&root);
-                // The interpreter and ONNX runtime belong to the host, not the AppImage.
-                command.env_remove("LD_LIBRARY_PATH").env_remove("LD_PRELOAD").env_remove("PYTHONHOME").env_remove("PYTHONPATH");
+                command.env_remove("PYTHONHOME").env_remove("PYTHONPATH");
                 command
             } else {
                 let mut command = Command::new("espeak-ng");
                 command.args(["--stdin", "-v", "en-us"]);
                 command
             };
+            // Both host speech engines need their system libraries, including libpulse.
+            if natural || std::env::var_os("APPIMAGE").is_some() {
+                command.env_remove("LD_LIBRARY_PATH").env_remove("LD_PRELOAD");
+            }
             let mut child = command
                 .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped())
                 .spawn().map_err(|e| if e.kind() == std::io::ErrorKind::NotFound {

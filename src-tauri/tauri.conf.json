@@ -14,7 +14,20 @@
     "withGlobalTauri": true
   },
   "bundle": {
-    "linux": { "deb": { "depends": ["espeak-ng", "libssl3"] } },
+    "linux": {
+      "deb": { "depends": ["espeak-ng", "libssl3"] },
+      "appimage": {
+        "files": {
+          "/usr/lib/stormdesk/gstreamer-1.0/libgstapp.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstapp.so",
+          "/usr/lib/stormdesk/gstreamer-1.0/libgstaudioconvert.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstaudioconvert.so",
+          "/usr/lib/stormdesk/gstreamer-1.0/libgstaudioresample.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstaudioresample.so",
+          "/usr/lib/stormdesk/gstreamer-1.0/libgstautodetect.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstautodetect.so",
+          "/usr/lib/stormdesk/gstreamer-1.0/libgstcoreelements.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstcoreelements.so",
+          "/usr/lib/stormdesk/gstreamer-1.0/libgstpulseaudio.so": "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstpulseaudio.so",
+          "/usr/lib/stormdesk/gst-plugin-scanner": "/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner"
+        }
+      }
+    },
     "active": true,
     "targets": [
       "deb",

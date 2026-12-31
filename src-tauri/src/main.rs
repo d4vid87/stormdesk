@@ -34,6 +34,19 @@ fn main() {
             .or_else(|| stormdesk_lib::setting(&cfg, "render").map(|s| s.trim_matches('"').to_string()))
             .unwrap_or_else(|| "auto".into());
         let appimage = std::env::var_os("APPIMAGE").is_some();
+        // Use the audio plugins built against the AppImage's GStreamer version.
+        // Leave the host's plugin search path alone for ordinary installations.
+        if appimage {
+            if let Some(root) = std::env::var_os("APPDIR") {
+                let audio = std::path::PathBuf::from(root).join("usr/lib/stormdesk");
+                let plugins = audio.join("gstreamer-1.0");
+                if plugins.is_dir() {
+                    std::env::set_var("GST_PLUGIN_SYSTEM_PATH_1_0", &plugins);
+                    std::env::set_var("GST_PLUGIN_PATH_1_0", &plugins);
+                    std::env::set_var("GST_PLUGIN_SCANNER_1_0", audio.join("gst-plugin-scanner"));
+                }
+            }
+        }
         let vendor = stormdesk_lib::gpu_vendor();
         let mut set = vec![];
         // Opt in on validated desktop installations without overriding an explicit Safe choice.
