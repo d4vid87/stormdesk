@@ -17,6 +17,10 @@ function inspectGraph(graph) {
     graph.style.setProperty('--x', (index + 0.5) * 100 / points.length + '%');
   }
   slider.addEventListener('input', inspect);
+  // A native range tap can change the value without focusing the slider.
+  slider.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') slider.focus({preventScroll: true});
+  });
   slider.addEventListener('pointermove', event => {
     const rect = slider.getBoundingClientRect();
     slider.value = Math.floor((event.clientX - rect.left) * points.length / rect.width);

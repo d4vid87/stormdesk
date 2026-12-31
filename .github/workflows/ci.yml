@@ -45,6 +45,7 @@ jobs:
       - run: node marketing/tests/color-studio.mjs
       - run: node marketing/tests/promotion.mjs
       - run: node marketing/tests/dfw-display.mjs
+      - run: node scripts/check-release-version.mjs
       - run: node scripts/check-shell-cache.mjs
       - run: node scripts/check-startup.mjs
       - run: node scripts/check-station-tablet.mjs

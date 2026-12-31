@@ -1023,7 +1023,7 @@ if (shouldRegisterSW()) {
   }, { once: true });
   // v names the compatible shell cache. Change the build independently so
   // installed browsers retain their last good assets across an offline restart.
-  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-release-4133&build=4150`, { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-release-4133&build=4151`, { updateViaCache: 'none' }).catch(() => {});
 }
 function changelog() {
   if (!APP_VERSION) return; // served from a static host: no version to be honest about
@@ -1034,8 +1034,8 @@ function changelog() {
   if (!seen) return; // a fresh install has nothing to be new since
   notify({
     title: `StormDesk ${APP_VERSION}`,
-    body: 'Station view has 15 layouts and 15 themes. Choose All tools to open your full dashboard, '
-      + 'or Station view beside Customize desk to return.',
+    body: 'Forecast dates and clocks stay readable with larger text in Station view. '
+      + 'Linux AppImage alert chimes are back.',
   });
 }
 

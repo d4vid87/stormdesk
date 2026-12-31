@@ -249,6 +249,10 @@ export function mount(container, actions = {}) {
     }
   });
   slider.addEventListener('input',inspect);
+  // A native range tap can change the value without focusing the slider.
+  slider.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') slider.focus({preventScroll: true});
+  });
   slider.addEventListener('pointermove',event => {
     const bounds = slider.getBoundingClientRect();
     if (bounds.width > 0) {

@@ -702,10 +702,10 @@ export function refreshAll() {
 
 export function initNav() {
   const tabs = [...document.querySelectorAll('.tab')];
-  const show = (id) => {
+  const show = (id, writeHash = true) => {
     tabs.forEach((t) => t.classList.toggle('active', t.dataset.section === id || ((id === 'timeline' || id === 'signals') && t.dataset.section === 'desk')));
     document.querySelectorAll('section.page').forEach((s) => s.classList.toggle('active', s.id === id));
-    location.hash = id;
+    if (writeHash) location.hash = id;
     // The ticker is a 60s transform animation: composited every frame, forever. Only let it run
     // while the Desk is the section on screen.
     document.body.classList.toggle('ticker-live', id === 'desk');
@@ -740,7 +740,9 @@ export function initNav() {
     const id = location.hash.slice(1);
     return document.getElementById(id)?.matches('section.page') ? id : 'desk';
   };
-  show(section());
+  // A worker update can reload before Station loads. Keep a bare launch
+  // distinct from an explicit #desk bookmark until we know the home view.
+  show(section(), !!location.hash);
   window.addEventListener('hashchange', () => {
     const id = section();
     if (!document.getElementById(id)?.classList.contains('active')) show(id);
