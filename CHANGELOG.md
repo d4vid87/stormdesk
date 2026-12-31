@@ -4,6 +4,11 @@
 
 The current release supersedes every earlier build. Older versions are deprecated and retained for rollback. Their original release notes appear below for reference.
 
+## [4.15.1] - 2026-12-31
+
+- In Station view, narrow forecast panels now put dates below the day names so weather icons stay clear of the dates. Clocks and three-digit temperatures fit side by side with enlarged text.
+- The Linux AppImage restores the alert chime and uses the system speech engine’s own libraries for spoken alerts. After updating, use **Test voice** to check your audio output.
+
 ## [4.15.0] - 2026-12-31
 
 ### Station view

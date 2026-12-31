@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://mystormdesk.com/updates/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>StormDesk 4.15.1 · Tablet layouts and Linux audio</title>
+      <description>Station view keeps forecast dates, temperatures and clocks readable with larger text. The Linux AppImage restores the alert chime. Check GitHub for the latest published installers.</description>
+      <link>https://mystormdesk.com/releases#v4-15-1</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-release-4-15-1</guid>
+      <pubDate>Thu, 31 Dec 2026 22:48:03 GMT</pubDate>
+    </item>
+    <item>
       <title>StormDesk 4.15.0 · Station view</title>
       <description>Try 15 layouts and 15 themes with sample weather. Existing station connections and local history collection use the same host. Check the latest published version on GitHub for installer availability.</description>
       <link>https://mystormdesk.com/releases#v4-15-0</link>
