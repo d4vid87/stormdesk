@@ -521,6 +521,7 @@ function fillSites() {
 let drawerReturn = null;
 const openDrawer = (open) => {
   const el = $('drawer');
+  if (open) drawerReturn = document.activeElement?.shadowRoot?.activeElement || document.activeElement;
   el.classList.toggle('open', open);
   el.setAttribute('aria-hidden', open ? 'false' : 'true');
   el.setAttribute('role', 'dialog');
@@ -531,7 +532,6 @@ const openDrawer = (open) => {
   document.querySelectorAll('main > :not(#drawer)').forEach((node) => node.toggleAttribute('inert', open));
   document.querySelector('body > header')?.toggleAttribute('inert', open);
   if (open) {
-    drawerReturn = document.activeElement;
     el.querySelector('input, select, button')?.focus();
   } else {
     drawerReturn?.focus?.();
