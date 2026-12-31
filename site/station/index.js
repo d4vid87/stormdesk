@@ -72,6 +72,12 @@ export function mount(container, actions = {}) {
   root.hidden = true;
   sheet.onload = () => {
     if (!active) return;
+    // Some static hosts answer missing files with their HTML landing page.
+    // A stylesheet load event alone does not mean the rules were applied.
+    if (getComputedStyle(root).getPropertyValue('--station-ready').trim() !== '1') {
+      actions.unavailable?.();
+      return;
+    }
     root.hidden = false;
     actions.ready?.();
   };

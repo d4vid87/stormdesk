@@ -735,3 +735,4 @@ main:has(option.sd-breeze:checked) .sd-dial strong{font-size:clamp(24px,8cqi,48p
 [data-theme]{--icon-sky:var(--lime);--icon-shade:var(--dim);--icon-cloud:var(--light);--icon-drops:var(--rain)}
 /* Long condition names can move below the temperature when the clock needs room. */
 main:not(:has(option.sd-enhanced:checked)) .summary h2{font-size:clamp(16px,3.15cqi,22px);text-transform:none}
+.station{--station-ready:1}

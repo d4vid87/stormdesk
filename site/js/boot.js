@@ -1792,7 +1792,7 @@ initRules();
 const initialHash = location.hash;
 const showSection = initNav();
 // Keep the complete desk usable even if an installed client is missing a new module.
-const stationScreen = $('station') ? import('./station-screen.js').catch(() => null) : null;
+const stationScreen = showSection && $('station') ? import('./station-screen.js').catch(() => null) : null;
 
 // --- keyboard ---
 //
@@ -1857,7 +1857,11 @@ pulled.then(() => {
       if (module) return module.initStationScreen({ showSection, initialHash });
     } catch { console.warn('Station view unavailable. Using the full dashboard.'); }
     finally { clearTimeout(timer); }
-    if ($('station')?.classList.contains('active')) showSection('desk');
+    if ($('station')?.classList.contains('active')) {
+      if (showSection) showSection('desk');
+      // A previous cached app.js only wired the tabs and returned nothing.
+      else document.querySelector('.tab[data-section="desk"]')?.click();
+    }
   };
   Promise.all([hydrateStation(), mountStation()]).then(() => {
     loadDeskRadar();
