@@ -25,6 +25,34 @@ for (const match of html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)) 
 }
 
 const app = readFileSync(new URL('js/app.js', site), 'utf8');
+// A worker upgrade can reload between initNav and the optional Station import.
+// A bare launch must still be distinguishable from an explicit Desk bookmark.
+const nav = app.match(/export function initNav\(\) \{[^]*?\n}/)[0].replace('export ', '');
+function launch(hash) {
+  const url = new URL('https://app.test/' + hash);
+  const events = [];
+  const show = vm.runInNewContext(nav + '\ninitNav()', {
+    location: url, applyTabs() {},
+    document: {
+      querySelectorAll: () => [], getElementById: id => ({ matches: () => ['desk', 'data', 'station'].includes(id) }),
+      body: { classList: { toggle() {} } }, documentElement: { dataset: {} },
+    },
+    window: { addEventListener() {}, dispatchEvent(e) { events.push(e.detail); } },
+    CustomEvent: class { constructor(_, options) { this.detail = options.detail; } },
+  });
+  return { url, events, show };
+}
+const initial = launch('');
+assert.equal(initial.url.hash, '', 'A reload during startup must not turn the default section into a Desk bookmark');
+assert.equal(initial.events[0], 'desk', 'The fallback dashboard remains usable while Station loads');
+for (const name of ['desk', 'data', 'station']) {
+  const bookmark = launch('#' + name);
+  assert.equal(bookmark.events[0], name);
+  assert.equal(bookmark.url.hash, '#' + name);
+  initial.show(name);
+  assert.equal(initial.url.hash, '#' + name, 'Explicit navigation updates the URL');
+}
+
 const distance = app.match(/export function milesBetween\([^]*?\n}/)[0].replace('export ', '');
 const geo = vm.createContext({}); vm.runInContext(distance, geo);
 assert.equal(Math.round(geo.milesBetween(35.33, -97.28, 32.57, -97.30)), 191);
