@@ -1591,6 +1591,7 @@ function loadLabRadar() {
       caption = document.createElement('p');
       caption.id = 'lab-radar-caption';
       caption.className = 'radar-safe-caption';
+      caption.setAttribute?.('role', 'status');
       f.parentElement.append(img, caption);
     }
     img.hidden = caption.hidden = false;
@@ -1662,6 +1663,20 @@ function updateRadarStill(img, caption) {
   const v = radarView ?? load('wd.radar', null);
   loadRadarSnapshot(img, stillUrl(), v?.site || radarSite(), status => {
     caption.textContent = status ?? 'Radar snapshot unavailable · retrying in 5 minutes';
+    if (window.__TAURI__ && img.id === 'lab-radar-still') {
+      caption.classList.toggle('unavailable', !status);
+      if (!status) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Retry radar';
+        retry.onclick = () => {
+          caption.textContent = 'Loading radar snapshot…';
+          updateRadarStill(img, caption);
+        };
+        caption.append(retry);
+      }
+      return;
+    }
     if (status) return;
     const link = document.createElement('a');
     link.href = radarUrl(6.5, false);

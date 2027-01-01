@@ -752,7 +752,11 @@
   #station-radar[open] { display:flex; flex-direction:column; }
   #station-radar::backdrop { background:rgba(0,0,0,.75); }
   #station-radar form { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:8px 14px; }
-  #station-radar button { min-height:44px; padding:0 16px; }
+  #station-radar button { min-height:44px; padding:0 16px; font-weight:700; cursor:pointer; border:0;
+    border-radius:5px; background:#c0ff32; color:#0e1115; }
+  #station-radar button:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+  #station-radar .radar-safe-caption.unavailable { inset:0; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; gap:18px; color:var(--text); font-size:16px; }
   #station-radar .watch-map { flex:1; min-height:0; }
   /* In flow, not over the top of the page: absolute put the stack on the hero's right column, and
      a severe banner never times out, so a warning hid the sun and moon times for as long as it ran.
