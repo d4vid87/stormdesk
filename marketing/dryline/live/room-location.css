@@ -1,0 +1,20 @@
+#room-location {
+  color-scheme:dark; width:min(610px,94vw); max-height:90vh; box-sizing:border-box;
+  padding:clamp(16px,3vw,32px); background:#0b110e; border:1px solid #586d50; border-radius:14px;
+  color:#f5faef; font:500 clamp(16px,1.85vw,20px)/1.3 system-ui,sans-serif; box-shadow:0 16px 52px #0009;
+}
+#room-location::backdrop {background:#020603b8;backdrop-filter:blur(4px)}
+#room-location .place-title,#room-location form{display:flex;gap:10px;align-items:center}
+#room-location .place-title{justify-content:space-between;margin-bottom:18px}
+#room-location h2 {font:700 1.35em/1.15 system-ui,sans-serif;color:inherit;letter-spacing:-.02em;text-transform:none;margin:0}
+#room-location :is(input,button){
+  font:inherit;line-height:1.2;color:inherit;padding:12px 15px;min-height:46px;border:1px solid #3b4b38;
+  background:#172019;border-radius:7px;min-width:0;cursor:pointer;text-align:left;letter-spacing:0;text-transform:none
+}
+#room-location input {flex:1;cursor:text;background:#040805}
+#room-location [data-close] {font-size:1.25em;line-height:1;padding:6px 14px}
+#room-location [role=status]{font-size:.92em;margin:18px 0 10px;color:#b5c3b6}
+#room-location [data-results]{display:grid;gap:7px}
+#room-location form button {background:#b7fc52;color:#0c1808;font-weight:650}
+#room-location button[aria-current]::after{content:"✓";float:right;color:#b7fc52}
+#room-location button:hover,#room-location :focus-visible{outline:2px solid #b7fc52;outline-offset:1px}

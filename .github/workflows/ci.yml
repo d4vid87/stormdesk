@@ -41,7 +41,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node marketing/tests/carbon-preview.mjs
+      - run: node marketing/tests/dryline.mjs
+      - run: node marketing/tests/home-links.mjs
       - run: node marketing/tests/color-studio.mjs
       - run: node marketing/tests/promotion.mjs
       - run: node marketing/tests/dfw-display.mjs

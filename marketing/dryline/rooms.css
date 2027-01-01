@@ -1,0 +1,110 @@
+
+/* Dryline keeps both live screens mounted. */
+:root{--bar:env(safe-area-inset-bottom,0px);--height:calc(100dvh - var(--bar))}
+#stage.room{height:var(--height);min-height:480px;display:block;overflow:clip;background:#05080c;--fog:rgba(12,17,22,.88);--stroke:#ffffff36}
+#stage.room:before{content:'';position:absolute;inset:-32px;z-index:-3;background:var(--back) center/cover;filter:blur(28px) brightness(.45)}
+#stage.room>div{animation:none}
+.room .backdropDesk,.room .deskPane{position:absolute}
+.backdropDesk{z-index:-2;pointer-events:none}
+.backdropDesk>img{display:block;width:100%;height:100%;object-fit:fill}
+.room .shadeDesk{position:absolute;inset:0;background:linear-gradient(180deg,#030508bc,transparent 18%,transparent 85%,#090c12ae 98%);pointer-events:none;z-index:-1}
+.room .deskPane{background:#04080c;box-shadow:0 0 20px #6ac8fb11;isolation:isolate;overflow:clip;z-index:1;border-radius:1px}
+.room .deskPane:focus-within{outline:1px solid var(--accent);outline-offset:2px}
+.room .program{display:block;border:none;position:absolute;left:0;top:0;transform-origin:0 0;background:#030508}
+.roomHead{margin:0 2.7vw;display:flex;align-items:center;justify-content:space-between;height:78px;border:none;gap:6px}
+.roomBrand,.roomActions{display:flex;align-items:center}
+.roomHead .roomActions{gap:12px}
+.roomActions>:is(button,a){
+ background:var(--fog);color:#fff;border-radius:32px;min-height:40px;border:1px solid var(--stroke);
+ font:600 .9rem var(--sans);padding:0 16px;gap:8px;backdrop-filter:blur(22px);white-space:nowrap
+}
+.roomActions .primary{background:#f6f8f8;color:#0b1118}
+.roomActions .githubStar:is(:hover,:focus-visible){border-color:#fdc649;color:#ffe3a3}
+.githubStar:is(:hover,:focus-visible) svg{filter:drop-shadow(0 0 5px #ffc43399)}
+.room button:hover{border-color:var(--accent);filter:brightness(1.2)}
+
+@media(max-width:950px){
+ .roomHead{margin:0 2vw}
+ .roomHead .roomActions{gap:6px}
+ .roomActions>:is(button,a){font-size:.86rem;padding-inline:11px;gap:6px}
+}
+@media(max-width:840px){
+ .downloadOS{display:none}
+}
+@media(max-height:690px){
+ .roomHead{height:64px}
+}
+@media(max-width:760px){
+ #stage.room{min-height:545px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+ #stage.room:before,.room .shadeDesk{position:fixed}
+ .roomHead{position:sticky;left:0;margin:0;padding:0 3vw;width:100%;height:60px}
+ .room .shadeDesk{background:linear-gradient(180deg,#05090ea6,transparent 25%,transparent 84%,#05090eb0)}
+}
+@media(max-width:700px){
+ .roomHead{flex-direction:column;justify-content:center;height:108px}
+ .roomHead .roomBrand{width:100%;min-height:34px}
+}
+@media(max-width:450px){
+ .roomActions .githubStar span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .roomActions .githubStar{padding:0;width:40px}
+}
+@media(max-width:350px){
+ .roomActions>:is(button,a){font-size:.81rem;padding-inline:8px;gap:4px}
+ .downloadTrigger svg:last-child{display:none}
+}
+
+.room .deskPane.outsideMap::after{
+ content:"Selected location outside HookEcho’s map area";
+ position:absolute;z-index:2;top:45%;left:50%;transform:translate(-50%,-50%);
+ width:max-content;max-width:88%;padding:.55em 1em;border-radius:8px;
+ background:#10161bf2;border:1px solid #ffd59266;color:#ffdda6;
+ font:600 clamp(12px,1vw,16px)/1.35 var(--sans);text-align:center;pointer-events:none
+}
+
+.backdropDesk canvas{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none}
+.backdropDesk .skyTrack{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.backdropDesk .windowView{height:100%}
+.backdropDesk:not(.weatherReady) canvas{visibility:hidden}
+.backdropDesk:not(.weatherReady):not(.plainDesk)>img{filter:brightness(.44) blur(5px)}
+.backdropDesk.weatherReady>img{opacity:0}
+
+.deskLogo{display:block;width:auto;height:42px;filter:drop-shadow(0 2px 5px #030b18a8)}
+@media(max-width:1110px){.deskLogo{height:33px}}
+@media(max-width:500px){.deskLogo{height:30px}}
+@media(max-width:430px){.deskLogo{height:24px}}
+/* Match the desktop's charcoal finish and its lower exposure at night. */
+.deskPortrait{
+ --frame:#2a2a2b;
+ container-type:inline-size;position:absolute;left:79.79%;top:66.83%;width:9.05%;height:19%;
+ display:block;isolation:isolate;pointer-events:none;user-select:none
+}
+.backdropDesk[data-phase="Night"] .deskPortrait{--frame:#212122}
+.deskPortrait::before{
+ content:"";position:absolute;left:-15%;right:-28%;bottom:-6%;height:18%;
+ background:radial-gradient(ellipse at 53% 53%,#080a0eef 0%,#0c0d11aa 34%,#0d111655 54%,transparent 70%);
+ transform:rotate(-1deg) skewX(-28deg)
+}
+.deskPortrait::after{
+ content:"";position:absolute;bottom:2%;right:-5%;height:53%;width:29%;z-index:-1;
+ clip-path:polygon(10% 0,22% 0,100% 89%,93% 96%,32% 100%);
+ background:linear-gradient(100deg,#101012 41%,var(--frame) 90%,#09090a 92%)
+}
+.photoMount{
+ --rim:5.8cqw;
+ position:absolute;inset:0;display:block;isolation:isolate;padding:var(--rim);
+ transform-origin:50% 100%;transform:perspective(510cqw) rotateY(-17deg) rotateX(9deg) rotateZ(-1.25deg);
+ background:linear-gradient(135deg,#ffffff0e,transparent 28%,#00000010 75%,transparent),var(--frame);
+ border-radius:1.4cqw;box-shadow:inset 0 .76cqw .8cqw #ffffff48,inset .55cqw 0 .46cqw #ffffff24,
+   inset -.7cqw -.76cqw .65cqw #09090b,0 0 0 .6cqw #111113,
+   .85cqw .45cqw 0 var(--frame),1.8cqw .55cqw 0 #171719,2.4cqw .8cqw 0 #0b0b0d
+}
+.deskPortrait .photoMount img{
+ display:block;width:100%;height:100%;object-fit:cover;object-position:50% 21%;
+ filter:brightness(.92) sepia(.085)
+}
+.photoMount::after{
+ content:"";position:absolute;inset:var(--rim);pointer-events:none;
+ box-shadow:inset .48cqw .84cqw 1.1cqw #09090b99,0 0 0 .65cqw #0e0e10,0 .6cqw .4cqw .65cqw #ffffff20;
+ background:linear-gradient(122deg,#deeaff31 1%,#f9f6dc0f 35%,transparent 36%,transparent 67%,#f2d8c00f 87%,#c9dbec19)
+}
+.backdropDesk[data-phase="Night"] .deskPortrait .photoMount img{filter:brightness(.81) sepia(.13)}
