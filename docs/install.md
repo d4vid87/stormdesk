@@ -6,17 +6,17 @@ For a forecast, [open StormDesk](https://app.mystormdesk.com/) and choose **Use 
 
 ## Choose a download
 
-**[StormDesk 4.15.3](https://github.com/d4vid87/stormdesk/releases/tag/v4.15.3)** · [Check for a newer release](https://github.com/d4vid87/stormdesk/releases/latest) · [Verify a file](#check-your-download) · [Upgrade an existing install](#updates-and-recovery)
+**[StormDesk 4.15.4](https://github.com/d4vid87/stormdesk/releases/tag/v4.15.4)** · [Check for a newer release](https://github.com/d4vid87/stormdesk/releases/latest) · [Verify a file](#check-your-download) · [Upgrade an existing install](#updates-and-recovery)
 
 | Device | Download | Instructions |
 | --- | --- | --- |
-| Windows 10 or 11, x64 | [Setup EXE](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_4.15.3_x64-setup.exe) · [MSI](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_4.15.3_x64_en-US.msi) | [Windows](#windows) |
-| Mac, Apple silicon or Intel | [Universal DMG](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_4.15.3_universal.dmg) | [macOS](#macos) |
-| Debian or Ubuntu, Intel or AMD | [AMD64 DEB](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_4.15.3_amd64.deb) | [Install with apt](#debian-ubuntu-and-raspberry-pi-os) |
-| Raspberry Pi OS or Debian, 64-bit ARM | [ARM64 DEB](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_4.15.3_arm64.deb) | [Install with apt](#debian-ubuntu-and-raspberry-pi-os) |
-| Portable Linux, Intel or AMD | [AMD64 AppImage](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_4.15.3_amd64.AppImage) | [Run one file](#linux-appimage) |
-| Linux host with a browser interface | [AMD64 archive](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_v4.15.3_browser_amd64.tar.gz) · [ARM64 archive](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_v4.15.3_browser_arm64.tar.gz) | [Launch a host](#run-without-a-desktop-window) |
-| Android or Fire tablet | [APK](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/StormDesk_v4.15.3.apk) | [Install on a tablet](#android-and-fire-tablets) |
+| Windows 10 or 11, x64 | [Setup EXE](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_4.15.4_x64-setup.exe) · [MSI](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_4.15.4_x64_en-US.msi) | [Windows](#windows) |
+| Mac, Apple silicon or Intel | [Universal DMG](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_4.15.4_universal.dmg) | [macOS](#macos) |
+| Debian or Ubuntu, Intel or AMD | [AMD64 DEB](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_4.15.4_amd64.deb) | [Install with apt](#debian-ubuntu-and-raspberry-pi-os) |
+| Raspberry Pi OS or Debian, 64-bit ARM | [ARM64 DEB](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_4.15.4_arm64.deb) | [Install with apt](#debian-ubuntu-and-raspberry-pi-os) |
+| Portable Linux, Intel or AMD | [AMD64 AppImage](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_4.15.4_amd64.AppImage) | [Run one file](#linux-appimage) |
+| Linux host with a browser interface | [AMD64 archive](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_v4.15.4_browser_amd64.tar.gz) · [ARM64 archive](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_v4.15.4_browser_arm64.tar.gz) | [Launch a host](#run-without-a-desktop-window) |
+| Android or Fire tablet | [APK](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/StormDesk_v4.15.4.apk) | [Install on a tablet](#android-and-fire-tablets) |
 
 **Which Linux package?** On Debian, Ubuntu or Raspberry Pi OS, run `dpkg --print-architecture` and pick the matching `amd64` or `arm64` package. If it prints `armhf`, use [Lite](https://app.mystormdesk.com/lite/) on that screen.
 
@@ -43,13 +43,13 @@ Already running a host? Open the **tablet address** in the desktop window title 
 
 ## Check your download
 
-Download [the 4.15.3 checksums](https://github.com/d4vid87/stormdesk/releases/download/v4.15.3/SHA256SUMS.txt). For any other version, get `SHA256SUMS.txt` from its own release. Open a terminal in the download folder. Replace the example name with the exact file you downloaded.
+Download [the 4.15.4 checksums](https://github.com/d4vid87/stormdesk/releases/download/v4.15.4/SHA256SUMS.txt). For any other version, get `SHA256SUMS.txt` from its own release. Open a terminal in the download folder. Replace the example name with the exact file you downloaded.
 
 | System | Command |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash .\StormDesk_4.15.3_x64-setup.exe -Algorithm SHA256` |
-| macOS | `shasum -a 256 StormDesk_4.15.3_universal.dmg` |
-| Linux | `sha256sum StormDesk_4.15.3_amd64.deb` |
+| Windows PowerShell | `Get-FileHash .\StormDesk_4.15.4_x64-setup.exe -Algorithm SHA256` |
+| macOS | `shasum -a 256 StormDesk_4.15.4_universal.dmg` |
+| Linux | `sha256sum StormDesk_4.15.4_amd64.deb` |
 
 For the APK, check the file on a computer before transferring it. Compare all 64 characters with the line for your file, ignoring letter case. Stop if the entry is missing or differs.
 
@@ -72,16 +72,16 @@ From the download folder, run the command for your architecture. Then open **Sto
 
 | Architecture | Command |
 | --- | --- |
-| AMD64 | `sudo apt install ./StormDesk_4.15.3_amd64.deb` |
-| ARM64 | `sudo apt install ./StormDesk_4.15.3_arm64.deb` |
+| AMD64 | `sudo apt install ./StormDesk_4.15.4_amd64.deb` |
+| ARM64 | `sudo apt install ./StormDesk_4.15.4_arm64.deb` |
 
 ### Linux AppImage
 
 Keep the file in a permanent folder. From there, run both commands.
 
 ```sh
-chmod +x StormDesk_4.15.3_amd64.AppImage
-./StormDesk_4.15.3_amd64.AppImage
+chmod +x StormDesk_4.15.4_amd64.AppImage
+./StormDesk_4.15.4_amd64.AppImage
 ```
 
 **Blank Linux window?** Try **Open dashboard in browser** from the tray. To restart a Debian installation, quit the running copy and try `WD_RENDER=safe stormdesk` or `stormdesk --browser`. For an AppImage, substitute its path for `stormdesk`. [More display fixes](desktop-performance.md#recover-a-blank-window)
