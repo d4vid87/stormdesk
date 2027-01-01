@@ -1,17 +1,17 @@
 [![StormDesk — a shelf cloud sweeping across the plains in black and white](docs/images/stormdesk.jpg)](https://app.mystormdesk.com/)
 
 <p align="center">
-  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_x64-setup.exe"><img src="docs/downloads/windows.svg" width="154" alt="Download StormDesk for Windows x64 (EXE)"></a>
-  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_universal.dmg"><img src="docs/downloads/macos.svg" width="154" alt="Download StormDesk for Intel or Apple silicon (DMG)"></a>
-  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_amd64.AppImage"><img src="docs/downloads/linux.svg" width="154" alt="Download StormDesk for Linux x64 (AppImage)"></a>
-  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_v4.15.1.apk"><img src="docs/downloads/android.svg" width="154" alt="Download StormDesk for Android (APK)"></a>
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_x64-setup.exe"><img src="docs/downloads/windows.svg" width="141" alt="Download StormDesk for Windows x64 (EXE)"></a>
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_universal.dmg"><img src="docs/downloads/macos.svg" width="141" alt="Download StormDesk for Intel or Apple silicon (DMG)"></a>
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_amd64.AppImage"><img src="docs/downloads/linux.svg" width="141" alt="Download StormDesk for Linux x64 (AppImage)"></a>
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_v4.15.1.apk"><img src="docs/downloads/android.svg" width="141" alt="Download StormDesk for Android (APK)"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/d4vid87/stormdesk/releases/tag/v4.15.1">v4.15.1</a> ·
   <a href="docs/install.md#choose-a-download">All downloads</a> ·
   <a href="docs/hosting.md#docker-on-linux">Docker</a> ·
-  <a href="docs/install.md#check-your-download">Verify files</a>
+  <a href="docs/install.md#check-your-download">Verify</a>
 </p>
 
 <p align="center">
