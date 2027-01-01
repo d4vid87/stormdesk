@@ -1,4 +1,4 @@
-[![StormDesk — a weather station on the prairie beneath a sweeping storm cloud](docs/images/stormdesk.jpg)](https://app.mystormdesk.com/)
+[![StormDesk — a shelf cloud sweeping across the plains in black and white](docs/images/stormdesk.jpg)](https://app.mystormdesk.com/)
 
 <p align="center"><a href="https://app.mystormdesk.com/"><strong>Open StormDesk</strong></a> &nbsp;·&nbsp; <a href="https://github.com/d4vid87/stormdesk/releases/latest"><strong>Download</strong></a> &nbsp;·&nbsp; <a href="docs/README.md"><strong>Field guide</strong></a></p>
 
