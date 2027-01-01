@@ -1,5 +1,5 @@
 // Runs after the real first-run dialog is wired. No provider account or clipboard access.
-import '../js/boot.js?v=console-4154';
+import '../js/boot.js?v=menus-4155';
 import { settings } from '../js/app.js';
 
 const $ = id => document.getElementById(id);

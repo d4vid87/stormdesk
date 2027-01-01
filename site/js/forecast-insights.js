@@ -118,6 +118,7 @@ export function initForecastInsights(host) {
   const change = node('div', '', host, 'fd-context-item');
   node('strong', 'Forecast changes', change);
   const changeText = node('p', '', change, 'fd-note');
+  const changedDays = node('div', '', change);
   const climate = node('details', '', host, 'fd-context-item');
   node('summary', 'Compared with normal', climate);
   const climateText = node('p', 'Open to compare today’s forecast with the local climate baseline.', climate, 'fd-note');
@@ -151,6 +152,7 @@ export function initForecastInsights(host) {
     }
   };
   const render = () => {
+    changedDays.replaceChildren();
     if (!current || current._cached) changeText.textContent = 'Waiting for a fresh forecast; saved weather is not compared.';
     else {
       snapshot(current);
@@ -158,8 +160,14 @@ export function initForecastInsights(host) {
       if (result.age == null) changeText.textContent = 'Collecting a previous forecast for this location. Check again after the next refresh.';
       else {
         const when = new Date(result.base).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-        const brief = result.items.slice(0, 2).map(item => `${item.day}: ${item.text}`).join(' · ');
-        changeText.textContent = `${brief || 'No notable changes'}${result.items.length > 2 ? ` · ${result.items.length - 2} more changed days` : ''}. Compared with saved forecast ${when}.`;
+        changeText.textContent = result.items.length
+          ? `Compared with the forecast saved ${when}.`
+          : `No notable changes since the forecast saved ${when}.`;
+        for (const item of result.items) {
+          const row = node('div', '', changedDays, 'forecast-delta');
+          node('b', item.day, row);
+          node('span', item.text, row);
+        }
       }
     }
     renderClimate();

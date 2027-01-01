@@ -382,26 +382,26 @@ p.notice,p.muted,.empty p{margin:14px 0;font-size:13px}
 
 /* NWS status opens independently of the station's own live indicator. */
 .nws{position:relative;z-index:3;color:var(--lime);margin-left:5px;font-size:12px}
-.danger{--alert:#ff735e;color:var(--alert)}
-.caution{--alert:#ffce68;color:var(--alert)}
+.danger{--alert:var(--danger,#ff735e);color:var(--alert)}
+.caution{--alert:var(--caution,#ffce68);color:var(--alert)}
 summary{display:flex;align-items:center;cursor:pointer;gap:9px;list-style:none;text-transform:uppercase;letter-spacing:.045em}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";flex:none;border:solid currentColor;border-width:0 2px 2px 0;width:5px;height:5px;transform:rotate(45deg);margin:-3px 1px 0 4px}
 details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
-.nws summary{min-height:44px;padding:7px 11px;background:#030803;border:1px solid var(--alert,var(--line))}
+.nws summary{min-height:44px;padding:7px 11px;background:var(--card,#030803);border:1px solid var(--alert,var(--line))}
 .nws summary:hover,.nws[open] summary{border-color:currentColor}
-.nws summary span{color:var(--alert,#c5d9bc);padding-left:9px;border-left:1px solid var(--line)}
+.nws summary span{color:var(--alert,var(--light));padding-left:9px;border-left:1px solid var(--line)}
 .nws .icon{width:17px;height:17px}
-.nws div{position:absolute;top:calc(100% + 7px);left:0;width:min(320px,90vw);padding:17px;background:#050a05;color:var(--light);border:1px solid var(--alert,#5c8e3c);box-shadow:0 8px 22px #000c;line-height:1.6}
-.nws p{margin:7px 0;color:#bbcab8}
+.nws div{position:absolute;top:calc(100% + 7px);left:0;width:min(320px,90vw);padding:17px;background:var(--card,#050a05);color:var(--light);border:1px solid var(--alert,var(--line));box-shadow:0 8px 22px #000c;line-height:1.6}
+.nws p{margin:7px 0;color:var(--dim)}
 .nws a{display:inline-block;margin-top:2px;color:var(--alert,var(--lime));text-underline-offset:3px}
 .bulletins{margin-bottom:var(--gap);display:grid;grid-template-columns:minmax(0,1fr);gap:7px;overflow-wrap:anywhere}
-.bulletin{border:1px solid var(--alert);background:color-mix(in srgb,var(--alert) 7%,black);border-left-width:4px}
+.bulletin{border:1px solid var(--alert);background:color-mix(in srgb,var(--alert) 5%,var(--card,black));border-left-width:4px}
 .bulletin summary{padding:13px 17px;gap:14px;font-size:15px}
 .bulletin summary span{margin-left:auto;font-size:13px;letter-spacing:0}
 .bulletin div{padding:4px 18px 16px;max-width:96ch;overflow-wrap:anywhere}
 .bulletin h3{font-size:16px;margin:6px 0}
-.bulletin p{color:#e3ecdf;margin:5px 0 13px;white-space:pre-wrap;line-height:1.55}
+.bulletin p{color:var(--light);margin:5px 0 13px;white-space:pre-wrap;line-height:1.55}
 .bulletin .action{font-weight:700;color:var(--alert)}
 @media(max-width:1050px){
  header{gap:13px}
@@ -411,6 +411,7 @@ details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
 @media(max-width:1019px){
  header{gap:11px;padding:12px 0}
  .nws{order:4;flex-basis:100%}
+ .nws div{max-width:100%}
  .nws summary{padding-inline:11px;gap:9px}
  .nws summary:after{margin-left:auto}
  .bulletin summary{display:grid;grid-template-columns:auto 1fr auto;gap:5px 12px;font-size:13px;padding:12px}
@@ -642,7 +643,8 @@ main:has(option.sd-breeze:checked) .sd-dial strong{font-size:clamp(24px,8cqi,48p
 
 /* A theme owns only presentation. Alert semantics and the layout rules are shared. */
 [data-theme]{--faint:color-mix(in srgb,var(--line) 58%,var(--card));--pattern:none;--shadow:none;background:var(--bg);color:var(--light);scrollbar-color:var(--dim) var(--bg);font-family:var(--font)}
-.station:is([data-theme=gazette],[data-theme=alpine],[data-theme=field],[data-theme=ink],[data-theme=bauhaus]){color-scheme:light}
+.station:is([data-theme=gazette],[data-theme=alpine],[data-theme=field],[data-theme=ink],[data-theme=bauhaus]){color-scheme:light;--danger:#ac221a;--caution:#834000}
+.station[data-theme=blueprint]{--danger:#ff9078}
 
 [data-theme] main section:not(.bulletin){background:var(--card);border-radius:var(--round);box-shadow:var(--shadow)}
 [data-theme] section::before,[data-theme] section::after,[data-theme] .scene img,[data-theme] .scene:after,[data-theme] .timepiece:before{display:none}
@@ -658,7 +660,12 @@ main:has(option.sd-breeze:checked) .sd-dial strong{font-size:clamp(24px,8cqi,48p
 [data-theme] .sd-dial text{fill:var(--light)}
 [data-theme] .sd-dial text:first-of-type{fill:var(--lime)}
 [data-theme] .sd-layout select:not(:hover){border-color:var(--dim)}
-[data-theme] .sd-layout select{background:var(--card);appearance:auto;padding-right:6px;border-radius:min(10px,var(--round))}
+[data-theme] .sd-layout select{
+  background:linear-gradient(45deg,transparent 50%,var(--lime) 50%) right 18px center/5px 5px no-repeat,
+    linear-gradient(135deg,var(--lime) 50%,transparent 50%) right 13px center/5px 5px no-repeat,var(--card);
+  border-radius:min(10px,var(--round))
+}
+@media(forced-colors:active){.station .sd-layout select{background:none;appearance:auto;padding-right:6px}}
 [data-theme] .hours{scrollbar-color:var(--dim) var(--card)}
 [data-theme] .hour+.hour{border-color:var(--line)}
 [data-theme] .chance{color:var(--rain)}
@@ -672,7 +679,7 @@ main:has(option.sd-breeze:checked) .sd-dial strong{font-size:clamp(24px,8cqi,48p
 [data-theme] nav button:not([aria-pressed=true]):hover,[data-theme] .switch label:hover span{color:var(--lime);border-color:var(--lime)}
 [data-theme] nav button[aria-pressed=true],[data-theme] .switch:not(.type) input:checked+span{color:var(--card);background:var(--lime)}
 [data-theme] .switch.type input:checked+span{color:var(--lime)}
-[data-theme] :is(.nws,.bulletin){--lime:#c9edbc;--light:#f6fff4;--line:#56705c;--dim:#d1decf;font-family:ui-monospace,monospace;color:var(--alert,var(--lime))}
+[data-theme] :is(.nws summary,.nws div,.settings,.tools,.bulletin){border-radius:min(10px,var(--round))}
 [data-theme] .bulletin h2{color:var(--alert,var(--light))}
 [data-theme] .notice{background:#211608;color:#ffda85}
 [data-theme] p.notice{padding:8px 12px}

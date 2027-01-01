@@ -40,7 +40,15 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/barlow-semi-condensed-600.woff2" crossorigin>
 <!-- The module graph, so the browser fetches it in parallel with boot.js parsing rather than
      discovering each import one round trip at a time. -->
-<link rel="modulepreload" href="js/app.js">
+<!-- Refresh shared modules as one instance even when a cached parent imports them. -->
+<script type="importmap">
+{"imports":{
+  "./js/app.js":"./js/app.js?v=menus-4155",
+  "./js/intel.js":"./js/intel.js?v=menus-4155",
+  "./js/forecast-insights.js":"./js/forecast-insights.js?v=menus-4155",
+  "./station/appearance.js":"./station/appearance.js?v=menus-4155"
+}}
+</script>
 <link rel="modulepreload" href="js/api.js">
 <link rel="modulepreload" href="js/desk.js">
 <link rel="modulepreload" href="js/pro.js">
@@ -186,22 +194,8 @@
   .aqi-usg, .aqi-bad, .aqi-vbad { color: var(--bad); }
 
   /* the public dashboard hides the drawer rather than removing it — see boot.js */
-  #drawer[hidden], #btn-settings[hidden] { display: none!important; }
+  #drawer:not(.open), #drawer[hidden], #btn-settings[hidden] { display: none!important; }
 
-  /* settings drawer */
-  #drawer {
-    position: absolute; inset: 0 0 0 auto; width: min(420px, 100%); background: var(--panel);
-    border-left: 1px solid var(--line); overflow: auto;
-    /* the drawer scrolls to the bottom edge of the window, so the gesture bar sits on its last
-       control unless the inset is paid here too */
-    padding: var(--gap) var(--gap) calc(var(--gap) + env(safe-area-inset-bottom));
-    transform: translateX(100%); transition: transform .18s ease; z-index: 1000;
-  }
-  /* Above the notification stack (z 30) and the night dim (999): a drawer half-covered by a
-     banner is a drawer with an unreachable Save button. */
-  html[data-motion="full"] #drawer { transition: transform .38s cubic-bezier(.2, .9, .3, 1.12); }
-  #drawer { visibility: hidden; }
-  #drawer.open { transform: none; visibility: visible; }
   /* the detail slide-over: same dialog contract as the drawer, same look */
   #detail {
     position: fixed; inset: 0 0 0 auto; width: min(420px, 100%); background: var(--panel);
@@ -213,11 +207,6 @@
   #detail.open { transform: none; box-shadow: -24px 0 60px #0008; }
   #detail #detail-close { float: right; }
   [data-metric] { cursor: pointer; }
-  #drawer label { display: block; margin: 10px 0 4px; font-size: 12px; color: var(--muted); }
-  #drawer input, #drawer select {
-    width: 100%; padding: 8px; background: var(--bg); color: var(--text);
-    border: 1px solid var(--line); border-radius: 8px; font: inherit;
-  }
   .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   /* display:flex outranks the UA [hidden] rule, so a hidden .row would still show. */
   .row[hidden] { display: none; }
@@ -669,9 +658,9 @@
        drawer half off-screen. */
     input, select, textarea { min-height: 44px; font-size: 16px; }
     /* Save sits under a long scroll of settings; on a phone it has to stay reachable. */
-    #drawer-actions { position: sticky; bottom: 0; background: var(--panel); padding: 8px 0; }
+
     .phone-only { display: inline-flex; }
-    #drawer { width: 100%; }
+
     /* A phone is where the dashboard is read, not where it is rearranged: left on, the grips and
        resize handles cover the panel titles and swallow taps. So they are off until Settings →
        Rearrange panels asks for them, and then only the grip and the × — the width of a panel is
@@ -758,20 +747,6 @@
   #station-radar .radar-safe-caption.unavailable { inset:0; display:flex; flex-direction:column;
     justify-content:center; align-items:center; gap:18px; color:var(--text); font-size:16px; }
   #station-radar .watch-map { flex:1; min-height:0; }
-  /* In flow, not over the top of the page: absolute put the stack on the hero's right column, and
-     a severe banner never times out, so a warning hid the sun and moon times for as long as it ran.
-     Sticky keeps it on screen while the page scrolls; `:empty` means it costs no space unbannered. */
-  #notif-stack { position: sticky; flex: none; top: 8px; width: min(340px, calc(100% - 16px));
-    margin: 0 8px 0 auto; z-index: 30;
-    /* Reserve bounded space for warnings; the page flexes into the remaining viewport. */
-    max-height: 45vh; overflow-y: auto; }
-  #notif-stack:empty { display: none; }
-  .notif { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--accent);
-    border-radius: 8px; padding: 8px 28px 8px 10px; margin-bottom: 6px; position: relative; }
-  .notif-severe { border-left-color: var(--bad); }
-  .notif-wind, .notif-lightning { border-left-color: var(--warn); }
-  .notif-title { font-weight: 600; }
-  .notif-body { font-size: 12px; color: var(--muted); }
   /* freshness: a panel showing the last good data says how old it is instead of lying quietly */
   [data-ts].stale { position: relative; opacity: .7; }
   [data-ts].stale::after { content: attr(data-age); position: absolute; top: 0; right: 0;
@@ -781,8 +756,6 @@
   #layout-list > div { display: flex; align-items: center; gap: 4px; }
   #layout-name { flex: 1; padding: 8px; background: var(--bg); color: var(--text);
     border: 1px solid var(--line); border-radius: 8px; font: inherit; }
-  .notif-x { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: var(--muted);
-    font-size: 16px; cursor: pointer; }
   .timeline-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
   .tl-event { display:grid; gap:3px; padding:10px; border:1px solid var(--line); border-left:4px solid var(--accent);
     border-radius:8px; background:var(--panel2); cursor:pointer; min-width:0; }
@@ -904,30 +877,12 @@
   .signal-watch.on::after { content:'✓'; }
   .signals-raw { grid-column:1/-1; color:#62846d; font-size:10px; text-transform:uppercase;
     letter-spacing:.12em; }
-  #drawer { background:#010503; border-color:#1b5c35; box-shadow:-22px 0 55px #000b; padding:18px; }
-  #drawer input, #drawer select, #drawer button { background:#06100a; color:#e5ffed; border-color:#194b2c; }
-  #drawer input:focus, #drawer select:focus { outline:1px solid #39ff88; border-color:#39ff88;
-    box-shadow:0 0 14px #39ff8822; }
-  #drawer label { color:#a5c8b1; }
-  #drawer h2 { color:#58ff98; }
-  #drawer #btn-save { background:#123c24; color:#baffcf; border-color:#39ff88; }
-  .settings-intro { color:#7fa28b; font-size:12px; margin:0 0 10px; }
-  .settings-tabs { position:sticky; top:-18px; z-index:3; display:grid; grid-template-columns:repeat(3,1fr);
-    gap:4px; margin:0 -2px 12px; padding:8px 2px; background:#010503f2; backdrop-filter:blur(12px); }
-  .settings-tabs button { min-height:38px; border-radius:8px; }
-  .settings-tabs button.active { background:#123c24 !important; color:#aaffc4 !important;
-    border-color:#39ff88 !important; }
-  .settings-status { display:grid; gap:4px; margin:0 0 12px; padding:13px; border:1px solid #1b5c35;
-    border-radius:10px; background:#041008; }
-  .settings-status strong { color:#68ff9e; }
-  .settings-status small { color:#739780; }
-  .settings-panel[hidden] { display:none; }
   @media(max-width:900px) { .signal-overview{grid-template-columns:repeat(2,1fr)}
     .local-decisions{grid-template-columns:1fr}.signal-hours{grid-template-columns:repeat(3,1fr)}
     #signals-grid > .card{grid-column:1/-1 !important} }
 </style>
 <link rel="stylesheet" href="storm-watch.css">
-<link rel="stylesheet" href="desk-overview.css">
+<link rel="stylesheet" href="desk-overview.css?v=menus-4155">
 <link rel="stylesheet" href="midnight.css">
 <link rel="stylesheet" href="simple.css">
 <link rel="stylesheet" href="themes.css?v=dark-collection-20260926">
@@ -961,6 +916,8 @@
     font-size:14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
   #station-open:is(:hover,:focus-visible) { color:var(--accent); border-color:currentColor; }
 </style>
+<link rel="stylesheet" href="station-menus.css?v=menus-4155">
+<link rel="stylesheet" href="forecast-notices.css?v=menus-4155">
 </head>
 <body class="station-open">
 <header>
@@ -990,7 +947,7 @@
 </section>
 
 <main>
-  <div id="notif-stack"></div>
+  <div id="notif-stack" role="log" aria-label="Notifications" aria-live="polite" aria-relevant="additions"></div>
 <dialog id="station-radar" aria-label="HookEcho radar">
   <form method="dialog"><strong>HookEcho radar</strong><button type="submit" autofocus>Back to Station</button></form>
 </dialog>
@@ -1386,8 +1343,8 @@
     </div>
   </section>
 
-  <aside id="drawer">
-    <h2 style="margin-top:0">Settings</h2>
+  <aside id="drawer" aria-hidden="true">
+    <h2 id="settings-title">Settings</h2>
     <label>Tempest API token</label><input id="set-token" type="password" placeholder="personal use token">
     <label>Station ID</label><input id="set-station" inputmode="numeric">
     <label>Device ID (Tempest sensor)</label><input id="set-device" inputmode="numeric">
@@ -1397,8 +1354,6 @@
       reduced to sea level before it is shown, and doing that with the model's elevation instead
       of yours is why the dashboard and the console disagree by a few hundredths.</p>
     <h2 style="font-size:13px;margin-top:18px">Another brand of station</h2>
-    <p class="muted" style="font-size:12px">Leave as Tempest unless you have one of these. Push
-      brands need no keys — point the console at the address shown below.</p>
     <label>Station brand</label>
     <select id="set-source">
       <option value="">Tempest (or none)</option>
@@ -1452,10 +1407,10 @@
     <label>Units</label>
     <select id="set-units"><option value="imperial">Imperial</option><option value="metric">Metric</option></select>
     <label>Wind unit</label>
-    <select id="set-wind-unit"><option value="">Follow units above</option><option value="mph">mph</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="kt">knots</option></select>
+    <select id="set-wind-unit"><option value="">Automatic</option><option value="mph">mph</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="kt">knots</option></select>
     <label>Clock</label>
     <select id="set-clock"><option value="auto">Follow this device</option><option value="12">12-hour</option><option value="24">24-hour</option></select>
-    <label>Obs refresh (seconds)</label><input id="set-refresh" type="number" min="10" step="10">
+    <label>Reading interval (seconds)</label><input id="set-refresh" type="number" min="10" step="10">
     <label>Wind gust alert threshold (<span id="gust-unit">mph</span>)</label><input id="set-gust" type="number" min="0">
     <label>Nearby sensor radius (mi, 0 = manual only)</label><input id="set-nearby-radius" type="number" min="0">
     <div class="row"><button id="btn-station-save">Remember this station</button></div>
@@ -1768,7 +1723,7 @@
     <details><summary>Set up my station</summary>
       <div class="muted" style="font-size:12px">
         <p>Pick your brand in <b>My station → Station connection</b>, then set your location
-          in <b>Everyday → Weather location</b>. No Tempest and no account of any kind is needed.</p>
+          in <b>Everyday → Weather location</b>. You can also use a location without connecting a station.</p>
         <p><b>Tempest.</b> tempestwx.com → Settings → Data Authorizations → create a personal use
           token. The station ID is the number in your tempestwx.com station URL.</p>
         <p><b>Ecowitt</b> (Wittboy, GW1100/1200/2000/3000). WSView Plus → your gateway →
@@ -1789,7 +1744,7 @@
           uses and can stop working without notice.</p>
         <p><b>AcuRite Iris</b> and anything else: an RTL-SDR dongle and
           <code>rtl_433 -C si -F json</code> piped to <code>/ingest</code> — see the README.</p>
-        <p>Whatever the brand, <b>Station reporting</b> above shows what has arrived and when.</p>
+        <p>Check <b>My station → Calibration &amp; reporting</b> for the latest reports.</p>
       </div>
     </details>
     <details><summary>What version am I on, and how do I update?</summary>
@@ -1799,14 +1754,15 @@
         <a href="https://github.com/d4vid87/stormdesk/releases">the releases page</a>; settings
         and history survive.</div>
     </details>
-    <details><summary>I closed a panel and can't get it back</summary>
-      <div class="muted" style="font-size:12px">The <b>Hidden panels</b> list above — click the
-        panel's name to restore it. <b>Reset panel layout</b> puts everything back at once.</div>
+    <details><summary>How do I change the layout and theme?</summary>
+      <div class="muted">Open <b>Appearance</b> to preview a Station theme, then choose
+        <b>Save changes</b>. Choose <b>Close</b> to discard a preview.
+        You can also change <b>Layout</b> and <b>Theme</b> directly in Station view.</div>
     </details>
-    <details><summary>Where do the forecasts come from?</summary>
-      <div class="muted" style="font-size:12px">A Tempest station gets WeatherFlow's own forecast.
-        Everything else gets open-meteo, which is free and worldwide — Brazil, Europe, anywhere.
-        Watches and warnings come from the NWS and so are US-only.</div>
+    <details><summary>Where do forecasts and alerts come from?</summary>
+      <div class="muted">Tempest stations use WeatherFlow forecasts. Other sources use Open-Meteo.
+        Official alerts come from the National Weather Service in the US and Environment and Climate Change Canada in Canada.
+        To change forecast banners, open <b>Alerts &amp; sound → Notification categories → Forecast changes</b>.</div>
     </details>
     <details><summary>Can I see this on an iPad, a phone or another computer?</summary>
       <div class="muted" style="font-size:12px">Yes — open the address in this window's title bar
@@ -1827,7 +1783,7 @@
     <details><summary>Something is wrong — where do I report it?</summary>
       <div class="muted" style="font-size:12px">
         <a href="https://github.com/d4vid87/stormdesk/issues">github.com/d4vid87/stormdesk/issues</a>.
-        For anything about a station not reporting, a screenshot of <b>Station reporting</b> above
+        For anything about a station not reporting, a screenshot of <b>My station → Calibration &amp; reporting</b>
         answers most of the questions first.</div>
     </details>
 
@@ -1838,6 +1794,6 @@
   </aside>
 </main>
 
-<script type="module" src="js/boot.js?v=console-4154"></script>
+<script type="module" src="js/boot.js?v=menus-4155"></script>
 </body>
 </html>

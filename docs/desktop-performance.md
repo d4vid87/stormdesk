@@ -37,8 +37,8 @@ The Linux launcher checks `WD_RENDER`, then `--render`, then its saved configura
 
 Start with the same location and window size. Compare **Layout → Console** with **Pocket** for a minute each. Pocket omits charts and forecasts, which makes it useful on a small display. Check CPU use with the window focused and again after switching away.
 
-- **Polling.** On an owner or paired editor screen, open **Settings → Appearance → Display & accessibility → Eco mode**. Auto enables slower polling on devices reporting four logical cores or fewer. Always on slows many scheduled requests. The Station clock runs independently. Check the observation time when judging whether a feed has stopped.
-- **Observation refresh.** Under **Settings → My station → Calibration & reporting**, check **Obs refresh (seconds)**. A quicker poll cannot make the console send new data sooner.
+- **Polling.** On an owner or paired editor screen, open **Settings → Appearance → Reading preferences → Eco mode**. Auto enables slower polling on devices reporting four logical cores or fewer. Always on slows many scheduled requests. The Station clock runs independently. Check the observation time when judging whether a feed has stopped.
+- **Observation refresh.** Under **Settings → My station → Calibration & reporting**, check **Reading interval (seconds)**. A quicker poll cannot make the console send new data sooner.
 - **Motion.** The motion controls for the older Weather artwork do not select a Station layout or change HookEcho playback. For a simpler browser interface try [Lite](https://app.mystormdesk.com/lite/). Its radar starts with a still image.
 
 ## Wall display

@@ -291,23 +291,47 @@ export function notify({ id, category = 'info', title, body, severity = '', head
   // nothing makes a sound or reaches a phone. Severe weather is the exception it exists for.
   const quiet = inQuiet() && category !== 'severe';
   if (category !== 'info' && !quiet) push(entry);
-  // Official weather alerts own a persistent banner in the hero (desk.js). Routine app notices
-  // still use the temporary corner stack.
+  // Official alerts own a persistent banner. Routine notices share the space above the display.
   if (category !== 'severe') {
     const wrap = document.getElementById('notif-stack');
     const el = document.createElement('div');
     el.className = `notif notif-${category}`;
     el.dataset.nid = id || '';
-    el.innerHTML = `<div class="notif-title"></div><div class="notif-body"></div><button class="notif-x">×</button>`;
-    el.querySelector('.notif-title').textContent = title;
-    el.querySelector('.notif-body').textContent = body || '';
-    el.querySelector('.notif-x').onclick = () => el.remove();
+    const icon = category === 'changes'
+      ? 'M3 17l6-6 4 4 8-9M14 6h7v7'
+      : 'M5 17h14l-1.5-3V9a5.5 5.5 0 0 0-11 0v5zM10 20q2 2 4 0M12 2v1';
+    el.innerHTML = `<div class="notif-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg></div>
+      <div class="notif-body"></div>
+      <button type="button" class="notif-x">×</button>`;
+    el.querySelector('.notif-title').append(title);
+    const message = el.querySelector('.notif-body');
+    if (category === 'changes' && typeof body === 'string') {
+      // Conditions are provider text. Highlight direction without interpreting that text as HTML.
+      const [first, ...rest] = body.split('→');
+      message.append(first);
+      for (const part of rest) {
+        const arrow = document.createElement('b');
+        arrow.textContent = '→';
+        message.append(arrow, part);
+      }
+    } else message.textContent = body || '';
+    const close = el.querySelector('.notif-x');
+    close.setAttribute('aria-label', `Dismiss ${title}`);
+    const dismiss = () => {
+      if (close === document.activeElement) {
+        const neighbor = el.nextElementSibling || el.previousElementSibling;
+        (neighbor?.querySelector('.notif-x') || wrap.closest('#drawer')?.querySelector('.settings-close'))?.focus();
+      }
+      el.remove();
+    };
+    close.onclick = dismiss;
     wrap.prepend(el);
     if (document.documentElement.dataset.motion !== 'off') {
       try { el.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); }
       catch { /* no WAAPI */ }
     }
-    setTimeout(() => el.remove(), 30000);
+    setTimeout(dismiss, 30000);
     while (wrap.children.length > 4) wrap.lastElementChild.remove();
   }
   if (quiet) return;

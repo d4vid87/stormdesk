@@ -1,0 +1,261 @@
+/* The Station display has a shadow root. Use its palette outside that root
+   without changing the host's saved preferences or the radar map itself. */
+:root { --sd-scheme:dark }
+:root:is([data-station-theme=gazette],[data-station-theme=alpine],[data-station-theme=field],
+         [data-station-theme=ink],[data-station-theme=bauhaus]) { --sd-scheme:light }
+html :is(#drawer, #station-switch, #pair-viewer, #shortcuts, #detail, dialog:where(:not(#wizard))) {
+  --bg:var(--sd-bg); --panel:var(--sd-card); --text:var(--sd-light); --accent:var(--sd-lime);
+  --muted:var(--sd-dim); --line:var(--sd-line); --good:var(--sd-lime);
+  --panel2:color-mix(in srgb,var(--text) 5%,var(--panel));
+  --tint:color-mix(in srgb,var(--accent) 9%,var(--panel));
+  --control-radius:min(10px,var(--sd-round));
+  color-scheme:var(--sd-scheme);
+  font:14px/1.45 var(--sd-font);
+  font-variant-numeric:tabular-nums;
+  color:var(--text); background:var(--panel); border-color:var(--line);
+  accent-color:var(--accent);
+}
+html:is([data-station-theme=gazette],[data-station-theme=alpine],[data-station-theme=field],
+         [data-station-theme=ink],[data-station-theme=bauhaus]) #drawer {
+  --bad:#a21b23; --warn:#894305;
+}
+html body.station-open, html body.station-open > main { background:var(--sd-bg) }
+html body.station-open #station-switch, html #pair-viewer :is(button,input), html #station-radar button,
+html :is(#shortcuts,#detail,dialog:where(:not(#wizard))) :is(button,input,select) {
+  font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line);
+  border-radius:var(--control-radius); padding:9px 14px; min-height:44px;
+}
+html #station-radar form { background:var(--panel); border-bottom:1px solid var(--line) }
+html #station-radar form button, html #pair-viewer button { background:var(--accent); color:var(--bg); font-weight:bold }
+html :is(#shortcuts,#detail,dialog:where(:not(#wizard))) { border-radius:var(--sd-round) }
+html #drawer {
+  position:absolute; inset:0; z-index:1000; isolation:isolate;
+  width:auto; height:auto; min-height:0; border:0; margin:0;
+  box-sizing:border-box; background:var(--bg);
+  --gutter:clamp(16px,3.5%,54px);
+  padding:0 max(var(--gutter),calc((100% - 1180px)/2)) 0;
+  display:none; flex-direction:column; overflow:hidden;
+  container:settings / inline-size;
+}
+html #drawer.open { display:flex }
+#drawer *, #drawer *::before, #drawer *::after { box-sizing:border-box; min-width:0 }
+#drawer [hidden] { display:none!important }
+#drawer :is(.settings-bar,#settings-home,#drawer-actions) { overflow-wrap:anywhere }
+#drawer :is(h2,h3,p,nav,label,fieldset,legend,summary,.row) {
+  margin:0; padding:0; color:inherit; font:inherit; text-transform:none; letter-spacing:normal;
+}
+#drawer :where(.settings-bar,.settings-rail,.settings-body,#drawer-actions) :is(button,input,select,textarea) {
+  min-height:44px; max-width:100%; padding:10px 13px;
+  font:inherit; line-height:1.35; border:1px solid var(--line); border-radius:var(--control-radius);
+  background:var(--bg); color:var(--text); margin:0;
+}
+#drawer :where(.settings-bar,.settings-rail,.settings-body,#drawer-actions) button {
+  cursor:pointer; background:var(--panel2); font-weight:600;
+}
+#drawer :is(button,input,textarea,select,summary,a):focus-visible {
+  outline:2px solid var(--accent); outline-offset:2px;
+}
+#drawer :is(button,select,summary):not(:disabled):hover { border-color:var(--accent); color:var(--accent) }
+#drawer :is(input,select,textarea):disabled, #drawer button:disabled { opacity:.6; cursor:default }
+#drawer :is(input,textarea)::placeholder { color:var(--muted); opacity:.9 }
+#drawer :is(a,.ok) { color:var(--accent) }
+#drawer :is(.muted,.settings-panel p) { color:var(--muted); font:13px/1.55 var(--sd-font) }
+#drawer .settings-panel p { margin:8px 0 12px }
+#drawer :is(.settings-bar,.settings-rail,#settings-back,#drawer-actions) svg {
+  width:20px; height:20px; flex:none; display:block;
+}
+#drawer .settings-bar {
+  flex:none; display:flex; align-items:center; gap:20px;
+  padding: max(18px,env(safe-area-inset-top)) 0 18px; border-bottom:1px solid var(--line);
+}
+#drawer .settings-bar img { display:block; width:178px; height:auto }
+:root:is([data-station-theme=gazette],[data-station-theme=alpine],[data-station-theme=field],
+          [data-station-theme=ink],[data-station-theme=bauhaus]) #drawer .settings-bar img {
+  background:#0e1115; padding:5px 9px; border-radius:6px;
+}
+#drawer #settings-title {
+  font-size:15px; color:var(--muted); padding-left:20px; border-left:1px solid var(--line);
+  text-transform:uppercase; letter-spacing:.1em;
+}
+#drawer #settings-status { margin-left:auto; display:flex; align-items:center; gap:10px;
+  max-width:40%; font-size:13px; text-transform:uppercase; letter-spacing:.06em }
+#settings-status::before,#menu-theme-name::before {
+  content:""; width:8px; height:8px; flex:none; background:var(--accent);
+}
+#drawer .settings-bar .settings-close { display:grid; place-items:center; background:transparent; width:44px; padding:0; flex:none }
+#drawer #settings-home {
+  display:grid; grid-template-columns:clamp(242px,26%,302px) minmax(0,1fr); flex:auto; min-height:0;
+}
+#drawer :is(.settings-body,.settings-rail) {
+  min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent; scroll-padding-block:16px;
+}
+#drawer .settings-rail { padding:28px 22px 28px 3px; border-right:1px solid var(--line) }
+#drawer .settings-search { position:relative; display:flex; align-items:center; color:var(--muted); margin:0 0 24px }
+#drawer .settings-search svg { position:absolute; left:13px; width:17px; pointer-events:none }
+#drawer #settings-search { padding-left:40px; width:100%; background:var(--panel); color:var(--text) }
+#drawer .settings-rail nav { display:grid; gap:5px }
+#drawer .nav-group { margin:0 0 5px 12px; text-transform:uppercase; font-size:11px; color:var(--muted); letter-spacing:.13em }
+#drawer .nav-group:not(:first-child) { margin-top:22px }
+#drawer .settings-rail nav button {
+  display:flex; align-items:center; gap:13px; text-align:left;
+  width:100%; padding:13px 12px; color:var(--text); background:transparent; border-color:transparent;
+}
+#drawer .settings-rail nav button:is([aria-current],:hover) { background:var(--tint); border-color:var(--line); color:var(--accent) }
+#drawer .settings-rail nav button[aria-current] { box-shadow:inset 3px 0 var(--accent); border-color:var(--accent) }
+#drawer nav button svg:last-child { margin-left:auto; width:16px; opacity:.6 }
+#drawer .settings-rail strong { display:block; font-size:15px }
+#drawer .settings-rail small { display:block; color:var(--muted); font-size:12px; font-weight:400; margin:4px 0 0 }
+#drawer #settings-results button { display:grid; gap:4px; margin-bottom:7px; width:100%; text-align:left }
+#drawer #settings-results small { color:var(--accent); margin:0 }
+#drawer .settings-body { padding:28px 4px 30px clamp(24px,3.6cqw,46px) }
+#drawer #settings-back { display:none }
+#drawer .settings-heading {
+  display:flex; align-items:center; min-height:96px; margin-bottom:24px;
+  border:1px solid var(--line); border-radius:var(--sd-round); padding:18px clamp(18px,2.2cqw,28px);
+  background:linear-gradient(90deg,var(--panel) 16%,transparent),repeating-linear-gradient(90deg,transparent 0 31px,var(--line) 31px 32px),
+    repeating-linear-gradient(0deg,transparent 0 31px,var(--line) 31px 32px),var(--tint);
+}
+[data-station-theme="phosphor"] #drawer .settings-heading {
+  background:linear-gradient(90deg,#000 15%,transparent 80%),url(station/sunrise.svg) right 38%/auto 145% no-repeat,#000;
+}
+#drawer #settings-page-title { color:var(--text); font:bold clamp(24px,3cqw,34px)/1.2 var(--sd-font); letter-spacing:-.04em; outline:none }
+#drawer .settings-group {
+  min-inline-size:0; border:1px solid var(--line); background:var(--panel); border-radius:var(--sd-round);
+  padding:18px clamp(16px,2.1cqw,26px) 24px; margin:0 0 22px;
+}
+#drawer .settings-group legend, #drawer .settings-group > summary {
+  font-weight:700; font-size:13px; letter-spacing:.07em; text-transform:uppercase;
+}
+#drawer .settings-group legend { color:var(--accent); background:var(--panel); padding:0 8px; margin-left:-8px }
+#drawer details.settings-group { margin-bottom:10px; padding-block:0 }
+#drawer details.settings-group[open] { padding-bottom:22px }
+#drawer summary { cursor:pointer; padding-block:13px; min-height:46px }
+#drawer details.settings-group > summary {
+  display:flex; align-items:center; gap:12px; justify-content:space-between;
+  color:var(--text); padding-block:18px; list-style:none;
+}
+#drawer .settings-group > summary::-webkit-details-marker { display:none }
+#drawer .settings-group > summary::after {
+  content:""; width:9px; height:9px; margin-right:5px; flex:none; border:solid var(--accent);
+  border-width:0 2px 2px 0; transform:translateY(-25%) rotate(45deg);
+}
+#drawer .settings-group[open] > summary { color:var(--accent); border-bottom:1px solid var(--line); margin-bottom:16px }
+#drawer .settings-group[open] > summary::after { transform:translateY(25%) rotate(225deg) }
+#drawer details details { border-bottom:1px solid var(--line) }
+#drawer details details[open] { padding-bottom:18px }
+#drawer .settings-group label { display:block; margin:16px 0 7px; color:var(--muted); font-size:13px }
+#drawer .settings-group :is(legend,summary) + label, #drawer .unit-fields label { margin-top:0 }
+#drawer .settings-group :is(input:not([type=checkbox],[type=radio]),select,textarea) { width:100%; display:block; font-size:15px }
+#drawer .settings-group label > :is(input:not([type=checkbox],[type=radio]),select) { margin-top:6px }
+#drawer .settings-group select { cursor:pointer }
+#drawer .row { gap:9px; align-items:center; margin-top:12px; display:flex; flex-wrap:wrap }
+#drawer .row > :is(button,input,select) { flex:1 1 138px }
+#drawer .row > :is(input,select) { width:0 }
+#drawer #region-presets { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:0 }
+#drawer #region-presets button { padding:6px; background:var(--tint); color:var(--accent) }
+#drawer .unit-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:22px }
+#drawer #place-controls { flex-wrap:nowrap }
+#drawer #place-q { flex:auto; width:0 }
+#drawer #btn-place-search { flex:none; padding-inline:24px }
+#drawer #places { margin-top:14px; gap:10px }
+#drawer #places .saved-place { border-radius:var(--control-radius); max-width:100% }
+#drawer #places button[aria-pressed=true] { border-color:var(--accent); background:var(--tint); color:var(--accent) }
+#drawer #places .place-remove { margin-left:-1px }
+#drawer #places .saved-place:not(:first-child) .place { border-radius:var(--control-radius) 0 0 var(--control-radius) }
+#drawer .settings-panel label:has(input[type=checkbox]) {
+  display:flex; align-items:center; gap:12px; color:var(--text); margin:0;
+  min-height:46px; padding-block:7px; cursor:pointer;
+}
+#drawer .settings-panel input[type=checkbox] { flex:none; width:20px; height:20px; min-height:20px; padding:0; margin:0 }
+#drawer :is(.checkgrid,#notif-toggles) { display:grid; gap:2px 20px; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)) }
+#drawer .settings-panel .kv-rows > div, #drawer #diag div { gap:12px; flex-wrap:wrap; align-items:center }
+#drawer .settings-panel .row button { white-space:normal }
+#drawer #drawer-actions {
+  margin-top:0; flex:none; display:flex; flex-wrap:nowrap; align-items:center; gap:12px;
+  padding:18px 3px max(18px,env(safe-area-inset-bottom)); border-top:1px solid var(--line);
+}
+#drawer .settings-foot { margin-right:auto; display:flex; align-items:center; gap:18px; font-size:13px }
+#drawer .settings-foot small { color:var(--muted); font-size:12px }
+#drawer #menu-theme-name { display:flex; align-items:center; gap:9px; color:var(--accent); white-space:nowrap }
+#drawer #drawer-actions button { flex:none; padding-inline:24px; background:var(--bg) }
+#drawer #drawer-actions #btn-save {
+  color:var(--bg); background:var(--accent); border-color:var(--accent); font-weight:700;
+}
+#drawer #btn-save:hover { outline:1px solid var(--accent); outline-offset:3px }
+#drawer .theme-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr)); gap:9px }
+#drawer .theme-browser .theme-tile {
+  position:relative; display:flex; align-items:center; gap:12px; margin:0;
+  min-height:50px; padding:8px 10px; border:1px solid var(--line); border-radius:var(--control-radius);
+  font-size:14px; color:var(--text); cursor:pointer;
+}
+#drawer .theme-list .theme-tile:is(:hover,:has(:checked)) { border-color:var(--accent); background:var(--tint) }
+#drawer .theme-list .theme-tile:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:2px }
+#drawer .theme-list input { appearance:none; opacity:0; position:absolute; inset:0; width:100%; height:100%; cursor:pointer }
+#drawer .theme-tile span { display:flex; padding:5px; width:48px; height:28px; background:var(--sample); gap:3px; flex:none; border:1px solid var(--line); align-items:end }
+#drawer .theme-tile i { height:50%; background:var(--ink); flex:1 }
+#drawer .theme-tile i:nth-child(2) { height:100%; background:var(--key) }
+#drawer .theme-tile i:nth-child(3) { height:74%; background:var(--water) }
+#drawer .theme-tile:has(:checked)::after { content:"✓"; margin-left:auto; font-weight:bold; color:var(--accent) }
+
+@container settings (max-width: 890px) {
+  #drawer .unit-fields { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #drawer .settings-foot small { font-size:11px }
+  #drawer #menu-theme-name { display:none }
+  #drawer .theme-list { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container settings (max-width: 708px) {
+  #drawer .settings-bar { padding-block:max(10px,env(safe-area-inset-top)) 10px; gap:12px }
+  #drawer .settings-bar img { width:clamp(120px,40cqw,166px) }
+  #drawer #settings-title { padding-left:12px; font-size:12px }
+  #drawer #settings-status { display:none }
+  #drawer .settings-bar .settings-close { margin-left:auto }
+  #drawer #settings-home { grid-template-columns:100% }
+  #drawer .settings-rail { border:0; padding:16px 4px }
+  #drawer .settings-rail nav button { padding:11px 12px; border-color:var(--line); background:var(--panel) }
+  #drawer .settings-rail nav button[aria-current] { border-color:var(--line); color:var(--text); box-shadow:none; background:var(--panel) }
+  #drawer .settings-search { margin-bottom:16px }
+  #drawer #settings-home.in-section .settings-rail, #drawer #settings-home:not(.in-section) .settings-body { display:none }
+  #drawer .settings-body { padding:4px 4px 16px }
+  #drawer #settings-back { display:flex; align-items:center; gap:4px; background:none; color:var(--accent); padding:0 6px 0 0; margin:2px 0 6px; border:0 }
+  #drawer .settings-heading { min-height:76px; margin-bottom:16px; padding:14px }
+  [data-station-theme=phosphor] #drawer .settings-heading { background-size:auto,auto 115% }
+  #drawer .settings-heading h3 { max-width:83% }
+  #drawer .settings-group { padding-inline:14px; padding-bottom:17px; margin-bottom:14px }
+  #drawer .settings-group :is(input:not([type=checkbox],[type=radio]),select,textarea), #drawer #settings-search { font-size:16px }
+  #drawer #region-presets { gap:5px }
+  #drawer #drawer-actions { display:grid; grid-template-columns:1fr 1.6fr; padding-block:10px max(10px,env(safe-area-inset-bottom)); gap:8px }
+  #drawer #drawer-actions button { padding-inline:6px }
+  #drawer .settings-foot { grid-column:1/-1 }
+  #drawer .theme-browser .theme-tile { flex-wrap:wrap; font-size:13px; gap:7px }
+  #drawer .theme-tile span { width:34px; height:22px; padding:4px }
+}
+@container settings (max-width: 448px) {
+  #drawer .unit-fields { grid-template-columns:1fr }
+  #drawer .theme-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr)) }
+  #drawer .theme-browser .theme-tile { padding:8px; flex-wrap:nowrap }
+  #drawer #btn-place-search { padding-inline:14px }
+}
+@media(max-height:620px) {
+  #drawer .settings-bar { padding-block:4px }
+  #drawer #drawer-actions { padding-block:6px max(6px,env(safe-area-inset-bottom)) }
+  #drawer .settings-foot { display:none }
+  #drawer #drawer-actions { justify-content:flex-end }
+  #drawer .settings-heading { min-height:58px; padding-block:8px }
+}
+/* Keep native pickers and keyboard semantics. Draw the closed control using
+   the active palette even in WebKitGTK, where the default face is opaque. */
+@media (forced-colors:none) {
+  #drawer .settings-group select:not([multiple]), html body.station-open #station-switch {
+    appearance:none; padding-right:34px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),
+                     linear-gradient(135deg,var(--accent) 50%,transparent 50%);
+    background-position:right 18px center,right 13px center;
+    background-size:5px 5px; background-repeat:no-repeat;
+  }
+}
+@container settings (max-width: 290px) {
+  #drawer #settings-title { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%) }
+  #drawer .settings-heading h3 { max-width:100%; font-size:19px }
+  [data-station-theme=phosphor] #drawer .settings-heading { background:var(--panel) }
+}

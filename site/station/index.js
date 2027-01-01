@@ -5,7 +5,7 @@ import { themes, layoutOptions, applyTheme } from './appearance.js';
 import { alerts, calendar, clock, comparison, current, daily, esc, glyph,
   history as historyView, hourly, units } from './display.js';
 
-const styles = new URL('./weather.css', import.meta.url);
+const styles = new URL('./weather.css?v=menus-4155', import.meta.url);
 const sky = new URL('./sky.svg', import.meta.url);
 const brand = new URL('./supercell.svg', import.meta.url);
 const radio = (name, value, label, checked=false) =>

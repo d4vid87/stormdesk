@@ -48,7 +48,7 @@ window.fetch = async (input) => {
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   try {
-    const file = path === '/fixtures/weather-check.js' ? join(root, 'scripts', path) : join(root, 'site', ['/', '/wall', '/owner', '/public', '/station', '/native'].includes(path) ? 'index.html' : path);
+    const file = ['/fixtures/weather-check.js','/fixtures/station-menus.js'].includes(path) ? join(root, 'scripts', path) : join(root, 'site', ['/', '/wall', '/owner', '/public', '/station', '/native'].includes(path) ? 'index.html' : path);
     let body = await readFile(file);
     if (['/', '/wall', '/station'].includes(path)) body = Buffer.from(body.toString().replace('<head>', '<head>'+componentMode));
     if(path === '/') body = Buffer.from(body.toString().replace('</head>',seed+'</head>').replace('</body>','<script type="module" src="/fixtures/weather-check.js"></script></body>'));
@@ -181,6 +181,11 @@ try {
       }
       assert.deepEqual(owner, {fixture:false,hash:'#station',layout:'wind',theme:'sonar',actions:['radar'],exit:false,settings:true},
         'Saved dashboard and old bookmark open Station with the chosen layout, Radar and working Settings');
+      const menus = await send('Runtime.evaluate', {
+        expression: "import('/fixtures/station-menus.js').then(m => m.checkStationMenus())",
+        awaitPromise:true, returnByValue:true,
+      });
+      assert.equal(menus.result.value, true, menus.exceptionDetails?.exception?.description || 'Station menus');
       await send('Runtime.evaluate',{expression:`
         document.activeElement.blur();
         document.dispatchEvent(new KeyboardEvent('keydown',{key:'2'}));

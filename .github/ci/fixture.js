@@ -53,22 +53,29 @@ const fc = {
 addEventListener('load', async () => {
   document.documentElement.dataset.fixtureStage = 'controls';
   console.assert(document.querySelector('#settings-alerts #btn-voice-test') && document.querySelector('#settings-alerts #voice-status'), 'Voice test and status stay beside the speech setting');
-  const cards = [...document.querySelectorAll('[data-settings-category]')];
-  console.assert(cards.length === 6, 'Settings home has six categories');
+  const sections = [...document.querySelectorAll('[data-settings-category]')];
+  console.assert(sections.length === 6, 'Settings home has six categories');
   const retained = document.getElementById('set-units');
   const retainedValue = retained.value;
-  cards.forEach(card => {
-    card.click();
-    console.assert(!document.getElementById(`settings-${card.dataset.settingsCategory}`).hidden, 'Each card opens its category');
+  sections.forEach(section => {
+    section.click();
+    console.assert(!document.getElementById(`settings-${section.dataset.settingsCategory}`).hidden, 'Each section opens its category');
     document.getElementById('settings-back').click();
   });
   console.assert(retained === document.getElementById('set-units') && retained.value === retainedValue, 'Category navigation preserves original controls and unsaved values');
-  for(const [category,ids] of Object.entries({everyday:['place-q','set-units','set-clock'],appearance:['set-palette','set-font','set-motion'],alerts:['set-speak','set-quiet-start','rule-list'],station:['set-source','set-token','set-device','set-elev','health-center'],radar:['set-desk-radar','set-radar-site'],tools:['set-retention','btn-backup','set-mqtt-url','set-legacy-lan','btn-diag']})) {
+  for(const [category,ids] of Object.entries({everyday:['place-q','set-units','set-clock'],appearance:['menu-theme-phosphor','menu-layout','set-palette','set-font','set-motion'],alerts:['set-speak','set-quiet-start','rule-list'],station:['set-source','set-token','set-device','set-elev','health-center'],radar:['set-desk-radar','set-radar-site'],tools:['set-retention','btn-backup','set-mqtt-url','set-legacy-lan','btn-diag']})) {
     console.assert(ids.every(id => document.querySelector(`#settings-${category} #${id}`)), `Settings controls assigned: ${category}`);
   }
   const settingsSearch = document.getElementById('settings-search');
   settingsSearch.value = 'backup'; settingsSearch.dispatchEvent(new Event('input'));
-  console.assert(cards.filter(card => !card.hidden).length === 1 && !document.querySelector('[data-settings-category="tools"]').hidden, 'Search finds tools by nested controls');
+  const matches = document.querySelectorAll('#settings-results button');
+  console.assert(matches.length === 1 && matches[0].textContent.includes('Data & backups'), 'Search finds one matching submenu');
+  matches[0].click();
+  console.assert(!document.getElementById('settings-tools').hidden && document.getElementById('btn-backup').closest('details').open,
+    'Selecting the search result opens More tools and expands the backup controls');
+  settingsSearch.value = 'xyz-no-such-setting'; settingsSearch.dispatchEvent(new Event('input'));
+  console.assert(!document.getElementById('settings-empty').hidden && !document.querySelector('#settings-results button'),
+    'Unmatched search clears previous results');
   document.getElementById('drawer').dispatchEvent(new Event('settings:home'));
   // Use the same source as the day-detail dialog, which reads the active
   // forecast to guard against showing data from a previous station.
