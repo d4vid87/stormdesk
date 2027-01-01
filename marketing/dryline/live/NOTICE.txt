@@ -1,0 +1,12 @@
+StormDesk 4.15.1 · Weather desk edition
+Based on https://github.com/d4vid87/stormdesk/tree/24f2b5c41d9495b9d1f73482b5e1554a6e5a3917/site
+MIT license · See LICENSE and fonts/*OFL.txt.
+
+This static copy opens at Fort Worth, TX on first use. Location and display
+choices are local to the homepage. It runs the StormDesk dashboard in the
+monitor without installing the standalone app or syncing to a LAN host.
+
+Radar locations are from HookEcho's generated site registry, revision
+bd79deb0af1fbe541baba77e966897b71e4c3ebf, site/src/data/nexrad-sites.json.
+Network ranges follow HookEcho's crates/hookecho/src/geo.rs. They describe
+nominal reach. Station availability can change.

@@ -4,6 +4,19 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 
+/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self' https://app.hookecho.io; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Cache-Control: public, max-age=0, must-revalidate
+
+/dryline/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/dryline/live/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https://img.hookecho.io https://radar.weather.gov; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.open-meteo.com https://api.weather.gov https://api.met.no https://mapservices.weather.noaa.gov https://api.water.noaa.gov https://www.spc.noaa.gov https://www.wpc.ncep.noaa.gov https://mesonet.agron.iastate.edu https://photon.komoot.io https://api.weather.gc.ca https://swd.weatherflow.com wss://ws.weatherflow.com https://api.rainviewer.com https://img.hookecho.io https://radar.weather.gov; frame-src https://app.hookecho.io; base-uri 'self'; frame-ancestors 'self'; form-action 'self'
+  X-Robots-Tag: noindex
+
 /sample/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'none'

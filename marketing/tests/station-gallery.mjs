@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const gallery = read('index.html');
+const home = read('index.html');
 const sample = read('sample/index.html');
 const headers = read('_headers');
 const catalog = read('assets/gallery/layouts.js') + read('assets/gallery/themes.js');
@@ -29,11 +29,15 @@ for (const unit of ['imperial', 'metric']) {
   }
 }
 
-assert.match(gallery, /<iframe[^>]+src="\/sample\/\?layout=console"/);
-assert.match(gallery, /href="https:\/\/app.hookecho.io\/\?dock=focus"/);
+assert.doesNotMatch(home, /\/sample\/|assets\/gallery\/|carbon-preview/);
+assert.match(home, /<link rel="canonical" href="https:\/\/mystormdesk\.com\/">/);
+assert.match(read('dryline/pages.js'), /https:\/\/app\.hookecho\.io\/\?dock=focus/);
+assert.match(read('dryline/rooms.js'), /\?view=monitor#station/);
+assert.match(headers, /^\/\n[^]*?frame-src 'self' https:\/\/app\.hookecho\.io/m);
+assert.match(headers, /\/dryline\/live\/\*\n[^]*?frame-ancestors 'self'/);
 assert.match(headers, /^\/\*\n[^]*?frame-ancestors 'none'/);
 assert.match(headers, /\/sample\/\*\n[^]*?connect-src 'none'[^\n]+frame-ancestors 'self'/);
-for (const page of [sample, gallery]) {
+for (const page of [sample, home]) {
   assert.doesNotMatch(page, /<script(?![^>]*\bsrc=)|<style\b|\sstyle=|<input[^>]+type=['"]password/);
 }
 const [downloads, archive] = read('downloads.html').split('<details id="archive">');
@@ -42,4 +46,4 @@ assert.doesNotMatch(downloads, /releases\/download\/v/);
 assert.equal((archive.match(/releases\/download\/v4\.14\.2\//g) || []).length, 8);
 assert.match(read('updates/feed.xml'), /mystormdesk\.com\/releases#v4-15-0/);
 assert.match(read('releases.html'), /id="v4-15-0"/);
-console.log('Station gallery presets, sample states, CSP, public links and installer archive passed.');
+console.log('Live homepage, station presets, sample states, CSP, public links and installer archive passed.');

@@ -1,0 +1,1783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#121416">
+<meta name="robots" content="noindex">
+<link rel="modulepreload" href="js/station-screen.js?v=station1">
+<link rel="preload" href="station/weather.css?v=station1" as="style">
+<link rel="icon" href="../logos/supercell-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logos/supercell-icon.png">
+<title>StormDesk</title>
+<!-- The display face the numbers are set in. Bundled, not fetched from a CDN: a wall panel on a
+     LAN with no route out still has to render. -->
+<link rel="preload" as="font" type="font/woff2" href="fonts/barlow-semi-condensed-600.woff2" crossorigin>
+<!-- The module graph, so the browser fetches it in parallel with boot.js parsing rather than
+     discovering each import one round trip at a time. -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/api.js">
+<link rel="modulepreload" href="js/desk.js">
+<link rel="modulepreload" href="js/pro.js">
+<link rel="modulepreload" href="js/layout.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/motion.js">
+<link rel="modulepreload" href="js/sky.js">
+<style>
+  @font-face { font-family: 'Barlow SC'; font-style: normal; font-weight: 500; font-display: swap;
+    src: url(fonts/barlow-semi-condensed-500.woff2) format('woff2'); }
+  @font-face { font-family: 'Barlow SC'; font-style: normal; font-weight: 600; font-display: swap;
+    src: url(fonts/barlow-semi-condensed-600.woff2) format('woff2'); }
+  :root {
+    --bg: #121416; --panel: #23272b; --panel2: #363e45; --line: #41484e;
+    --text: #f2f4f5; --muted: #b1b8bf; --accent: #d9e1e8; --warn: #ffc66d; --bad: #ff8e87; --good: #a7d6bd;
+    --gap: 12px;
+    /* Condensed and tabular: a broadcast number counts up without the line shuffling sideways. */
+    --num: 'Barlow SC', system-ui, sans-serif;
+  }
+  #clock-time, #hero-temp, .ginner b, .dc-temp b, .dc-temp span, #t-model, .tick b, #aqi-val,
+  .now-temp, #trends .warm, #trends .cool {
+    font-family: var(--num); font-variant-numeric: tabular-nums;
+  }
+  /* Light theme is the same palette inverted, not a second stylesheet — every rule below reads
+     these six variables and nothing else knows a theme exists. */
+  html[data-theme="light"] {
+    --bg: #f2f5f8; --panel: #ffffff; --panel2: #e8edf3; --line: #ccd6e0;
+    --text: #16202b; --muted: #5c6b7d; --accent: #0b74d1; --warn: #a35a00; --bad: #c02a22; --good: #187a45;
+  }
+  /* Palette packs. Same six variables, four opinions about them — OLED for a screen that saves
+     power on true black, solarized for the people who ask for it everywhere, high contrast for
+     a bright room, e-ink for a panel that is being photographed by a slow display. */
+  html[data-palette="oled"] { --bg: #000; --panel: #010503; --panel2: #06100a; --line: #174c2d;
+    --text: #e6ffed; --muted: #80a98c; --accent: #39ff88; --good: #39ff88; }
+  html[data-palette="solarized"] { --bg: #002b36; --panel: #073642; --panel2: #0b4653; --line: #17505c;
+    --text: #eee8d5; --muted: #93a1a1; --accent: #268bd2; --warn: #b58900; --bad: #dc322f; --good: #859900; }
+  html[data-palette="solarized"][data-theme="light"] { --bg: #fdf6e3; --panel: #fff; --panel2: #eee8d5;
+    --line: #d8d0bd; --text: #073642; --muted: #657b83; }
+  html[data-palette="contrast"] { --bg: #000; --panel: #000; --panel2: #111; --line: #fff;
+    --text: #fff; --muted: #d8d8d8; --accent: #4fd8ff; --warn: #ffd24f; --bad: #ff8a80; --good: #7cff9e; }
+  html[data-palette="contrast"][data-theme="light"] { --bg: #fff; --panel: #fff; --panel2: #f0f0f0;
+    --line: #000; --text: #000; --muted: #303030; --accent: #005bbb; }
+  html[data-palette="eink"] { --bg: #fff; --panel: #fff; --panel2: #f4f4f4; --line: #333;
+    --text: #000; --muted: #444; --accent: #000; --warn: #000; --bad: #000; --good: #000; }
+  /* An e-ink panel refreshes in whole frames: shadows, gradients and transitions are smear. */
+  html[data-palette="eink"] * { box-shadow: none !important; text-shadow: none !important;
+    background-image: none !important; transition: none !important; animation: none !important; }
+  html[data-density="compact"] { --gap: 7px; }
+  html[data-density="compact"] .card { padding: 8px 10px; }
+  body.big-numbers .now-temp { font-size: 88px; }
+  body.big-numbers .kv-rows { font-size: 16px; }
+  /* Night dim: one overlay, no repaint of anything underneath. */
+  #shortcuts {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px;
+    min-width: 260px;
+  }
+  #shortcuts[hidden] { display: none; }
+  body.dimmed::after {
+    content: ''; position: fixed; inset: 0; background: #000; opacity: var(--dim, .45);
+    pointer-events: none; z-index: 999; transition: opacity 60s linear;
+  }
+  /* Keyboard focus has to be visible on every theme and palette — the default ring disappears
+     entirely on the dark panels. :focus-visible, so a mouse click doesn't leave one behind. */
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: var(--gap);
+    /* The Android window is edge to edge, so the status bar sits on top of this row unless the
+       inset is paid here. Every other platform reports 0 and nothing moves. */
+    padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+      8px calc(12px + env(safe-area-inset-left));
+    background: var(--panel); border-bottom: 1px solid var(--line); flex: none;
+  }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; letter-spacing: .04em; }
+  /* The app and its desktop frame share the same station emblem. */
+  #brand { height: 26px; width: 26px; flex: none; border-radius: 6px; }
+  nav { display: flex; gap: 4px; flex: 1; min-width: 0; }
+  .tab {
+    background: none; border: 1px solid transparent; color: var(--muted); padding: 6px 14px;
+    border-radius: 8px; cursor: pointer; font: inherit;
+  }
+  .tab.active { background: var(--panel2); border-color: var(--line); color: var(--text); }
+  .iconbtn { background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; }
+  main { flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  section.page { display: none; flex: 1; min-height: 0; height: 100%; overflow: auto;
+    padding: var(--gap) calc(var(--gap) + env(safe-area-inset-right))
+      calc(var(--gap) + env(safe-area-inset-bottom)) calc(var(--gap) + env(safe-area-inset-left)); }
+  section.page.active { display: block; }
+
+  /* cap columns so an ultrawide doesn't smear 8 cards into one thin row */
+  .grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    max-width: 1500px; margin: 0 auto; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .card h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-variant-numeric: tabular-nums; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+
+  #card-now { grid-column: span 2; }
+  .now-main { display: flex; align-items: center; gap: 16px; }
+  .now-icon { font-size: 56px; }
+  .now-temp { font-size: 64px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+  .now-temp small { font-size: 24px; color: var(--muted); }
+
+  #nnl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .nnl-card { background: var(--panel2); border-radius: 10px; padding: 10px; text-align: center; }
+  .nnl-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .nnl-icon { font-size: 28px; }
+  .nnl-temp { font-size: 24px; }
+  .nnl-sub { font-size: 12px; color: var(--muted); }
+
+  #pulse { display: flex; gap: 4px; align-items: flex-end; height: 90px; margin-top: 8px; }
+  .pulse-col { flex: 1; text-align: center; font-size: 11px; color: var(--muted); }
+  .pulse-bar { height: 46px; background: var(--panel2); border-radius: 3px; display: flex; align-items: flex-end; }
+  .pulse-bar i { display: block; width: 100%; background: var(--accent); border-radius: 3px; min-height: 1px; }
+
+  .tenday-row { display: grid; grid-template-columns: 42px 24px 1fr 44px 40px 40px; gap: 6px;
+    padding: 5px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .tenday-row:last-child { border: 0; }
+  .td-cond, .td-pop { color: var(--muted); font-size: 13px; }
+  .td-lo { color: var(--muted); }
+
+  .alert { background: var(--panel2); border-left: 3px solid var(--warn); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+  .alert.sev-severe, .alert.sev-extreme { border-color: var(--bad); }
+  .alert-head { display: flex; justify-content: space-between; font-weight: 600; }
+  .alert-head span { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .alert-time { font-size: 12px; color: var(--muted); }
+  .alert p { white-space: pre-wrap; font-size: 12px; color: var(--muted); max-height: 240px; overflow: auto; }
+
+  .kv-rows div { display: flex; justify-content: space-between; padding: 2px 0; font-size: 13px;
+    font-variant-numeric: tabular-nums; }
+  .kv-rows div span:first-child { color: var(--muted); }
+  #aqi-val { font-size: 40px; font-variant-numeric: tabular-nums; }
+  .aqi-good { color: var(--good); } .aqi-mod { color: var(--warn); }
+  .aqi-usg, .aqi-bad, .aqi-vbad { color: var(--bad); }
+
+  /* the public dashboard hides the drawer rather than removing it — see boot.js */
+  #drawer[hidden], #btn-settings[hidden] { display: none!important; }
+
+  /* settings drawer */
+  #drawer {
+    position: absolute; inset: 0 0 0 auto; width: min(420px, 100%); background: var(--panel);
+    border-left: 1px solid var(--line); overflow: auto;
+    /* the drawer scrolls to the bottom edge of the window, so the gesture bar sits on its last
+       control unless the inset is paid here too */
+    padding: var(--gap) var(--gap) calc(var(--gap) + env(safe-area-inset-bottom));
+    transform: translateX(100%); transition: transform .18s ease; z-index: 1000;
+  }
+  /* Above the notification stack (z 30) and the night dim (999): a drawer half-covered by a
+     banner is a drawer with an unreachable Save button. */
+  html[data-motion="full"] #drawer { transition: transform .38s cubic-bezier(.2, .9, .3, 1.12); }
+  #drawer { visibility: hidden; }
+  #drawer.open { transform: none; visibility: visible; }
+  /* the detail slide-over: same dialog contract as the drawer, same look */
+  #detail {
+    position: fixed; inset: 0 0 0 auto; width: min(420px, 100%); background: var(--panel);
+    border-left: 1px solid var(--line); overflow: auto; z-index: 1002;
+    padding: var(--gap) var(--gap) calc(var(--gap) + env(safe-area-inset-bottom));
+    transform: translateX(100%); transition: transform .2s;
+  }
+  html[data-motion="full"] #detail { transition: transform .38s cubic-bezier(.2, .9, .3, 1.12); }
+  #detail.open { transform: none; box-shadow: -24px 0 60px #0008; }
+  #detail #detail-close { float: right; }
+  [data-metric] { cursor: pointer; }
+  #drawer label { display: block; margin: 10px 0 4px; font-size: 12px; color: var(--muted); }
+  #drawer input, #drawer select {
+    width: 100%; padding: 8px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; font: inherit;
+  }
+  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  /* display:flex outranks the UA [hidden] rule, so a hidden .row would still show. */
+  .row[hidden] { display: none; }
+  .row button { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); font: inherit; cursor: pointer; }
+  .row button.primary { background: var(--accent); color: #04121d; border-color: var(--accent); }
+  #diag div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+  .ok { color: var(--good); } .fail { color: var(--bad); } .warn { color: var(--warn); }
+
+  /* ---- pro desk ---- */
+  #desk { padding: 0; }
+  /* One flat 12-column grid holds every Desk panel, so anything can be dragged anywhere —
+     the radar included. Column span is what a horizontal resize edits. */
+  /* #desk pays no padding, so this owes the insets section.page would have paid — without them the
+     last panel sits under the gesture bar, and in landscape the right edge does too. */
+  #desk-stack { max-width: 1560px; margin: 0 auto;
+    padding: var(--gap) calc(var(--gap) + env(safe-area-inset-right))
+      calc(var(--gap) + env(safe-area-inset-bottom)) calc(var(--gap) + env(safe-area-inset-left)); display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+  #desk-stack > * { grid-column: span 12; }
+  #desk-radar { grid-column: span 6; grid-row: span 2; }
+  #trends, #c48 { grid-column: span 6; }
+
+  /* Every panel carries a drag grip and three resize handles. Overflow stays hidden so a resized
+     panel clips instead of spilling over its neighbour. */
+  [data-panel] { position: relative; overflow: hidden; min-width: 160px; min-height: 60px; }
+  /* Panels are switched off with the hidden property, and every one of them sets its own display,
+     which quietly wins: a radar turned off left a 420px hole in the Desk. */
+  [data-panel][hidden] { display: none !important; }
+  [data-panel].dragging { position: fixed; z-index: 40; pointer-events: none; opacity: .9;
+    box-shadow: 0 18px 40px #000a; outline: 2px solid var(--accent); }
+  .ph { border: 2px dashed var(--accent); border-radius: 12px; background: #4fb8ff14; }
+  [data-panel].resizing { outline: 2px solid var(--accent); }
+  .grip { position: absolute; top: 5px; right: 5px; width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: grab; color: #cdd7e2;
+    background: #0b111ad9; border: 1px solid var(--line); opacity: 0; transition: opacity .15s;
+    font-size: 15px; line-height: 1; z-index: 6; user-select: none; touch-action: none; }
+  .grip:active { cursor: grabbing; }
+  /* Hide sits beside the grip and inherits its show/hide rules, including the locked-layout one. */
+  .grip-hide { right: 40px; cursor: pointer; font-size: 18px; padding: 0; }
+  /* A group's own furniture goes top left. Top right is where the last panel in the group's first
+     row puts its grip, and the child's sits above the group's — which is why a group could only be
+     taken apart panel by panel and never moved as a unit. */
+  .grip-group { left: 5px; right: auto; }
+  .grip-hide.grip-group { left: 40px; right: auto; }
+  /* Top left is also where the group's first panel prints its title, so the two furniture chips
+     sat on the word — "Lightning" read "ght-x-ing". The group gets a strip of its own for as long
+     as the furniture is showing, the same way editing mode gives every panel one. */
+  body:not(.layout-locked) [data-panel]:has(> .grip-group) { padding-top: 34px; }
+  .panel-hidden { display: none; }
+  /* controls that only mean something at phone width; the phone media query switches them on,
+     so this has to sit above it — same specificity, and the later rule wins. */
+  .phone-only { display: none; }
+  /* Rearrange mode, for a phone. Keyed on the class alone and marked !important on purpose: the
+     phone block below hides the grips, and this has to beat it wherever the two meet — the button
+     that sets the class only exists at phone width, so there is nothing else to guard against.
+     The headroom keeps the panel's own title readable under the grip while the mode is on. */
+  body.editing .grip, body.editing .grip-hide { display: flex !important; opacity: 1; }
+  body.editing [data-panel] { padding-top: 34px; }
+
+  /* Fat, visible, touch-sized targets. `touch-action: none` is what lets a finger drag them
+     instead of scrolling the page. */
+  .rz { position: absolute; z-index: 6; opacity: 0; transition: opacity .15s; touch-action: none;
+    background: var(--accent); }
+  .rz-e { top: 12%; bottom: 12%; right: 0; width: 12px; cursor: ew-resize;
+    border-radius: 6px 0 0 6px; }
+  .rz-s { left: 12%; right: 12%; bottom: 0; height: 12px; cursor: ns-resize;
+    border-radius: 6px 6px 0 0; }
+  .rz-se { right: 0; bottom: 0; width: 26px; height: 26px; cursor: nwse-resize; border-radius: 8px 0 0 0;
+    background: linear-gradient(135deg, transparent 42%, var(--accent) 42%); }
+
+  /* Faintly on at all times so the affordance is findable, full strength on hover. Hiding them
+     until hover meant nobody could tell a panel was movable in the first place. */
+  .grip { opacity: .4; }
+  .rz { opacity: .18; }
+  [data-panel]:hover > .grip { opacity: 1; }
+  [data-panel]:hover > .rz { opacity: .6; }
+  .rz:hover, .rz:active { opacity: .95 !important; }
+  body.resizing iframe { pointer-events: none; }
+  body.resizing { user-select: none; }
+  /* a finger, not a mouse — some desktop webviews report `hover: none` on their own, and this
+     bump is only wanted where there is no cursor to reveal the handles. */
+  @media (hover: none) and (pointer: coarse) {
+    .grip { opacity: .85; }
+    .rz { opacity: .4; }
+  }
+  #hero .rz-e, #hero .rz-se { background-image: linear-gradient(135deg, transparent 42%, #ffffffcc 42%); }
+
+  /* kiosk: the panels and nothing else. Exit with f, Escape, or three taps on the clock. */
+  body.kiosk header { display: none; }
+  /* hero */
+  #hero-fx { position: absolute; inset: 0; pointer-events: none; }
+  /* the canvas is positioned, so the content has to be too or it paints underneath */
+  /* The grip and the resize handles are excluded on purpose: three id selectors outrank
+     `.grip { position: absolute }`, so without this the furniture fell into the flow and the grip
+     painted as a black chip over the clock. They carry their own z-index, above the canvas. */
+  #hero > :where(:not(#hero-fx):not(#hero-sky):not(#hero-orb):not(.grip):not(.rz)) { position: relative; z-index: 1; }
+  #hero { padding: 16px 20px 20px; color: var(--hero-text, #fff); overflow: hidden; border-radius: 12px;
+    background: linear-gradient(160deg, var(--sky-a, #1f6fb8), var(--sky-b, #7fb6e6)); }
+  /* The live sky: two stacked layers so a colour change crossfades instead of snapping, and one
+     disc for the sun or the moon on its real arc across the panel. Full motion only — at every
+     other level the gradient above is the whole sky. */
+  #hero-sky { position: absolute; inset: -10% 0 -10% 0; pointer-events: none; display: none; }
+  #hero-sky .sky-l { position: absolute; inset: 0; opacity: 0; transition: opacity 2s linear; }
+  #hero-sky .sky-l.on { opacity: 1; }
+  #hero-orb { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    border-radius: 50%; pointer-events: none; display: none;
+    background: radial-gradient(circle at 40% 38%, #fff6d0, #ffcf5e 55%, #ffab2e 100%);
+    box-shadow: 0 0 60px 18px #ffdf9a55; }
+  #hero-orb.night { background: none; box-shadow: 0 0 44px 12px #cfe0ff33; }
+  #hero-orb.glide { transition: transform 60s linear; }
+  html[data-motion="full"] #hero-sky, html[data-motion="full"] #hero-orb { display: block; }
+  html[data-palette="eink"] #hero-sky, html[data-palette="eink"] #hero-orb { display: none; }
+  /* e-ink kills background-image, so the gradient goes and white-on-white would follow. */
+  html[data-palette="eink"] #hero { --hero-text: var(--text); background-color: var(--bg);
+    border: 1px solid var(--line); }
+  #hero-clock { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 10px;
+    font-variant-numeric: tabular-nums; }
+  #clock-time { font-size: 56px; font-weight: 600; line-height: 1; }
+  #clock-date { font-size: 18px; }
+  .hero-top { display: flex; justify-content: space-between; font-size: 14px; }
+  .hero-right { text-align: right; }
+  .hero-dim { opacity: .78; }
+  #hero-place { font-size: 22px; font-weight: 600; }
+  #hero-sun { font-size: 17px; font-weight: 500; }
+  /* Beside the temperature, not floating over the middle of the panel: with a live sky behind
+     it, an absolutely positioned glyph sat wherever the sun happened to be. */
+  /* Tappable: it reads the day out loud (intel.js briefing). The children stay inert so a tap
+     always lands on the icon itself. */
+  #hero-icon { position: relative; width: 96px; height: 96px; opacity: .95; flex: none; cursor: pointer; }
+  #hero-icon > * { pointer-events: none; }
+  #hero-icon svg, #hero-icon img { width: 96px; height: 96px; }
+  /* A radial glow behind the glyph rather than a 26px drop-shadow filter on it: the filter
+     re-rasterised the whole icon on every repaint. */
+  html[data-motion="full"] #hero-icon::before { content: ''; position: absolute; inset: -18%;
+    background: radial-gradient(circle, #ffe9a855, transparent 70%); }
+  #hero-feels { margin-top: 20px; font-size: 15px; }
+  .hero-now { display: flex; align-items: baseline; gap: 16px; }
+  #hero-temp { font-size: 84px; font-weight: 500; line-height: .95; }
+  #hero-cond { font-size: 30px; font-weight: 600; }
+  #hero-hilo { font-size: 16px; }
+  .live { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: #0f1c2b; color: #fff;
+    display: inline-flex; align-items: center; gap: 5px; }
+  .live.on { color: #7dffb0; }
+  /* Ambient life: the live badge breathes while the station is reporting. Opacity only. */
+  html[data-motion="full"] .live.on { animation: breathe 2.4s ease-in-out infinite alternate; }
+  @keyframes breathe { from { opacity: .72; } to { opacity: 1; } }
+
+  /* ticker */
+#src-health { display: flex; gap: 5px; align-items: center; }
+#src-health i { width: 8px; height: 8px; border-radius: 50%; background: #46c26a; }
+#src-health i.stale { background: #e2b23c; }
+#src-health i.bad { background: #e2553c; }
+  #ticker { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; }
+  #ticker-track { flex: 1; white-space: nowrap; overflow: hidden; display: flex; gap: 14px; align-items: center;
+    animation: tick 60s linear infinite; animation-play-state: paused; }
+  body.ticker-live #ticker-track { animation-play-state: running; }
+  body.ticker-live #ticker-track.paused { animation-play-state: paused; }
+  /* the track holds the item list twice, so -50% lands exactly on the copy and the first item
+     never scrolls away for good. */
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  #ticker-track.still { animation: none; }
+  /* The page turn: a band of light across the whole content area as a section arrives. */
+  main.wipe { position: relative; }
+  main.wipe::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 40;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.10) 50%, transparent 60%);
+    animation: wipe .55s ease-out forwards; }
+  @keyframes wipe { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  /* The 48-hour line draws itself on when it changes (pathLength=1, so this is unit-free). */
+  html[data-motion="full"] #c48-temp path.draw { stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: draw 1s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  /* The text does not just stop at the panel edge, it fades out of it. */
+  #ticker-track { -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  /* Under a Severe or Extreme warning the strip becomes the red crawl. The glow is drawn inside
+     with an inset shadow — [data-panel] clips its overflow, so an outer glow would be invisible. */
+  #ticker.alert { background: #3a0d0d; border-color: #a3231d; box-shadow: inset 0 0 24px #ff3b2f44; }
+  #ticker.alert .tick { color: #ffe9e7; font-weight: 600; }
+  #ticker.alert .tick b { background: #a3231d; border-color: #ff6a5e; color: #fff; }
+  #ticker.alert #ticker-track { animation-duration: 30s; }
+  html[data-motion="full"] #ticker.alert { animation: alertPulse 1.8s ease-in-out infinite alternate; }
+  @keyframes alertPulse { from { box-shadow: inset 0 0 18px #ff3b2f33; } to { box-shadow: inset 0 0 34px #ff3b2f77; } }
+  /* Motion off: the ticker is a composited transform running forever, and every transition here
+     is a repaint on a machine that has none to spare. Eco no longer implies this — eco is about
+     polling rate, the Motion setting is about movement (and defaults to Lite on eco hardware).
+     Reduced-motion gets the same treatment for the reason it asks for it. */
+  html[data-motion="off"] #ticker-track, html[data-motion="off"] #ticker-track.paused { animation: none; }
+  html[data-motion="off"] * { transition: none !important; animation: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    #ticker-track, body.ticker-live #ticker-track { animation: none; }
+    * { transition: none !important; }
+  }
+  /* Gauge faces move as objects: needles swing with a little overshoot, dashed arcs do not (an
+     arc that overshoots draws past its own end). */
+  html:not([data-motion="off"]) :is([data-needle], [data-dot], [data-fill], [data-len]) {
+    transition: transform .7s cubic-bezier(.34, 1.5, .64, 1);
+  }
+  html:not([data-motion="off"]) [data-arc] {
+    transition: stroke-dasharray .7s cubic-bezier(.2, .8, .2, 1), stroke-dashoffset .7s cubic-bezier(.2, .8, .2, 1);
+  }
+  [data-needle], [data-dot], [data-len] { transform-box: view-box; transform-origin: 50% 50%; }
+  [data-fill] { transform-box: fill-box; transform-origin: 50% 100%; }
+  /* The entrance sweep: a band of light crossing a panel as it arrives. */
+  .streak { position: relative; }
+  .streak::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.14) 50%, transparent 65%);
+    animation: streak .55s ease-out forwards; }
+  @keyframes streak { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .tick { font-size: 15px; }
+  .tick b { background: #1a2432; border: 1px solid var(--line); color: var(--warn); font-size: 11px;
+    letter-spacing: .1em; padding: 3px 8px; border-radius: 5px; margin-right: 9px; }
+  .tick-sep { color: var(--muted); }
+  #ticker-pause { background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
+    border-radius: 6px; cursor: pointer; padding: 2px 8px; }
+
+  /* radar beside the numbers, the way the reference reads */
+  #desk-radar { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-height: 420px;
+    position: relative; height: 100%; background: var(--panel); display: flex; align-items: center; justify-content: center; }
+  #desk-radar-frame { width: 100%; height: 100%; border: 0; display: none; }
+  #desk-radar.loaded > #desk-radar-frame { display: block; }
+  /* The still: a weak box cannot afford megabytes of wasm painting a loop, but it can afford one
+     PNG every five minutes. Same panel, same size, no iframe at all. */
+  #desk-radar-still { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+  #desk-radar-caption { position: absolute; inset: auto 0 0 0; padding: 6px 10px; font-size: 12px;
+    background: var(--panel2); pointer-events: none; }
+  #desk-radar-caption a { pointer-events: auto; }
+  #desk-radar.unreachable::after { content: 'Radar unreachable'; position: absolute; inset: auto 0 0 0;
+    padding: 6px 10px; font-size: 13px; color: var(--muted); background: var(--panel2); }
+  /* Loaded in HookEcho's `?embed` mode: chromeless, and holding one frame a minute until it is
+     touched. Without that it repaints ten times a second, and the desktop app's WebKit webview
+     redraws the whole Desk on every one of those frames — enough to peg a core. */
+
+  #ha-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  #ha-panel h2 { margin: 0 0 6px; font-size: 13px; color: #cdd7e2; font-weight: 500; }
+  #ha-rows > div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+
+  #trends { display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  #trends > div { padding: 10px 14px; border-left: 1px solid var(--line); }
+  #trends > div:first-child { border-left: 0; }
+  #trends h3 { margin: 0 0 3px; font-size: 13px; color: #cdd7e2; font-weight: 500; }
+  #trends .warm { color: var(--warn); font-size: 23px; font-weight: 600; }
+  #trends .cool { color: var(--accent); font-size: 23px; font-weight: 600; }
+  #t-model { font-size: 23px; font-weight: 600; color: var(--warn); }
+  #trends .muted { font-size: 12px; }
+
+  #c48 { display: flex; flex-direction: column; gap: 8px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-height: 240px; }
+  #c48-summary { font-size: 15px; color: #cdd7e2; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  #c48-summary .big { font-size: 20px; color: var(--text); font-weight: 600; }
+  #c48-rows { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; }
+  .c48-row { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 0; }
+  .c48-lab { flex: 0 0 74px; font-size: 13px; color: #cdd7e2; }
+  .c48-lab.rain { color: var(--accent); }
+  .c48-lab.wind { color: var(--good); }
+  .c48-lab i { font-style: normal; color: var(--muted); font-size: 11px; }
+  .c48-plot { flex: 1; min-width: 0; }
+  #c48-temp svg { width: 100%; height: 74px; overflow: visible; display: block; }
+  .c-lbl { fill: #cdd7e2; font-size: 10px; text-anchor: middle; }
+  /* rain reads as a row of dots whose size tracks the chance, like the reference */
+  #c48-rain { display: flex; align-items: center; gap: 1px; height: 44px; position: relative; }
+  .rbar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .rbar i { display: block; border-radius: 999px; background: var(--accent); }
+  .rbar u { position: absolute; bottom: -13px; font-size: 10px; color: #cdd7e2; text-decoration: none; }
+  #c48-wind { display: flex; gap: 1px; height: 40px; align-items: center; }
+  .wcell { flex: 1; text-align: center; }
+  .warrow { display: block; color: var(--good); font-size: 15px; line-height: 1; }
+  .wcell u { display: block; font-size: 10px; color: #cdd7e2; text-decoration: none; margin-top: 2px; }
+  #c48-axis { display: flex; justify-content: space-between; font-size: 11px; color: #cdd7e2; }
+
+  /* day cards */
+  #daycards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--gap); }
+  .daycard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .dc-head { display: flex; justify-content: space-between; font-size: 14px; }
+  .dc-head span:last-child { color: var(--muted); }
+  /* the panel's own grip and hide button land on the right end of this row, where the date is */
+  body:not(.layout-locked) .dc-head { padding-right: 68px; }
+  /* same corner, same collision: the ticker's pause button and the third trend column both run
+     under the furniture. */
+  body:not(.layout-locked) #ticker, body:not(.layout-locked) #trends { padding-right: 68px; }
+  /* and a long panel title runs straight under them — "24h wind (mph) — gust and lull" ended
+     underneath the grip on every chart in Data. */
+  body:not(.layout-locked) [data-panel] > h2,
+  body:not(.layout-locked) [data-panel] > h3 { padding-right: 68px; }
+  .dc-body { position: relative; height: 128px; display: flex; align-items: center; justify-content: center; }
+  .daysvg { position: absolute; inset: 0; margin: auto; width: 128px; height: 128px; }
+  .dc-mid { position: relative; text-align: center; }
+  .dc-icon { height: 30px; margin-bottom: -2px; }
+  .dc-icon svg { vertical-align: top; }
+  .dc-temp b { font-size: 30px; font-weight: 600; }
+  .dc-temp span { color: var(--muted); font-size: 17px; }
+  .dc-cond { font-size: 13px; }
+  .dc-pop { font-size: 13px; color: var(--muted); }
+
+  /* gauges */
+  #gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap); }
+  .gauge { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 12px; }
+  .gauge h3 { margin: 0; font-size: 15px; color: #cdd7e2; font-weight: 500; }
+  .gwrap { position: relative; height: 132px; }
+  .gwrap svg { width: 132px; height: 132px; display: block; margin: 0 auto; }
+  .ginner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; pointer-events: none; }
+  .ginner b { font-size: 26px; font-weight: 600; }
+  .ginner small { font-size: 11px; color: var(--muted); }
+  .ginner span { font-size: 12px; color: #cdd7e2; max-width: 118px; }
+  /* Every other face is a ring with a hole in it, which is where the readout goes. The thermometer
+     is a solid column up the middle of the same box, so the readout landed on the glass — the
+     column moves to the left of the face and the readout to the right of it. */
+  .gwrap:has(svg.therm) .ginner { align-items: flex-end; text-align: right; padding-right: 6px; }
+  .gwrap:has(svg.therm) .ginner span { max-width: 74px; }
+
+  /* Streamlined Desk: the same live data and DOM hooks, without a wall of instrument faces.
+     Five immediate signals lead; atmosphere detail sits in a quieter second rail. */
+  #desk-stack { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+  #hero { order: 1; min-height: 310px; display: grid; align-content: space-between; }
+  #gauges { order: 2; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 8px; }
+  #daycards { order: 3; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  #c48 { order: 4; }
+  #trends { order: 5; }
+  #ticker { order: 6; overflow: hidden; }
+  #ticker:not(.alert) { display: none; }
+  #ticker-track { min-width: 0; }
+  #timeline-peek { order: 7; }
+  #desk-grid { order: 8; }
+  #ha-panel, #desk-radar { order: 9; }
+  #hero-clock { margin-bottom: 2px; }
+  #hero-summary { max-width: 780px; margin-top: 20px; font-size: 17px; line-height: 1.45;
+    color: var(--hero-text, #fff); }
+  #hero-alerts { margin: -4px -8px 14px; border-left: 4px solid #ff7068; border-radius: 8px;
+    background: #351313d9; color: #fff; box-shadow: 0 10px 28px #0003; overflow: hidden; }
+  #hero-alerts[hidden] { display: none; }
+  .hero-alert-track { display: flex; gap: 56px; width: max-content; padding: 10px 14px;
+    white-space: nowrap; font-weight: 600; animation: hero-alert-scroll 32s linear infinite; }
+  .hero-alert-track span { color: #fff; }
+  @keyframes hero-alert-scroll { to { transform: translateX(calc(-50% - 28px)); } }
+  html[data-motion="off"] .hero-alert-track { width: auto; white-space: normal; animation: none; }
+  html[data-motion="full"] #hero-alerts:not([hidden]) { animation: hero-alert-in .35s ease-out; }
+  @keyframes hero-alert-in { from { opacity: 0; transform: translateY(-8px); } }
+  #desk-stack > *, #gauges > *, #daycards > * { width: auto !important; height: auto !important; }
+  .grip, .rz { opacity: 0; }
+  #gauges > .gauge { grid-column: span 4; min-height: 124px; padding: 18px; display: flex;
+    flex-direction: column; justify-content: center; }
+  #gauges > [data-panel="g-hum"], #gauges > [data-panel="g-press"],
+  #gauges > [data-panel="g-dew"], #gauges > [data-panel="g-wet"] { grid-column: span 5;
+    min-height: 84px; background: var(--panel2); border-color: transparent; }
+  #gauges > [data-panel="g-wind"] { order: 1; }
+  #gauges > [data-panel="g-rain"] { order: 2; }
+  #gauges > [data-panel="g-uv"] { order: 3; }
+  #gauges > [data-panel="g-ltg"] { order: 4; }
+  #gauges > [data-panel="g-wbgt"] { order: 5; box-shadow: inset 0 -3px var(--bad); }
+  #gauges > [data-panel="g-hum"] { order: 6; }
+  #gauges > [data-panel="g-press"] { order: 7; }
+  #gauges > [data-panel="g-dew"] { order: 8; }
+  #gauges > [data-panel="g-wet"] { order: 9; }
+  #gauges .gwrap { height: auto; position: static; }
+  #gauges .gwrap > span[aria-hidden="true"] { display: none; }
+  #gauges .ginner, #gauges .gwrap:has(svg.therm) .ginner { position: static; align-items: flex-start;
+    text-align: left; padding: 0; }
+  #gauges .ginner b { font-size: 25px; line-height: 1.1; }
+  #gauges .ginner small { font-size: 12px; }
+  #gauges .ginner span, #gauges .gwrap:has(svg.therm) .ginner span { max-width: none; }
+  #daycards > .daycard { padding: 15px; min-height: 112px; }
+  #daycards > .daycard:first-child { background: var(--panel2); }
+  #daycards .dc-body { height: auto; justify-content: flex-start; }
+  #daycards .daysvg { display: none; }
+  #daycards .dc-mid { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; text-align: left; }
+  #daycards .dc-icon { grid-row: 1 / 3; }
+  #daycards .dc-temp b { font-size: 23px; }
+  #daycards .dc-cond, #daycards .dc-pop { grid-column: 1 / -1; }
+  #desk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; margin: 0; }
+  #desk-grid > .card { height: auto !important; min-height: 0; padding: 16px 18px; }
+  #desk-grid > [data-panel="story"] { grid-column: span 2 !important; }
+  #desk-grid > details.card { padding: 0; }
+  #desk-grid > details.card > summary { cursor: pointer; list-style: none; padding: 14px 18px; }
+  #desk-grid > details.card > summary::-webkit-details-marker { display: none; }
+  #desk-grid > details.card > summary::after { content: '+'; float: right; color: var(--muted); }
+  #desk-grid > details.card[open] > summary::after { content: '−'; }
+  #desk-grid > details.card > summary h2 { display: inline; margin: 0; }
+  body:not(.layout-locked) #desk-grid > details.card > summary { padding-right: 86px; }
+  #desk-grid > details.card > :not(summary):not(.grip):not(.rz) { margin: 0 18px 14px; }
+  /* The upper board already carries the immediate story. Long-form archive/environment cards
+     stay available when moved to Data instead of competing with the Desk briefing. */
+  #desk-grid > [data-panel="tenday"], #desk-grid > [data-panel="sky"],
+  #desk-grid > [data-panel="solar"], #desk-grid > [data-panel="lastyear"],
+  #desk-grid > [data-panel="fire"], #desk-grid > [data-panel="health"],
+  #desk-grid > [data-panel="aqi"] { display: none !important; }
+  body.layout-locked .grip, body.layout-locked .rz { display: none; }
+
+  .chart { width: 100%; height: 150px; display: block; }
+  #places { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .place { background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  #places .place.on { border-color: var(--accent); color: var(--accent); }
+  .saved-place { display: inline-flex; align-items: stretch; max-width: 100%; }
+  #places .place { min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
+  #places .saved-place:not(:first-child) .place { border-radius: 9px 0 0 9px; }
+  #places .place-remove { min-width: 44px; min-height: 44px; margin-left: -1px; padding: 5px 10px;
+    border: 1px solid var(--line); border-radius: 0 9px 9px 0; background: var(--panel2);
+    color: var(--muted); font: inherit; cursor: pointer; }
+  .place:focus-visible, .place-remove:focus-visible, .place-hit:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; position: relative; z-index: 1; }
+  .place-hit { display: block; width: 100%; text-align: left; background: none; border: 0;
+    color: var(--text); padding: 6px 4px; font: inherit; cursor: pointer; border-bottom: 1px solid var(--line); }
+  .place-hit:hover { color: var(--accent); }
+  #place-q { flex: 1; min-width: 0; padding: 8px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  #notif-toggles label, #tab-toggles label { display: flex; align-items: center; gap: 8px; color: var(--text); margin: 6px 0; }
+  #notif-toggles input, #tab-toggles input { width: auto; }
+  #hidden-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+  /* tablet landscape: tighter chrome, two columns of cards */
+  @media (max-height: 820px) and (orientation: landscape) {
+    body { font-size: 14px; }
+    .now-temp { font-size: 52px; }
+    .chart { height: 120px; }
+    /* Tighter, but the insets still have to be paid: a bare padding here overwrote them and put
+       the status bar back on top of the tabs. */
+    header { padding: calc(5px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
+      5px calc(10px + env(safe-area-inset-left)); }
+  }
+  /* phone: one column, and saved column spans stop applying — a panel resized to a third of a
+     desktop screen is unreadable on a handset, and the layout is per-install, not per-device. */
+  /* A phone is compact in both orientations. Landscape is 780x360 on a modern handset: too wide
+     for a width-only query, and every reason for these rules still holds — no mouse, no room for
+     panel furniture, and saved desktop pixel sizes that do not fit either way. */
+  @media (max-width: 720px), (max-height: 500px) {
+    #desk-stack, #desk-stack > *, #desk-radar, #trends, #c48 { grid-column: span 12 !important; }
+    #desk-radar { grid-row: span 1; height: 340px !important; min-height: 0; }
+    .grid { grid-template-columns: 1fr; }
+    .grid > .card { grid-column: span 1 !important; }
+    .now-temp { font-size: 56px; }
+    nav { overflow-x: auto; flex-wrap: nowrap; }
+    /* the wordmark, the fullscreen toggle and the layout lock ate the whole bar and left the
+       tabs at zero width. The mark still says which app this is; fullscreen and lock are
+       desktop affordances (a phone app is already fullscreen, and nothing here resizes). */
+    header h1, #btn-full, #btn-lock { display: none; }
+    nav { scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+    /* the gauge readout is sized for a 300px card, and ran over the ring in half of one */
+    .ginner b { font-size: 21px; }
+    .ginner { font-size: 12px; }
+    .dc-head { gap: 6px; }
+    .tab { padding: 8px 12px; white-space: nowrap; }
+    /* thumbs, not mouse pointers */
+    .iconbtn, button, .tab { min-height: 44px; }
+    /* 16px is the size below which mobile browsers zoom the page on focus, which then leaves the
+       drawer half off-screen. */
+    input, select, textarea { min-height: 44px; font-size: 16px; }
+    /* Save sits under a long scroll of settings; on a phone it has to stay reachable. */
+    #drawer-actions { position: sticky; bottom: 0; background: var(--panel); padding: 8px 0; }
+    .phone-only { display: inline-flex; }
+    #drawer { width: 100%; }
+    /* A phone is where the dashboard is read, not where it is rearranged: left on, the grips and
+       resize handles cover the panel titles and swallow taps. So they are off until Settings →
+       Rearrange panels asks for them, and then only the grip and the × — the width of a panel is
+       forced to the full column here, and its height comes back auto, so a resize handle on a
+       phone would drag against a rule it cannot win. */
+    .grip, .grip-hide, .rz { display: none; }
+    /* min-width is a resize floor, and it is 160px of content plus padding — two of them in a
+       360px row is wider than the screen. Nothing resizes here, so the floor goes. */
+    [data-panel] { overflow: visible; min-width: 0; }
+    /* Saved widths and heights are desktop pixels — five 210px day cards landed on top of each
+       other in a 360px row. The layout is per-install, not per-device, so the phone ignores it. */
+    [data-panel] { width: auto !important; height: auto !important; }
+    /* same for a saved column span: three of twelve desktop columns inside a two-column phone
+       grid is three cards stacked on one */
+    #daycards > *, #gauges > * { grid-column: auto !important; }
+    /* except the ticker: its track is a marquee twice the strip's width by design */
+    #ticker { overflow: hidden; }
+    /* three trend columns in 360px is three words a line, and the third one clipped */
+    #trends { grid-template-columns: 1fr; }
+    #trends > div { border-left: 0; border-top: 1px solid var(--line); }
+    #trends > div:first-child { border-top: 0; }
+    /* one card a row wastes the screen; two fit at 360px */
+    #daycards, #gauges { grid-template-columns: 1fr 1fr; }
+    /* the hero stacked left against right and wrapped both into columns of one word */
+    .hero-top { flex-direction: column; gap: 2px; }
+    .hero-right { text-align: left; }
+    #hero { padding: 12px 14px 16px; }
+    #clock-time { font-size: 40px; }
+    /* 150px of sun beside a 40px clock is 150px of sun on top of it. Small enough to sit in the
+       corner the stacked hero leaves empty. */
+    #hero-icon { width: 64px; height: 64px; }
+    #hero-icon svg, #hero-icon img { width: 64px; height: 64px; }
+    #hero-temp { font-size: 64px; }
+    #hero-cond { font-size: 22px; }
+    .hero-now { gap: 12px; }
+    /* the station table drops the two deltas — the values they compare are both still on the row */
+    .sig-row { grid-template-columns: 1.5fr .8fr 1fr .9fr 20px; font-size: 12px; }
+    .sig-row > span:nth-child(3), .sig-row > span:nth-child(5) { display: none; }
+    .sig-row .fail { grid-column: 2 / -2 !important; }
+  }
+  /* One hand, one column: on a phone held upright the tabs and the gear belong under the thumb,
+     not at the top edge. `body` is already a flex column of header then main, so reversing it is
+     the whole move — no fixed positioning, and the drawer (absolute inside main) still opens over
+     the page with its gear visible. */
+  @media (max-width: 720px) and (orientation: portrait) {
+    body { flex-direction: column-reverse; }
+    header {
+      border-top: 1px solid var(--line);
+      border-bottom: 0;
+      padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+  }
+  /* A phone in landscape is compact by height, not by width: the hero's two columns fit side by
+     side again, and stacking them there costs the rows below the fold. */
+  @media (min-width: 721px) and (max-height: 500px) {
+    .hero-top { flex-direction: row; }
+    /* the right column runs back under the icon once it is a row again */
+    .hero-right { text-align: right; padding-right: 96px; }
+    #daycards, #gauges { grid-template-columns: repeat(4, 1fr); }
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  .live-wind-wrap { display: flex; align-items: center; gap: 16px; }
+  .compass { width: 74px; height: 74px; border: 2px solid var(--line); border-radius: 50%;
+    position: relative; flex: none; }
+  .compass i { position: absolute; left: 50%; top: 6px; width: 2px; height: 32px; margin-left: -1px;
+    background: var(--accent); transform-origin: 50% 31px; transition: transform .4s ease; display: block; }
+  .sig-row { display: grid; grid-template-columns: 1.4fr .7fr .6fr 1fr .6fr .9fr .5fr 20px;
+    gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--line);
+    font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; }
+  .sig-head { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .sig-row.stale { opacity: .5; }
+  .sig-x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 15px; }
+  #add-station-id { flex: 1; padding: 8px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  #lab-frame { width: 100%; height: 100%; border: 0; display: block; }
+  /* In flow, not over the top of the page: absolute put the stack on the hero's right column, and
+     a severe banner never times out, so a warning hid the sun and moon times for as long as it ran.
+     Sticky keeps it on screen while the page scrolls; `:empty` means it costs no space unbannered. */
+  #notif-stack { position: sticky; flex: none; top: 8px; width: min(340px, calc(100% - 16px));
+    margin: 0 8px 0 auto; z-index: 30;
+    /* Reserve bounded space for warnings; the page flexes into the remaining viewport. */
+    max-height: 45vh; overflow-y: auto; }
+  #notif-stack:empty { display: none; }
+  .notif { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 8px 28px 8px 10px; margin-bottom: 6px; position: relative; }
+  .notif-severe { border-left-color: var(--bad); }
+  .notif-wind, .notif-lightning { border-left-color: var(--warn); }
+  .notif-title { font-weight: 600; }
+  .notif-body { font-size: 12px; color: var(--muted); }
+  /* freshness: a panel showing the last good data says how old it is instead of lying quietly */
+  [data-ts].stale { position: relative; opacity: .7; }
+  [data-ts].stale::after { content: attr(data-age); position: absolute; top: 0; right: 0;
+    font-size: 10px; color: var(--muted); pointer-events: none; }
+  /* locked: the grips and resize handles are the whole interaction, so hiding them is the lock */
+  .layout-locked .grip, .layout-locked .rz { display: none !important; }
+  #layout-list > div { display: flex; align-items: center; gap: 4px; }
+  #layout-name { flex: 1; padding: 8px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .notif-x { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: var(--muted);
+    font-size: 16px; cursor: pointer; }
+  .timeline-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .tl-event { display:grid; gap:3px; padding:10px; border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:8px; background:var(--panel2); cursor:pointer; min-width:0; }
+  .tl-event.sev-watch { border-left-color:var(--warn); }
+  .tl-event.sev-warning { border-left-color:var(--bad); }
+  .tl-event > span { color:var(--muted); font-size:12px; }
+  .tl-when { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+  #timeline-list { display:grid; gap:8px; max-width:900px; margin:0 auto; }
+  #timeline-range { position:sticky; top:0; z-index:2; background:var(--bg); padding:10px 0; text-align:center; }
+  #timeline-axis { display:grid; grid-template-columns:1fr 2fr; height:8px; max-width:900px; margin:0 auto 12px;
+    border-radius:8px; overflow:visible; position:relative; background:var(--line); }
+  #timeline-axis .observed { background:var(--muted); border-radius:8px 0 0 8px; }
+  #timeline-axis .forecast { background:var(--accent); border-radius:0 8px 8px 0; opacity:.7; }
+  #timeline-axis::after { content:'NOW'; position:absolute; left:33.333%; top:-7px; transform:translateX(-50%);
+    color:var(--text); background:var(--bg); padding:0 4px; font-size:10px; }
+  #timeline-filters { display:flex; flex-wrap:wrap; gap:5px; max-width:900px; margin:0 auto 12px; }
+  #timeline-filters button { color:var(--muted); background:var(--panel2); border:1px solid var(--line);
+    border-radius:7px; padding:6px 9px; cursor:pointer; }
+  #timeline-filters button.active { border-color:var(--accent); color:var(--text); }
+  #timeline-title { max-width:900px; margin:0 auto; }
+  html[data-motion="full"] .tl-event { transition:transform .18s ease,border-color .18s ease; }
+  html[data-motion="full"] .tl-event:hover, .tl-event:focus-visible { transform:translateY(-2px); border-color:var(--accent); }
+  @media(max-width:720px) { .timeline-strip { grid-template-columns:1fr; } }
+
+  /* StormDesk OLED face. Semantic red/yellow remain reserved for warnings and watches. */
+  body, main, #timeline, #signals, #data { background:#000; }
+  ::selection { background:var(--accent); color:#001c09; }
+  header { height:52px; padding:7px 14px; gap:9px; background:#020504ef; border-color:#123d25;
+    box-shadow:0 10px 28px #0008; backdrop-filter:blur(18px); }
+  header #brand { width:30px; height:30px; border-radius:0; }
+  header h1 { margin-right:18px; font-size:13px; letter-spacing:.11em; color:#effff4; }
+  header nav { flex:0 1 auto; gap:2px; padding:3px; border:1px solid #13251b; border-radius:11px;
+    background:#07100b; }
+  header .tab { padding:5px 13px; border-radius:7px; font-size:13px; }
+  header .tab.active { color:#9dffc0; background:#10301e; border-color:#246c40;
+    box-shadow:inset 0 0 12px #39ff8812; }
+  header #station-name { margin-left:auto; padding:4px 9px; border-radius:999px; background:#07100b;
+    color:#8eb29a; font-size:12px; white-space:nowrap; }
+  header #btn-settings { color:#7dffa9; border-color:#1b5c35; }
+  header .iconbtn { min-width:34px; min-height:34px; padding:5px 8px; background:#07100b; }
+  .header-overflow { position:relative; flex:none; }
+  .header-overflow > summary { list-style:none; cursor:pointer; width:34px; height:34px; display:grid;
+    place-items:center; border:1px solid #173522; border-radius:8px; color:#a9c9b4; background:#07100b;
+    font-weight:700; letter-spacing:2px; }
+  .header-overflow > summary::-webkit-details-marker { display:none; }
+  .header-overflow-menu { position:absolute; z-index:1200; right:0; top:calc(100% + 8px); display:grid;
+    grid-template-columns:repeat(2,44px); gap:7px; padding:9px; background:#020604f7;
+    border:1px solid #1b5c35; border-radius:10px; box-shadow:0 16px 40px #000; }
+  .header-overflow-menu .iconbtn { width:44px; height:40px; }
+  /* Compact portrait puts the header at the bottom, so its menu must open into the viewport. */
+  @media (max-width:720px) and (orientation:portrait) {
+    header { position:relative; z-index:1; }
+    .header-overflow-menu { top:auto; bottom:calc(100% + 8px); }
+  }
+  #hero { background:radial-gradient(circle at 78% 25%,#12632f66,transparent 27%),
+    linear-gradient(145deg,#020a05,#07311a 58%,#020805); border:1px solid #2bff78;
+    box-shadow:0 0 28px #20ff6b20; }
+  #hero-alerts { background:#250606e8; border-color:#ff4d5a; box-shadow:0 0 22px #ff344433; }
+  #gauges > .gauge, #daycards > .daycard, #c48, #trends, #timeline-peek, #desk-grid > .card {
+    background:#010503; border-color:#123d24; box-shadow:inset 0 0 22px #39ff8807; }
+  #gauges > [data-panel="g-hum"], #gauges > [data-panel="g-press"],
+  #gauges > [data-panel="g-dew"], #gauges > [data-panel="g-wet"] { background:#06100a; }
+  #gauges .ginner b, #daycards .dc-temp b, #c48-summary .big { color:#e6ffed;
+    text-shadow:0 0 12px #39ff8844; }
+  #gauges .gauge:hover, #desk-grid > details[open] { border-color:#39ff88;
+    box-shadow:0 0 18px #39ff8818; }
+  #daycards > .daycard:first-child { background:#082415; }
+  #trends .warm, #t-model { color:#d8ff4f; }
+  #trends .cool, #t-press, #t-temp { color:#39ff88; }
+  .timeline-strip .tl-event, #timeline-list .tl-event { background:#010503; border-color:#174c2d;
+    border-left-color:#39ff88; box-shadow:inset 0 0 22px #39ff8808; }
+  .timeline-strip .tl-event.sev-watch, #timeline-list .tl-event.sev-watch { border-left-color:#ffd84a; }
+  .timeline-strip .tl-event.sev-warning, #timeline-list .tl-event.sev-warning { border-left-color:#ff4d5a; }
+  #timeline-axis { background:#0a1a10; box-shadow:0 0 14px #39ff8822; }
+  #timeline-axis .observed { background:#176d3b; }
+  #timeline-axis .forecast { background:#39ff88; }
+  #timeline-axis::after { color:#aaffc4; background:#000; }
+  #timeline-filters button { background:#06100a; color:#82aa90; border-color:#173d25; }
+  #timeline-filters button.active, #timeline-filters button:hover { background:#123c24; color:#baffcf;
+    border-color:#39ff88; box-shadow:0 0 12px #39ff881c; }
+  #data-grid, #signals-grid { gap:12px; max-width:1500px; margin:auto; }
+  #data-grid > .card, #signals-grid > .card, .signal-card, .local-panel { background:#010503;
+    border-color:#174c2d; box-shadow:inset 0 0 24px #39ff8807; }
+  #data-grid > .card:hover, #signals-grid > .card:hover { border-color:#39ff88;
+    box-shadow:0 0 18px #39ff881a; }
+  #data-grid h2, #signals-grid h2 { color:#79aa89; }
+  #data-grid input, #data-grid select, #data-grid button, #signals-grid input, #signals-grid button {
+    background:#06100a; color:#e5ffed; border-color:#194b2c; }
+  #signals-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  #signals-grid > [data-panel="sig-live-wind-websocket"],
+  #signals-grid > [data-panel="sig-nearby-stations"],
+  #signals-grid > [data-panel="sig-notification-history"] { grid-column:span 2 !important; }
+  .signals-intro { grid-column:1/-1; display:flex; align-items:end; justify-content:space-between; }
+  .signals-intro h2 { margin:0; color:#effff4 !important; font-size:22px; }
+  .signals-intro span { color:#76a185; font-size:12px; }
+  .signal-overview { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .signal-card { min-height:92px; padding:13px 14px; border:1px solid #174c2d; border-radius:11px; }
+  .signal-card small { display:block; color:#6f9d7f; text-transform:uppercase; letter-spacing:.08em; }
+  .signal-card strong { display:block; margin:8px 0 2px; color:#caffd9; font:600 22px var(--num); }
+  .signal-card span { color:#85ad92; font-size:12px; }
+  .signal-card.live::before { content:'●'; float:right; color:#39ff88; text-shadow:0 0 10px #39ff88; }
+  .local-decisions { grid-column:1/-1; display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; }
+  .local-panel { min-height:142px; padding:14px; border:1px solid #174c2d; border-radius:11px; }
+  .local-panel h3 { margin:0 0 4px; color:#effff4; font-size:14px; }
+  .local-panel > p { margin:0 0 12px; color:#72977e; font-size:12px; }
+  .signal-hours { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+  .signal-hour { padding:9px 6px; border-radius:8px; background:#041008; border:1px solid #123c24;
+    text-align:center; }
+  .signal-hour time, .signal-hour small { display:block; color:#72977e; font-size:10px; }
+  .signal-hour strong { display:block; margin:5px 0 2px; color:#dfffe8; font-size:16px; }
+  .signal-hour .rain { color:#58ff98; }
+  #outdoor-window { color:#8dffb4; font:600 21px var(--num); margin:14px 0 5px; }
+  #outdoor-reason { color:#9fb7a7; font-size:12px; }
+  .signal-watch-list { display:grid; gap:7px; margin-top:10px; }
+  .signal-watch { display:flex; align-items:center; justify-content:space-between; padding:8px 9px;
+    border:1px solid #174c2d; border-radius:8px; color:#b7d8c2; background:#041008; cursor:pointer; }
+  .signal-watch::after { content:'＋'; color:#39ff88; font-size:16px; }
+  .signal-watch.on { border-color:#39ff88; background:#0c2c1a; }
+  .signal-watch.on::after { content:'✓'; }
+  .signals-raw { grid-column:1/-1; color:#62846d; font-size:10px; text-transform:uppercase;
+    letter-spacing:.12em; }
+  #drawer { background:#010503; border-color:#1b5c35; box-shadow:-22px 0 55px #000b; padding:18px; }
+  #drawer input, #drawer select, #drawer button { background:#06100a; color:#e5ffed; border-color:#194b2c; }
+  #drawer input:focus, #drawer select:focus { outline:1px solid #39ff88; border-color:#39ff88;
+    box-shadow:0 0 14px #39ff8822; }
+  #drawer label { color:#a5c8b1; }
+  #drawer h2 { color:#58ff98; }
+  #drawer #btn-save { background:#123c24; color:#baffcf; border-color:#39ff88; }
+  .settings-intro { color:#7fa28b; font-size:12px; margin:0 0 10px; }
+  .settings-tabs { position:sticky; top:-18px; z-index:3; display:grid; grid-template-columns:repeat(3,1fr);
+    gap:4px; margin:0 -2px 12px; padding:8px 2px; background:#010503f2; backdrop-filter:blur(12px); }
+  .settings-tabs button { min-height:38px; border-radius:8px; }
+  .settings-tabs button.active { background:#123c24 !important; color:#aaffc4 !important;
+    border-color:#39ff88 !important; }
+  .settings-status { display:grid; gap:4px; margin:0 0 12px; padding:13px; border:1px solid #1b5c35;
+    border-radius:10px; background:#041008; }
+  .settings-status strong { color:#68ff9e; }
+  .settings-status small { color:#739780; }
+  .settings-panel[hidden] { display:none; }
+  @media(max-width:900px) { .signal-overview{grid-template-columns:repeat(2,1fr)}
+    .local-decisions{grid-template-columns:1fr}.signal-hours{grid-template-columns:repeat(3,1fr)}
+    #signals-grid > .card{grid-column:1/-1 !important} }
+</style>
+<link rel="stylesheet" href="storm-watch.css">
+<link rel="stylesheet" href="desk-overview.css">
+<link rel="stylesheet" href="midnight.css">
+<link rel="stylesheet" href="simple.css">
+<link rel="stylesheet" href="themes.css?v=dark-collection-20260926">
+<link rel="stylesheet" href="observatory.css?v=orbit-20261031">
+<link rel="stylesheet" href="gauge-icons.css">
+<link rel="stylesheet" href="radar-first.css">
+<link rel="stylesheet" href="forecast-desk.css">
+<link rel="stylesheet" href="balanced-desk.css">
+<link rel="stylesheet" href="sky-theater.css">
+<link rel="stylesheet" href="observatory-polish.css">
+<link rel="stylesheet" href="desk-appearance.css">
+<link rel="stylesheet" href="desk-layout.css">
+<link rel="stylesheet" href="desk-customize.css">
+<link rel="stylesheet" href="home-alerts.css">
+<link rel="stylesheet" href="welcome.css?v=cards-20260926">
+<link rel="stylesheet" href="wall-display.css">
+<link rel="stylesheet" href="planner.css">
+<style>
+  html body.station-open { display:flex!important; flex-direction:column; }
+  html body.station-open > header, body.station-open #pair-viewer { display:none!important; }
+  html body.station-open > main { width:100%; height:100%; padding:0; margin:0; max-width:none; }
+  html body.station-open #station.page.active { display:block; padding:0; margin:0; width:100%; }
+  body:has(#station:target:not(.active)) > header { display:none; }
+  #station .monitor-status { display:grid; place-items:center; height:100%; background:#000;
+    color:#a5ff37; font:600 20px monospace; }
+  #station button.monitor-status { width:100%; border:0; text-decoration:underline; cursor:pointer; }
+  #station-open { min-height:44px; padding:6px 12px; font-weight:600; color:var(--text);
+    font-size:14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  #station-open:is(:hover,:focus-visible) { color:var(--accent); border-color:currentColor; }
+</style>
+<link rel="stylesheet" href="room-location.css">
+</head>
+<body>
+<header>
+  <img id="brand" src="../logos/supercell-icon.svg" alt="StormDesk">
+  <h1>StormDesk</h1>
+  <nav aria-label="Main navigation">
+    <button class="tab" data-section="desk"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="7" r="3"/><path d="M8 1v1M2 7H1m2.1-4.9.7.7M13 2l-.7.7M18.5 20H8a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.4-1.5 4.8 4.8 0 0 1 .6 9.5Z"/></svg></span><span>Weather</span></button>
+    <button class="tab" data-section="lab"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v9l6.4-6.4M12 21v-2M3 12h2m14 0h2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span>Radar</span></button>
+    <button class="tab" data-section="data"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16M8 15l4-5 4 2 4-6"/><path d="M8 19v-1m4 1v-4m4 4v-3m4 3v-7"/></svg></span><span>History</span></button>
+  </nav>
+  <span id="station-name" class="muted"></span>
+  <select id="station-switch" class="iconbtn" hidden title="Switch station"></select>
+  <details class="header-overflow" hidden>
+    <summary title="More controls" aria-label="More controls">•••</summary>
+    <div class="header-overflow-menu">
+      <button class="iconbtn" id="btn-refresh" title="Refresh">↻</button>
+      <button class="iconbtn" id="btn-full" title="Fullscreen">⛶</button>
+      <button class="iconbtn" id="btn-lock" hidden aria-hidden="true" tabindex="-1">🔒</button>
+      <button class="iconbtn" id="btn-kiosk" title="Kiosk mode">🖥</button>
+    </div>
+  </details>
+  <button class="iconbtn" id="btn-settings" aria-label="Settings"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9.2 3-.6 2.2-1.7 1.1-2.2-.5L2.9 9l1.6 1.7v2.6L2.9 15l1.8 3.2 2.2-.5 1.7 1.1.6 2.2h3.6l.6-2.2 1.7-1.1 2.2.5 1.8-3.2-1.6-1.7v-2.6L19.1 9l-1.8-3.2-2.2.5-1.7-1.1-.6-2.2Z"/><circle cx="11" cy="12" r="3"/></svg></span><span class="settings-label">Settings</span></button>
+</header>
+<section id="pair-viewer" hidden class="card" style="margin:10px" aria-label="Pair this device">
+  <b>Viewer mode</b><p class="muted">Weather is available. Pair this device to change household settings.</p>
+  <div class="row"><input id="pair-host" inputmode="url" placeholder="StormDesk host, e.g. 192.168.1.50:8088" aria-label="StormDesk host address"><input id="pair-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Pairing code"><input id="pair-name" maxlength="80" placeholder="Device name" aria-label="Device name"><button id="btn-pair-viewer">Pair</button></div>
+</section>
+
+<main>
+  <div id="notif-stack"></div>
+<dialog id="wizard" aria-labelledby="wizard-title" hidden>
+  <div class="wizard-box">
+    <div class="wizard-heading">
+      <img src="../logos/supercell-icon.svg" alt="StormDesk logo" width="86" height="86">
+      <h2 id="wizard-title" tabindex="-1">Welcome to StormDesk</h2>
+      <p class="muted">Find your town or postcode to see your weather.<br> You can connect a station later in Settings.</p>
+    </div>
+    <div id="wizard-choices">
+      <button class="wizard-card featured" id="btn-wiz-place-mode">
+        <span class="wizard-card-top"><span class="wizard-card-icon" aria-hidden="true">⌕</span><span class="wizard-badge">START HERE</span></span>
+        <strong>Find my weather</strong><span>Start with a town or postcode.<br> No hardware needed.</span>
+        <span class="wizard-card-action">Choose a location <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="wizard-card" id="btn-wiz-station">
+        <span class="wizard-card-icon" aria-hidden="true">⌁</span><span class="wizard-card-tag">HAVE A WEATHER STATION?</span>
+        <strong>Bring my station</strong><span>Connect Tempest or another<br> supported weather station.</span>
+        <span class="wizard-card-action">Choose a station <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="wizard-card" id="btn-wiz-host">
+        <span class="wizard-card-icon" aria-hidden="true">▣</span><span class="wizard-card-tag">ALREADY USING STORMDESK?</span>
+        <strong>Join my home</strong><span>Connect this screen to your<br> existing Stormdesk host.</span>
+        <span class="wizard-card-action">Connect to a host <span aria-hidden="true">→</span></span>
+      </button>
+    </div>
+    <section id="wizard-setup" hidden aria-labelledby="wiz-setup-title">
+      <button class="wizard-back" id="btn-wiz-back">← All setup options</button>
+      <h3 id="wiz-setup-title">Where’s home?</h3>
+      <div id="wiz-station-fields" hidden>
+        <label for="wiz-source">Weather station</label><select id="wiz-source"></select>
+        <p class="muted" id="wiz-station-intro">Choose your station brand to see its connection steps.</p>
+      </div>
+      <div id="wiz-location-fields">
+        <label for="wiz-place">Your town or postcode</label>
+        <div class="wizard-search"><input id="wiz-place" placeholder="e.g. Fort Worth or 76102" autocomplete="off"><button class="primary" id="btn-wiz-place">Find weather →</button></div>
+        <div id="wiz-place-list" aria-live="polite"></div>
+      </div>
+      <div id="wiz-wll" hidden><label for="wiz-wll-host">WeatherLink Live address</label><div class="wizard-search"><input id="wiz-wll-host" placeholder="192.168.1.50"><button id="btn-wiz-wll">Find console</button></div></div>
+      <p id="wiz-target" class="muted"></p>
+      <div id="wiz-tempest-fields" hidden>
+        <label for="wiz-token">Tempest personal use token</label>
+        <p class="muted">Create a token at tempestwx.com → Settings → Data Authorizations.</p>
+        <div class="wizard-search"><input id="wiz-token" type="password" placeholder="Paste your token" autocomplete="off"><button class="primary" id="btn-wiz-find">Find stations →</button></div>
+        <div id="wiz-list" aria-live="polite"></div>
+        <p class="muted">No token? The desktop app can read a Tempest hub on the same network.</p>
+        <button id="btn-wiz-demo">Use a location first →</button>
+      </div>
+      <div id="wizard-progress" class="kv-rows" aria-label="Setup progress" aria-live="polite" hidden>
+        <div><span>Location / station</span><span id="wiz-step-source">current</span></div>
+        <div><span>Station reading</span><span id="wiz-step-reading">waiting</span></div>
+        <div><span>Local forecast</span><span id="wiz-step-forecast">waiting</span></div>
+      </div>
+      <p id="wiz-first" class="muted" role="status"></p>
+    </section>
+    <button class="wizard-dismiss" id="btn-wiz-close">Explore without setup →</button>
+  </div>
+</dialog>
+
+<div id="shortcuts" hidden>
+  <h2 style="margin-top:0">Keyboard</h2>
+  <div class="kv-rows">
+    <div><span>1 – 9</span><span>switch tab</span></div>
+    <div><span>r</span><span>refresh everything</span></div>
+    <div><span>f</span><span>fullscreen</span></div>
+    <div><span>s</span><span>settings</span></div>
+    <div><span>k</span><span>kiosk mode</span></div>
+    <div><span>?</span><span>this list</span></div>
+    <div><span>Esc</span><span>close</span></div>
+  </div>
+</div>
+
+  <section id="station" class="page" aria-label="Station dashboard">
+    <button type="button" data-view="desk">All tools</button>
+  </section>
+  <section class="page desk-expanded" id="desk">
+    <div id="hero-alerts" role="region" aria-label="Weather alerts" hidden>
+      <span class="home-alert-icon" aria-hidden="true">⚠</span>
+      <div class="home-alert-copy" role="status" aria-atomic="true">
+        <span id="home-alert-kind"></span>
+        <strong id="home-alert-name"></strong>
+        <span id="home-alert-meta" hidden></span>
+        <span id="home-alert-summary" hidden></span>
+      </div>
+      <button type="button" id="home-alert-details" aria-haspopup="dialog" aria-controls="radar-alert-dialog" hidden>Read alert</button>
+    </div>
+    <div id="desk-stack">
+    <div id="hero" data-panel="hero">
+      <div id="hero-sky"><div class="sky-l"></div><div class="sky-l"></div></div>
+      <div id="hero-orb"></div>
+      <div id="hero-clock"><span id="clock-time">--:--</span> <span id="clock-date" class="hero-dim"></span></div>
+      <div class="hero-top">
+        <div>
+          <div id="hero-place"></div>
+        </div>
+        <div class="hero-right">
+          <div id="hero-sun"></div>
+          <details class="hero-dim"><summary>Moon details</summary><div id="hero-moon"></div><div id="hero-moonset"></div></details>
+          <div><span id="hero-live" class="live">● --</span> <span id="hero-batt" class="hero-dim"></span></div>
+        </div>
+      </div>
+      <div id="hero-feels" class="hero-dim"></div>
+      <div class="hero-now">
+        <div class="hero-temperature">
+          <span id="hero-temp-label" class="hero-reading-label">Temperature</span>
+          <strong id="hero-temp" data-metric="temp" aria-describedby="hero-temp-label">—</strong>
+          <div class="hero-feels-like"><span>Feels like</span> <strong id="hero-apparent">—</strong></div>
+        </div>
+        <div class="hero-conditions">
+          <div id="hero-icon" role="button" tabindex="0" title="Tap to hear today"></div>
+          <div class="hero-condition-copy">
+            <span class="hero-reading-label">Current conditions</span>
+            <div id="hero-cond">Unavailable</div>
+            <div id="hero-hilo" class="hero-dim"></div>
+            <div id="hero-normal" class="hero-dim"></div>
+          </div>
+        </div>
+      </div>
+      <div id="hero-summary"></div>
+      <button id="desk-details" aria-expanded="true" aria-controls="desk-stack">Less detail −</button>
+      <div class="weather-more"><button type="button" data-view="timeline">Full timeline</button><button type="button" data-view="signals">Local signals</button></div>
+    </div>
+
+    <div id="ticker" data-panel="ticker"><div id="ticker-track"></div><span id="src-health"></span><button id="ticker-pause">❚❚</button></div>
+
+
+
+    <div id="ha-panel" data-panel="ha" style="display:none">
+      <h2 id="ha-stamp">Home Assistant<span id="mqtt-state" class="muted" style="float:right;font-size:12px"></span></h2>
+      <div id="mqtt-subs" class="kv-rows"></div>
+      <div id="ha-rows"></div>
+    </div>
+
+    <div id="desk-radar" data-panel="radar">
+      <iframe id="desk-radar-frame" title="Radar loop"></iframe>
+      <img id="desk-radar-still" alt="Radar" hidden>
+      <div id="desk-radar-caption" class="muted" hidden>Still image · 5 min · tap for the live map</div>
+    </div>
+
+
+
+
+
+    <div id="daycards" data-panel="daycards"></div>
+    <section id="desk-outlook" aria-labelledby="outlook-title">
+      <div class="outlook-heading"><div><h2 id="outlook-title">Your outlook</h2><p>The next 48 hours, at a glance.</p></div>
+        <label for="outlook-metric">Show <select id="outlook-metric"><option value="rain" selected>Rain chance</option><option value="temp">Temperature</option><option value="wind">Wind</option></select></label>
+      </div>
+        <div id="c48" data-panel="c48">
+          <div id="c48-summary"></div>
+          <div id="c48-rows">
+            <div class="c48-row"><span class="c48-lab">Temp <i id="c48-unit"></i></span><div id="c48-temp" class="c48-plot"></div></div>
+            <div class="c48-row"><span class="c48-lab rain">Rain %</span><div id="c48-rain" class="c48-plot"></div></div>
+            <div class="c48-row"><span class="c48-lab wind">Wind <i id="c48-wunit"></i></span><div id="c48-wind" class="c48-plot"></div></div>
+            <div class="c48-row"><span class="c48-lab"></span><div id="c48-axis" class="c48-plot"></div></div>
+          </div>
+        </div>    <div class="card" id="timeline-peek" data-panel="timeline-peek">
+      <h2>What happens next</h2><div id="timeline-strip" class="timeline-strip"></div>
+    </div><details class="outlook-comparison"><summary>Station &amp; forecast comparison</summary>        <div id="trends" data-panel="trends">
+          <div><h3>Station vs model</h3><div id="t-model" class="warm">--</div><div id="t-model-sub" class="muted"></div></div>
+          <div><h3>Temperature trend</h3><div id="t-temp">--</div><div class="muted">Tempest last 3h</div></div>
+          <div><h3>Pressure trend</h3><div id="t-press">--</div><div class="muted">Tempest last 3h</div></div>
+        </div></details>    <div class="grid" id="desk-grid" data-panel="desk-grid">
+      <div class="card" data-panel="tenday"><h2>10-day</h2><div id="tenday"></div></div>
+      <details class="card" data-panel="alerts"><summary><h2>Alert center</h2></summary><div id="alerts" class="muted">--</div></details>
+      <div class="card" data-panel="story" style="grid-column: span 2">
+        <h2>Weather story · 24h</h2>
+        <div id="story" class="muted">--</div>
+        <div id="nowcast" style="margin-top:8px;color:var(--accent)"></div>
+      </div>
+
+      <details class="card" data-panel="agree">
+        <summary><h2>Model agreement</h2><span id="trust" class="muted" style="float:right;font-size:12px"></span></summary>
+        <div id="why" style="margin-bottom:6px"></div>
+        <div id="agree-verdict" style="margin-bottom:6px"></div>
+        <div id="agree-rows" class="kv-rows"></div>
+        <div id="timing" class="muted" style="margin-top:8px;font-size:13px"></div>
+        <div id="edge" class="muted" style="margin-top:4px;font-size:13px"></div>
+      </details>
+
+      <!-- The three seasonal cards. Each one is display:none until its own data says otherwise
+           — see outlook.js. -->
+      <div class="card" data-panel="severe" id="severe-card" style="display:none">
+        <h2>Severe outlook</h2>
+        <div id="severe-risk" style="font-weight:600;margin-bottom:6px"></div>
+        <div id="severe-params" class="kv-rows"></div>
+      </div>
+      <div class="card" data-panel="winter" id="winter-card" style="display:none">
+        <h2>Snowfall · 7 days</h2>
+        <div id="winter-total" style="font-weight:600;margin-bottom:6px"></div>
+        <div id="winter-days" class="kv-rows"></div>
+      </div>
+      <div class="card" data-panel="tropical" id="tropical-card" style="display:none">
+        <h2>Tropics</h2>
+        <div id="tropical-list" class="kv-rows"></div>
+      </div>
+
+      <details class="card" data-panel="changes"><summary><h2>Forecast changes</h2></summary><div id="changes" class="muted">--</div></details>
+      <details class="card" data-panel="verify"><summary><h2>Forecast accuracy</h2></summary><div id="verify" class="muted">--</div></details>
+
+      <div class="card" data-panel="sky"><h2>Sun &amp; moon</h2><div id="sky" class="kv-rows"></div></div>
+      <div class="card" data-panel="solar"><h2>Sun strength</h2><div id="solar" class="kv-rows"></div></div>
+      <div class="card" data-panel="lastyear"><h2>This day, other years</h2><div id="lastyear" class="kv-rows"></div></div>
+      <div class="card" data-panel="fire"><h2>Fire &amp; dryness</h2><div id="fire" class="kv-rows"></div></div>
+      <div class="card" data-panel="health"><h2>Station health</h2><div id="health" class="kv-rows"></div></div>
+
+      <div class="card" data-panel="aqi">
+        <h2>Air quality</h2>
+        <div id="aqi-val">--</div>
+        <div id="aqi-label" class="muted"></div>
+        <div id="aqi-detail" class="muted" style="font-size:12px"></div>
+      </div>
+
+      <details class="card" data-panel="nearby">
+        <summary><h2>Nearby sensors</h2></summary>
+        <div id="nearby-ltg" class="muted" style="font-size:13px"></div>
+        <div id="nearby-table"></div>
+      </details>
+    </div>
+    </section>
+
+
+    <div id="gauges" data-panel="gauges">
+      <div class="gauge" data-panel="g-rain" data-metric="rain"><h3>Rain (Today)</h3><div id="g-rain"></div></div>
+      <div class="gauge" data-panel="g-ltg" data-metric="strikes"><h3>Lightning</h3><div id="g-ltg"></div></div>
+      <div class="gauge" data-panel="g-wind" data-metric="windAvg"><h3>Wind</h3><div id="g-wind"></div></div>
+      <div class="gauge" data-panel="g-wbgt" data-metric="wbgt"><h3 title="Estimated from temperature, humidity and solar — not a measured WBGT">WBGT</h3><div id="g-wbgt"></div></div>
+      <div class="gauge" data-panel="g-hum" data-metric="rh"><h3>Humidity</h3><div id="g-hum"></div></div>
+      <div class="gauge" data-panel="g-uv" data-metric="uv"><h3>UV Index</h3><div id="g-uv"></div></div>
+      <div class="gauge" data-panel="g-press" data-metric="press"><h3>Pressure</h3><div id="g-press"></div></div>
+      <div class="gauge" data-panel="g-dew" data-metric="dew"><h3>Dew point</h3><div id="g-dew"></div></div>
+      <div class="gauge" data-panel="g-wet" data-metric="wet"><h3>Wet Bulb</h3><div id="g-wet"></div></div>
+    </div>
+
+
+    </div>
+  </section>
+
+  <!-- ponytail: Radar is the existing weathermap app in an iframe (radar loop, satellite,
+       lightning, SPC, alerts already work there). Inline it into map.js only if the two need shared state. -->
+  <section class="page" id="timeline" aria-labelledby="timeline-title">
+    <button type="button" data-view="desk">← Weather</button>
+    <div class="timeline-heading"><p class="desk-eyebrow">PLAN YOUR DAY</p><h2 id="timeline-title">Your weather timeline</h2><p>What’s passed, what’s happening, and what comes next.</p></div>
+    <div id="timeline-range" class="muted"></div>
+    <div id="timeline-axis" aria-hidden="true"><span class="observed"></span><span class="forecast"></span></div>
+    <div id="timeline-filters" aria-label="Filter timeline">
+      <button data-tl-filter="all" class="active">All</button><button data-tl-filter="precip">Rain</button>
+      <button data-tl-filter="storm">Storm</button><button data-tl-filter="winter">Snow / ice</button>
+      <button data-tl-filter="freeze">Freeze</button><button data-tl-filter="heat">Heat</button>
+      <button data-tl-filter="wind">Wind</button><button data-tl-filter="aqi">Air</button>
+      <button data-tl-filter="change">Changes</button><button data-tl-filter="sun">Sun</button><button data-tl-filter="alert">Alerts</button>
+    </div>
+    <div id="timeline-list" aria-live="polite"></div>
+  </section>
+  <section class="page" id="lab" aria-label="Radar">
+    <div class="radar-heading"><h2>Radar</h2></div>
+    <div class="watch-map"><iframe id="lab-frame" title="Interactive HookEcho weather radar" allow="fullscreen"></iframe></div>
+    <div class="radar-banner" id="radar-banner" role="status" aria-live="polite">
+      <strong id="radar-banner-badge">RADAR</strong>
+      <div class="radar-banner-window"><span id="radar-banner-text">Checking for weather warnings…</span></div>
+      <button type="button" id="radar-banner-details" hidden>Read warnings ↗</button>
+    </div>
+  </section>
+  <dialog id="radar-alert-dialog" aria-labelledby="radar-alert-title">
+    <div class="alert-drawer-heading">
+      <h2 id="radar-alert-title">Weather alerts</h2>
+      <form method="dialog"><button type="submit" aria-label="Close weather alerts">Close</button></form>
+    </div>
+    <div id="radar-alert-list"></div>
+  </dialog>
+  <section class="page" id="signals">
+    <button type="button" data-view="desk">← Weather</button>
+    <div class="grid" id="signals-grid">
+      <div class="signals-intro"><p class="desk-eyebrow">CLOSER TO HOME</p><h2>Local signals</h2><span>Your nearby conditions, outdoor outlook, and personal alerts.</span></div>
+      <div class="signal-overview">
+        <div class="signal-card"><small>Live feed</small><strong id="signal-feed">Waiting</strong><span id="signal-feed-sub">Connecting to observations</span></div>
+        <div class="signal-card"><small>Wind now</small><strong id="signal-wind">—</strong><span id="signal-wind-sub">Waiting for direction</span></div>
+        <div class="signal-card"><small>Atmosphere trend</small><strong id="signal-trend">Steady</strong><span id="signal-trend-sub">Temperature and pressure</span></div>
+        <div class="signal-card"><small>Lightning reports</small><strong id="signal-storm">No reports yet</strong><span id="signal-storm-sub">Waiting for station reports</span></div>
+      </div>
+      <div class="local-decisions">
+        <section class="local-panel local-hours"><h3>Next 6 hours</h3><p>An hourly look at temperature, rain, and wind</p><div class="signal-hours" id="signal-hours"></div></section>
+        <section class="local-panel local-outdoor"><h3>Best outdoor window</h3><p>Balances heat, rain, and wind</p><div id="outdoor-window">Checking…</div><div id="outdoor-reason"></div></section>
+        <section class="local-panel local-alerts"><h3>Your alerts</h3><p>Choose which local changes should notify you</p><div class="signal-watch-list">
+          <button class="signal-watch" data-signal-watch="precip">Rain begins</button>
+          <button class="signal-watch" data-signal-watch="lightning">Lightning nearby</button>
+          <button class="signal-watch" data-signal-watch="wind">Strong gusts</button>
+        </div></section>
+      </div>
+      <div class="signals-raw">Sensors, neighbors &amp; recent alerts</div>
+      <details class="card" data-panel="sig-live-wind-websocket">
+        <summary><h2>Live readings & connection</h2></summary>
+        <div class="live-wind-wrap">
+          <div class="compass"><i id="live-needle"></i></div>
+          <div>
+            <div class="now-temp"><span id="live-wind">--</span><small id="live-wind-unit">mph</small></div>
+            <div id="live-dir" class="muted"></div>
+            <div id="live-rate" class="muted" style="font-size:12px"></div>
+          </div>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">socket: <span id="ws-state">idle</span></div>
+        <div id="live-strike" class="muted" style="font-size:12px"></div>
+        <h3 style="font-size:13px;margin:12px 0 4px">Strikes · 24h</h3>
+        <div id="strike-log" class="kv-rows"></div>
+      </details>
+
+      <details class="card" data-panel="sig-nearby-stations" style="grid-column: span 2">
+        <summary><h2>Nearby stations</h2></summary>
+        <div class="row" style="margin:0 0 8px">
+          <input id="add-station-id" aria-label="Public station ID or airport code" placeholder="Station ID or airport code, e.g. KBDL">
+          <button id="btn-add-station" style="flex:0 0 auto">Add</button>
+          <button id="btn-nearby-reset" style="flex:0 0 auto">Reset dismissed</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">WeatherFlow publish no station
+          search, so Tempest neighbours have to be added by ID — find one on the public map at
+          tempestwx.com/map and paste its station number. A station whose owner hasn't shared it
+          publicly can't be read with your token; airport codes always work.</p>
+        <div id="signals-table"></div>
+      </details>
+
+      <details class="card" data-panel="sig-notification-history" style="grid-column: span 3">
+        <summary><h2>Notification history</h2></summary>
+        <div id="notif-log" class="kv-rows"></div>
+      </details>
+    </div>
+  </section>
+  <section class="page" id="data">
+    <div class="data-heading"><p class="desk-eyebrow">YOUR HISTORY</p><h2 id="history-title">Your week at a glance</h2><p>Four familiar measurements. Select one for a closer look.</p><div id="data-history-status" role="status"></div></div>
+    <div class="history-controls"><label for="history-filter">Measurement</label><select id="history-filter"><option value="all">All measurements</option><option value="data-temperature">Temperature</option><option value="data-rain">Rain</option><option value="data-wind">Wind</option><option value="data-pressure">Pressure</option><option value="data-records-7-days">Records</option></select><label for="history-range">Range</label><select id="history-range"><option value="168">Last 7 days</option><option value="24">Last 24 hours</option></select><label for="history-compare">Compare with</label><select id="history-compare"><option value="none">No comparison</option><option value="previous">Previous period</option><option value="year">Same period last year</option></select></div><p id="history-comparison-status" class="muted" role="status"></p>
+    <div class="history-summary" id="history-summary"><span>THE SHORT VERSION</span><strong>Connect a station to see your weather history.</strong></div>
+    <div class="grid" id="data-grid">
+      <div class="card" data-panel="data-temperature"><h2 id="board-temp">Temperature</h2><button class="snapshot-open" type="button" data-history-select="data-temperature" aria-label="Explore temperature history">↗</button><strong class="snapshot-value" id="snapshot-temp">—</strong><p class="snapshot-caption" id="snapshot-temp-note">Station history unavailable</p><canvas id="c-temp" class="chart"></canvas><p class="chart-pending">Waiting for station history</p></div>
+      <div class="card" data-panel="data-rain"><h2 id="board-rain">Rain</h2><button class="snapshot-open" type="button" data-history-select="data-rain" aria-label="Explore rain history">↗</button><strong class="snapshot-value" id="snapshot-rain">—</strong><p class="snapshot-caption" id="snapshot-rain-note">Station history unavailable</p><canvas id="c-rain" class="chart"></canvas><p class="chart-pending">Waiting for station history</p></div>
+      <div class="card" data-panel="data-wind"><h2 id="board-wind">Wind</h2><button class="snapshot-open" type="button" data-history-select="data-wind" aria-label="Explore wind history">↗</button><strong class="snapshot-value" id="snapshot-wind">—</strong><p class="snapshot-caption" id="snapshot-wind-note">Station history unavailable</p><canvas id="c-wind" class="chart"></canvas><p class="chart-pending">Waiting for station history</p></div>
+      <div class="card" data-panel="data-wind-rose"><h2 id="board-rose">Wind rose</h2><canvas id="c-rose" class="chart"></canvas></div>
+      <div class="card" data-panel="data-pressure"><h2 id="board-press">Pressure</h2><button class="snapshot-open" type="button" data-history-select="data-pressure" aria-label="Explore pressure history">↗</button><strong class="snapshot-value" id="snapshot-press">—</strong><p class="snapshot-caption" id="snapshot-press-note">Station history unavailable</p><canvas id="c-press" class="chart"></canvas><p class="chart-pending">Waiting for station history</p></div>
+      <div class="card" data-panel="data-records-7-days"><h2 id="board-records">Records · 7 days</h2><div id="extremes" class="kv-rows"></div></div>
+      <details class="card" data-panel="data-model-comparison" style="grid-column: span 2"><summary><h2 id="board-models">Model comparison</h2></summary><canvas id="c-models" class="chart"></canvas></details>
+      <details class="card" data-panel="data-forecast-accuracy"><summary><h2 id="board-accuracy">Forecast accuracy</h2></summary><canvas id="c-accuracy" class="chart"></canvas></details>
+      <details class="card" data-panel="data-nws-vs-tempest"><summary><h2>NWS vs hourly forecast</h2></summary><div id="official" class="kv-rows"></div></details>
+      <details class="card" data-panel="data-precip-outlook"><summary><h2 id="board-qpf">Precip outlook</h2></summary><canvas id="c-qpf" class="chart"></canvas></details>
+      <details class="card" data-panel="data-garden"><summary><h2>Garden</h2></summary><div id="garden" class="kv-rows"></div></details>
+      <details class="card" data-panel="data-almanac-all-time"><summary><h2>Almanac · all time</h2></summary><div id="almanac" class="kv-rows"></div></details>
+      <details class="card" data-panel="data-month-by-month"><summary><h2 id="board-monthly">Month by month</h2></summary><canvas id="c-monthly" class="chart"></canvas></details>
+      <details class="card" data-panel="data-explore-the-archive" style="grid-column: span 2">
+        <summary><h2>Explore the archive</h2></summary>
+        <div class="row" style="margin-top:0">
+          <input id="ex-from" type="date" aria-label="From date" style="flex:1">
+          <input id="ex-to" type="date" aria-label="To date" style="flex:1">
+          <select aria-label="Archive measurement" id="ex-metric" style="flex:1">
+            <option value="tempMax">High temperature</option>
+            <option value="tempMin">Low temperature</option>
+            <option value="gustMax">Peak gust</option>
+            <option value="rain">Rain</option>
+            <option value="strikes">Lightning strikes</option>
+          </select>
+          <button id="btn-explore" style="flex:0 0 auto">Show</button>
+        </div>
+        <canvas id="c-explore" class="chart"></canvas>
+        <div id="ex-summary" class="muted" style="font-size:13px"></details>
+      </div>
+    </div>
+  </section>
+
+  <aside id="drawer">
+    <h2 style="margin-top:0">Settings</h2>
+    <label>Tempest API token</label><input id="set-token" type="password" placeholder="personal use token">
+    <label>Station ID</label><input id="set-station" inputmode="numeric">
+    <label>Device ID (Tempest sensor)</label><input id="set-device" inputmode="numeric">
+    <label>Station elevation <span id="set-elev-unit">(ft)</span></label>
+    <input id="set-elev" inputmode="decimal" placeholder="from the forecast model">
+    <p class="muted" style="font-size:12px">Only the barometer uses it: a station reading is
+      reduced to sea level before it is shown, and doing that with the model's elevation instead
+      of yours is why the dashboard and the console disagree by a few hundredths.</p>
+    <h2 style="font-size:13px;margin-top:18px">Another brand of station</h2>
+    <p class="muted" style="font-size:12px">Leave as Tempest unless you have one of these. Push
+      brands need no keys — point the console at the address shown below.</p>
+    <label>Station brand</label>
+    <select id="set-source">
+      <option value="">Tempest (or none)</option>
+      <option value="ecowitt">Ecowitt — Wittboy, GW1100/2000/3000</option>
+      <option value="ambient">Ambient Weather — WS-2902 / WS-2000 / WS-5000</option>
+      <option value="wu">Weather Underground protocol (other clones)</option>
+      <option value="wll">Davis — Vantage Pro2 / Vue via WeatherLink Live</option>
+      <option value="awn">Ambient Weather Network cloud (incl. KestrelMet 6000)</option>
+      <option value="lacrosse">La Crosse Technology (unofficial)</option>
+      <option value="rtl433">rtl_433 / SDR (AcuRite Iris and friends)</option>
+    </select>
+    <div id="src-push" hidden>
+      <label>Point the console here</label>
+      <input id="src-url" readonly>
+      <p class="muted" style="font-size:12px">Ecowitt: WSView Plus → Customized → protocol
+        Ecowitt, path <code>/ingest</code>. Ambient: awnet app → Custom server (firmware 4.2.8+).
+        Upload interval 16 s or slower.</p>
+    </div>
+    <div id="src-nopush" hidden>
+      <p class="muted" style="font-size:12px">This phone build has no address a console can upload
+        to — it isn't a server. Two ways round it: pick <b>Ambient Weather Network cloud</b> above
+        and paste your API keys (works anywhere), or run the desktop build / Docker image on a
+        machine that stays on, point the console at that, and open its address in this app.</p>
+    </div>
+    <div id="src-wll" hidden>
+      <label>WeatherLink Live address on the LAN</label>
+      <input id="set-wll" placeholder="192.168.1.50">
+      <button id="btn-find-wll" class="ghost" style="margin-top:6px">Find it on my network</button>
+      <span id="wll-found" class="muted" style="font-size:12px"></span>
+    </div>
+    <div id="src-awn" hidden>
+      <label>AWN API key</label><input id="set-awn-api" type="password">
+      <label>AWN application key</label><input id="set-awn-app" type="password">
+    </div>
+    <div id="src-lax" hidden>
+      <label>La Crosse account email</label><input id="set-lax-email">
+      <label>La Crosse password</label><input id="set-lax-pass" type="password">
+      <p class="muted" style="font-size:12px">La Crosse publish no API. This reads the one their
+        app uses, and it can stop working without notice.</p>
+    </div>
+    <label>Ingest key (optional — pins the upload path)</label>
+    <input id="set-ingest-key" type="password" placeholder="blank = any device on the LAN">
+    <label>Station reporting</label>
+    <div id="ingest-diag" class="muted" style="font-size:12px"></div>
+    <label>Region preset</label>
+    <div class="row" id="region-presets">
+      <button data-region="US">US</button><button data-region="UK">UK</button>
+      <button data-region="EU">EU</button><button data-region="CA">CA</button>
+      <button data-region="AU">AU</button>
+    </div>
+    <label>Units</label>
+    <select id="set-units"><option value="imperial">Imperial</option><option value="metric">Metric</option></select>
+    <label>Wind unit</label>
+    <select id="set-wind-unit"><option value="">Follow units above</option><option value="mph">mph</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="kt">knots</option></select>
+    <label>Clock</label>
+    <select id="set-clock"><option value="auto">Follow this device</option><option value="12">12-hour</option><option value="24">24-hour</option></select>
+    <label>Obs refresh (seconds)</label><input id="set-refresh" type="number" min="10" step="10">
+    <label>Wind gust alert threshold (<span id="gust-unit">mph</span>)</label><input id="set-gust" type="number" min="0">
+    <label>Nearby sensor radius (mi, 0 = manual only)</label><input id="set-nearby-radius" type="number" min="0">
+    <div class="row"><button id="btn-station-save">Remember this station</button></div>
+    <div id="station-list"></div>
+    <label>Radar site</label>
+    <select id="set-radar-site"><option value="">Nearest to my station</option></select>
+    <label><input id="set-desk-radar" type="checkbox"> Radar on the Weather page for this session</label>
+    <label><input id="set-storm-auto" type="checkbox"> Show radar automatically during warnings on this screen</label>
+    <h2 style="font-size:13px;margin-top:18px">Appearance</h2>
+    <label><input id="set-wall-display" type="checkbox"> Keep Wall display on this screen</label>
+    <p class="muted">Show large readings, the daily forecast and eight hours of weather until you choose Full dashboard.</p>
+    <label><input id="set-wall-idle" type="checkbox"> Show Wall display after 5 minutes of inactivity</label>
+    <p class="muted">On Forecast &amp; sky, move the pointer, tap or press a key to return. Radar and open dialogs stay visible.</p>
+    <label>Theme</label>
+    <select id="set-palette">
+      <optgroup label="Dark themes">
+        <option value="graphite">Graphite Silver (default)</option>
+        <option value="violet">Midnight Violet</option>
+        <option value="carbon">Carbon Lime</option>
+        <option value="abyss">Ocean Abyss</option>
+        <option value="spruce">Night Spruce</option>
+        <option value="oxblood">Oxblood Rose</option>
+        <option value="copper">Burnished Copper</option>
+        <option value="indigo">Electric Indigo</option>
+        <option value="petrol">Petrol Citron</option>
+        <option value="espresso">Espresso Gold</option>
+      </optgroup>
+      <optgroup label="Classic themes">
+        <option value="oled">OLED black</option>
+        <option value="blue">Blue</option>
+        <option value="light">Light</option>
+        <option value="contrast">High contrast</option>
+        <option value="ember">Orange &amp; red</option>
+      </optgroup>
+      <optgroup label="More themes">
+        <option value="auto">Auto — light by day</option>
+        <option value="solarized">Solarized</option>
+        <option value="solarized-light">Solarized light</option>
+        <option value="contrast-light">High contrast light</option>
+        <option value="eink">E-ink</option>
+      </optgroup>
+    </select>
+    <label>Accent colour</label><input id="set-accent" type="color" value="#4fb8ff">
+    <label>Text size</label>
+    <select id="set-font">
+      <option value="0.85">Small</option>
+      <option value="1">Normal</option>
+      <option value="1.15">Large</option>
+      <option value="1.35">Extra large</option>
+    </select>
+    <label>Density</label>
+    <select id="set-density"><option value="normal">Normal</option><option value="compact">Compact</option></select>
+    <label>Hero summary</label>
+    <select id="set-hero-summary">
+      <option value="conditions">Current conditions + future forecast</option>
+      <option value="range">Temperature range + trends</option>
+    </select>
+    <label><input id="set-big-numbers" type="checkbox"> Oversized readings</label>
+
+    <h2 style="font-size:13px;margin-top:18px">Kiosk</h2>
+    <label>Cycle tabs every (seconds, 0 = off)</label><input id="set-kiosk" type="number" min="0" step="5">
+    <label><input id="set-night-dim" type="checkbox"> Dim the screen overnight</label>
+    <label><input id="set-speak" type="checkbox"> Read warnings and watches aloud</label>
+    <button id="btn-voice-test" type="button">Enable / Test voice</button>
+    <div id="voice-engine" class="muted">System voice</div>
+    <div id="voice-status" class="muted" role="status" aria-live="polite">Tap to enable</div>
+    <label>Spoken briefing at (blank = off)</label><input id="set-brief-time" type="time">
+    <label><input id="set-web-notif" type="checkbox"> Browser notifications (https only)</label>
+
+    <label style="margin-top:14px">Eco mode (slower polling)</label>
+    <select id="set-eco">
+      <option value="auto">Auto — on for slow hardware</option>
+      <option value="on">Always on</option>
+      <option value="off">Off</option>
+    </select>
+    <label style="margin-top:14px">Motion</label>
+    <select id="set-motion">
+      <option value="auto">Auto — full on capable hardware</option>
+      <option value="full">Full — live sky, animated icons</option>
+      <option value="continuous" hidden>Continuous — keep visible artwork moving when idle</option>
+      <option value="lite">Lite — movement only, no effects</option>
+      <option value="off">Off — nothing moves</option>
+    </select>
+    <label style="margin-top:14px">Window rendering (desktop app, next launch)</label>
+    <select id="set-render">
+      <option value="auto">Auto</option>
+      <option value="safe">Safe — software compositing</option>
+      <option value="gpu">GPU — no workarounds</option>
+    </select>
+    <p class="muted" style="font-size:12px">If the desktop window opens blank, set this to Safe
+      from any browser at http://&lt;this computer&gt;:8088 and restart the app.</p>
+    <h2 style="font-size:13px;margin-top:18px">This computer</h2>
+    <label>LAN dashboard port (blank = 8088; restart to apply)</label>
+    <input id="set-http-port" type="number" min="1" max="65535" placeholder="8088">
+    <label>CWOP station ID (blank = don't report)</label>
+    <input id="set-cwop" placeholder="e.g. EW1234">
+    <p class="muted" style="font-size:12px">Sends your readings to the Citizen Weather Observer
+      Program every ten minutes, where forecast models can use them. Callsigns are public.</p>
+    <label>Weather Underground station ID</label><input id="set-wu-id" placeholder="e.g. KCTHARTF12">
+    <label>Weather Underground station key</label><input id="set-wu-key" type="password">
+    <label>PWSWeather station ID</label><input id="set-pws-id">
+    <label>PWSWeather API key</label><input id="set-pws-key" type="password">
+    <p class="muted" style="font-size:12px">Re-uploads whatever your station reports here, once a
+      minute. Consoles hold one upload address, so pointing yours at StormDesk takes it off
+      these networks — this puts it back.</p>
+
+    <label style="margin-top:14px">Keep history for</label>
+    <select id="set-retention">
+      <option value="0">Forever</option>
+      <option value="1">1 year</option>
+      <option value="2">2 years</option>
+      <option value="5">5 years</option>
+      <option value="10">10 years</option>
+    </select>
+    <p class="muted" style="font-size:12px">Older readings are deleted for good, an hour after
+      you save. Back the archive up first — most stations have no cloud to restore them from.</p>
+
+    <div class="row">
+      <button id="btn-export">Export settings</button>
+      <button id="btn-import">Import settings</button>
+      <button id="btn-csv">History CSV</button>
+      <button id="btn-backup">Complete backup</button>
+      <button id="btn-restore">Restore backup</button>
+      <button id="btn-update">Check for updates</button>
+      <span id="app-version" class="muted" style="font-size:12px;align-self:center"></span>
+    </div>
+    <input id="import-file" type="file" accept="application/json,.json" hidden>
+    <input id="restore-file" type="file" accept=".wdbak,application/octet-stream" hidden>
+    <section id="health-center">
+      <h2 style="font-size:13px;margin-top:18px">Health Center</h2>
+      <div id="health-summary" class="kv-rows"></div>
+      <div class="row">
+        <button data-health-action="retry">Retry now</button>
+        <button data-health-action="still">Use still radar</button>
+        <button data-health-action="clear">Clear stale cache</button>
+        <button data-health-action="checkpoint">Checkpoint archive</button>
+        <button data-health-action="replace-station">Replace archive station…</button>
+        <button data-health-action="safe">Use Safe renderer</button>
+        <button data-health-action="open">Open LAN dashboard</button>
+        <button id="btn-support">Copy support report</button>
+      </div>
+    </section>
+    <div class="row" id="drawer-actions">
+      <button class="primary" id="btn-save">Save changes</button>
+      <button id="btn-diag">Diagnostics</button>
+      <button id="btn-close">Close</button>
+    </div>
+    <div id="layout-controls" hidden>
+    <div class="row">
+      <button id="btn-layout-reset">Reset panel layout</button>
+      <!-- Phone-only: on anything wider the grips are always there, so the button would toggle
+           nothing. It is per-device, not a setting — the config server syncs one layout to the
+           whole house, and "I am rearranging right now" is not something to sync. -->
+      <button id="btn-edit" class="phone-only">Rearrange panels</button>
+    </div>
+    <p class="muted" style="font-size:12px;margin-bottom:0">Starting points — pick one, then drag
+      what's left into place and save it under a name.</p>
+    <div class="row" id="preset-row"></div>
+    <div class="row">
+      <input id="layout-name" placeholder="layout name (e.g. tablet)">
+      <button id="btn-layout-save" style="flex:0 0 auto">Save layout</button>
+    </div>
+    <div id="layout-list"></div>
+    <h2 style="font-size:13px;margin-top:18px">Hidden panels</h2>
+    <p class="muted" style="font-size:12px">Closed a panel with its ×? Click it here to put it back.</p>
+    <div id="hidden-list"></div>
+    <h2 style="font-size:13px;margin-top:18px">Panel catalog</h2>
+    <p class="muted" style="font-size:12px">Move any Desk panel to another tab. It keeps working
+      where it lands — the gauges on the Data tab are the same gauges.</p>
+    <div id="panel-catalog"></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">
+      Hover a panel for its grip: drag the grip to move it, drag the bottom-right corner to resize,
+      double-click the grip to restore that panel's size. The × beside the grip hides a panel;
+      hidden panels come back from the list above. On a phone the grips would sit over the panel
+      titles, so they wait for <b>Rearrange panels</b> above — move and hide only, since a phone
+      gives every panel the full width anyway.
+    </div>
+
+    <h2 style="font-size:13px;margin-top:18px">Tabs</h2>
+    <div id="tab-toggles">
+      <label><input type="checkbox" data-tab="timeline"> Timeline</label>
+      <label><input type="checkbox" data-tab="lab"> Radar</label>
+      <label><input type="checkbox" data-tab="signals"> Local Signals</label>
+      <label><input type="checkbox" data-tab="data"> Data</label>
+    </div>
+    </div>
+    <h2 style="font-size:13px;margin-top:18px">Timeline</h2>
+    <p class="muted" style="font-size:12px">Events stay here. Official warnings and explicit alert rules are the only things that notify.</p>
+    <label>Precipitation chance (%)</label><input id="set-tl-precip" type="number" min="0" max="100">
+    <label>Freeze threshold</label><input id="set-tl-freeze" type="number">
+    <label>Heat threshold</label><input id="set-tl-heat" type="number">
+    <label>Wind gust threshold</label><input id="set-tl-gust" type="number" min="0">
+    <label>Air quality threshold (AQI)</label><input id="set-tl-aqi" type="number" min="0">
+    <div class="checkgrid">
+      <label><input type="checkbox" data-tl-cat="precip"> Rain</label><label><input type="checkbox" data-tl-cat="storm"> Thunder</label>
+      <label><input type="checkbox" data-tl-cat="winter"> Snow / ice</label><label><input type="checkbox" data-tl-cat="freeze"> Freeze</label>
+      <label><input type="checkbox" data-tl-cat="heat"> Heat</label><label><input type="checkbox" data-tl-cat="wind"> Wind</label>
+      <label><input type="checkbox" data-tl-cat="aqi"> Air quality</label><label><input type="checkbox" data-tl-cat="sun"> Sun</label>
+      <label><input type="checkbox" data-tl-cat="change"> Rapid changes</label><label><input type="checkbox" data-tl-cat="alert"> Official alerts</label>
+    </div>
+    <h2 style="font-size:13px;margin-top:18px">Places</h2>
+    <div class="row" id="place-controls" style="margin-top:6px">
+      <input id="place-q" type="search" aria-label="Search for a city or postcode" placeholder="City or postcode…" autocomplete="off">
+      <button id="btn-place-search" style="flex:0 0 auto">Find</button>
+    </div>
+    <div id="place-results" aria-live="polite"></div>
+    <div id="places"></div>
+
+    <h2 style="font-size:13px;margin-top:18px">Notifications</h2>
+    <div id="notif-toggles">
+      <label><input type="checkbox" data-cat="severe"> Severe weather alerts</label>
+      <label><input type="checkbox" data-cat="precip"> Precip start / stop</label>
+      <label><input type="checkbox" data-cat="lightning"> Lightning nearby</label>
+      <label><input type="checkbox" data-cat="wind"> High wind</label>
+      <label><input type="checkbox" data-cat="winter"> Snow / ice</label>
+      <label><input type="checkbox" data-cat="changes"> Forecast changes</label>
+      <label><input type="checkbox" data-cat="rule"> My alert rules</label>
+      <label><input type="checkbox" data-cat="station"> Station health</label>
+    </div>
+    <div class="row">
+      <button id="btn-notif-test">Test banners</button>
+      <button id="btn-alert-test">Test push channels</button>
+    </div>
+    <div id="alert-test-out" class="muted" style="font-size:12px"></div>
+
+    <h2 style="font-size:13px;margin-top:18px">Alert rules</h2>
+    <p id="rule-server" class="muted" style="font-size:12px"></p>
+    <div id="rule-list"></div>
+    <div class="row" style="margin-top:6px">
+      <select id="rule-metric"></select>
+      <select id="rule-op" style="flex:0 0 auto"><option value="&gt;">above</option><option value="&lt;">below</option></select>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <input id="rule-value" type="number" step="any" placeholder="value">
+      <input id="rule-dur" type="number" min="0" placeholder="minutes" style="flex:0 0 90px">
+      <button id="btn-rule-add" style="flex:0 0 auto">Add</button>
+    </div>
+    <!-- Second condition, folded away until asked for: most rules are one threshold, and an
+         empty row of extra inputs makes the simple case look complicated. -->
+    <div class="row" style="margin-top:6px">
+      <button id="btn-rule-and" style="flex:0 0 auto">+ AND</button>
+    </div>
+    <div id="rule-and-row" style="display:none">
+      <div class="row" style="margin-top:6px">
+        <select id="rule-metric2"></select>
+        <select id="rule-op2" style="flex:0 0 auto"><option value="&gt;">above</option><option value="&lt;">below</option></select>
+        <input id="rule-value2" type="number" step="any" placeholder="value" style="flex:0 0 90px">
+      </div>
+    </div>
+
+    <h2 style="font-size:13px;margin-top:18px">Quiet hours</h2>
+    <p class="muted" style="font-size:12px">No chime and no push between these times. Severe and
+      extreme warnings still come through. Leave both blank for off.</p>
+    <div class="row">
+      <input id="set-quiet-start" type="time" aria-label="Quiet hours start">
+      <input id="set-quiet-end" type="time" aria-label="Quiet hours end">
+    </div>
+
+    <h2 style="font-size:13px;margin-top:18px">Push notifications</h2>
+    <label>ntfy topic (phone push)</label><input id="set-ntfy-topic" placeholder="pick something unguessable">
+    <label>ntfy server</label><input id="set-ntfy-url" placeholder="https://ntfy.sh">
+    <label>Webhook URL</label><input id="set-webhook" placeholder="https://…">
+    <p class="muted" style="font-size:12px">Discord and Telegram webhook URLs are recognised and
+      formatted for them automatically. Alerts are sent as title, body and category only — never your token.
+      An ntfy.sh topic is public to anyone who guesses it, so make it long.</p>
+
+    <h2 style="font-size:13px;margin-top:18px">Home Assistant</h2>
+    <p class="muted" style="font-size:12px">Two halves, either useful on its own: the station is
+      published to your broker and appears in Home Assistant on its own, and a few Home Assistant
+      entities can be read back onto the Signals tab.</p>
+
+    <h3 style="font-size:12px;margin:12px 0 0">Publish the station</h3>
+    <label>MQTT broker</label><input id="set-mqtt-url" placeholder="mqtt://homeassistant.local:1883">
+    <p class="muted" style="font-size:12px">The desktop and Docker builds speak plain MQTT
+      (<code>mqtt://</code> or <code>mqtts://</code>) and keep publishing with every tab closed,
+      which is what Home Assistant needs. A <code>ws://</code> address is published by this page
+      instead, and only while it is open.</p>
+    <label>MQTT username</label><input id="set-mqtt-user" autocomplete="off">
+    <label>MQTT password</label><input id="set-mqtt-pass" type="password" autocomplete="off">
+    <label>Discovery prefix</label><input id="set-ha-prefix" placeholder="homeassistant">
+    <p class="muted" style="font-size:12px">Leave this alone unless you changed it in Home
+      Assistant's own MQTT settings first.</p>
+
+    <h3 style="font-size:12px;margin:12px 0 0">Read entities back</h3>
+    <label>Home Assistant URL</label><input id="set-ha-url" placeholder="http://homeassistant.local:8123">
+    <label>Home Assistant token</label><input id="set-ha-token" type="password" placeholder="long-lived access token">
+    <label>Entities to show</label><input id="set-ha-entities" placeholder="light.porch, sensor.attic_temp">
+    <div class="row" style="margin-top:6px">
+      <input id="ha-pick-q" placeholder="search entities">
+      <button id="btn-ha-pick" style="flex:0 0 auto">List entities</button>
+    </div>
+    <div id="ha-pick-list" style="max-height:220px;overflow:auto"></div>
+    <label>Broker topics to show (one per line: topic | label | unit)</label>
+    <textarea id="set-mqtt-subs" rows="3" placeholder="home/greenhouse/temp | Greenhouse | °F"
+      style="width:100%;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit"></textarea>
+
+    <button id="btn-ha-test" class="ghost" style="margin-top:10px">Test both</button>
+    <div id="ha-test-out" class="muted" style="font-size:12px;margin-top:6px"></div>
+
+    <h2 style="font-size:13px;margin-top:18px">Household access</h2>
+    <p class="muted" style="font-size:12px">Weather is visible to your household. Paired editors can change shared station, alert, and integration settings.</p>
+    <div class="row"><button id="btn-pair-start">Pair another device</button><button id="btn-paired-list" class="ghost">Paired devices</button></div>
+    <div id="pair-owner-out" class="muted" style="font-size:12px;margin-top:6px"></div><div id="paired-list"></div>
+    <label><input id="set-legacy-lan" type="checkbox"> Temporarily allow unpaired LAN devices to edit settings</label>
+
+    <!-- Help. Plain <details> and no script: this is the manual people asked for, and it has to
+         still be readable on an install whose JavaScript is having a bad day. Keep in step with
+         the "Other weather stations" section of the README. -->
+    <h2 style="font-size:13px;margin-top:18px">Help</h2>
+    <details><summary>Set up my station</summary>
+      <div class="muted" style="font-size:12px">
+        <p>Pick your brand in <b>My station → Station connection</b>, then set your location
+          in <b>Everyday → Weather location</b>. No Tempest and no account of any kind is needed.</p>
+        <p><b>Tempest.</b> tempestwx.com → Settings → Data Authorizations → create a personal use
+          token. The station ID is the number in your tempestwx.com station URL.</p>
+        <p><b>Ecowitt</b> (Wittboy, GW1100/1200/2000/3000). WSView Plus → your gateway →
+          <i>Customized</i> upload. Protocol Ecowitt, server this computer's IP, path
+          <code>/ingest</code>, port <code>8088</code>, interval 16 s or slower.</p>
+        <p><b>Ambient Weather</b> (WS-2902, WS-4000, WS-2000, WS-5000). Console firmware 4.2.8 or
+          newer, then the awnet app → <i>Custom server</i>, same address and path.</p>
+        <p><b>Weather Underground clones</b> (Vevor, Sainlogic, Fine Offset and friends). Point the
+          console's WU server at this computer's IP and port and leave the path alone. Two things
+          catch people out: the console must be allowed plain <b>HTTP</b>, not HTTPS, and it must
+          accept a port other than 80. Firmware that insists on HTTPS or port 80 needs a router
+          rule forwarding port 80 to 8088 on this machine.</p>
+        <p><b>Davis</b> (Vantage Pro2, Vantage Vue). Needs a WeatherLink Live or Console 6313 on
+          the network; put its IP in <i>WeatherLink Live address</i>. No cloud, no key.</p>
+        <p><b>KestrelMet 6000</b>, or an Ambient console you would rather leave on Ambient's
+          servers: both keys from ambientweather.net → My devices → API keys.</p>
+        <p><b>La Crosse.</b> Account email and password. Unofficial — it reads the API their app
+          uses and can stop working without notice.</p>
+        <p><b>AcuRite Iris</b> and anything else: an RTL-SDR dongle and
+          <code>rtl_433 -C si -F json</code> piped to <code>/ingest</code> — see the README.</p>
+        <p>Whatever the brand, <b>Station reporting</b> above shows what has arrived and when.</p>
+      </div>
+    </details>
+    <details><summary>What version am I on, and how do I update?</summary>
+      <div class="muted" style="font-size:12px">The version is beside <b>Check for updates</b>
+        above, which downloads and installs the latest release. Older builds that predate the
+        updater have to be reinstalled once from
+        <a href="https://github.com/d4vid87/stormdesk/releases">the releases page</a>; settings
+        and history survive.</div>
+    </details>
+    <details><summary>I closed a panel and can't get it back</summary>
+      <div class="muted" style="font-size:12px">The <b>Hidden panels</b> list above — click the
+        panel's name to restore it. <b>Reset panel layout</b> puts everything back at once.</div>
+    </details>
+    <details><summary>Where do the forecasts come from?</summary>
+      <div class="muted" style="font-size:12px">A Tempest station gets WeatherFlow's own forecast.
+        Everything else gets open-meteo, which is free and worldwide — Brazil, Europe, anywhere.
+        Watches and warnings come from the NWS and so are US-only.</div>
+    </details>
+    <details><summary>Can I see this on an iPad, a phone or another computer?</summary>
+      <div class="muted" style="font-size:12px">Yes — open the address in this window's title bar
+        in any browser on the same network. Add <code>/public</code> to the end for a read-only
+        version with no settings drawer, which is the one to leave on a wall tablet.</div>
+    </details>
+    <details><summary>Docker / Raspberry Pi</summary>
+      <div class="muted" style="font-size:12px"><code>ghcr.io/d4vid87/stormdesk:latest</code>,
+        run with <code>--network host</code> and a volume on <code>/data</code>. There is a
+        compose file in the repo. Headless: no window, same LAN dashboard.</div>
+    </details>
+    <details><summary>Windows Defender quarantined the installer</summary>
+      <div class="muted" style="font-size:12px">A false positive, and a common one for new
+        unsigned installers. Windows Security → Protection history → the item → Restore, then
+        Allow on device. Every release also ships a <code>SHA256SUMS.txt</code> you can check the
+        download against, and each Windows build is reported to Microsoft as a false detection.</div>
+    </details>
+    <details><summary>Something is wrong — where do I report it?</summary>
+      <div class="muted" style="font-size:12px">
+        <a href="https://github.com/d4vid87/stormdesk/issues">github.com/d4vid87/stormdesk/issues</a>.
+        For anything about a station not reporting, a screenshot of <b>Station reporting</b> above
+        answers most of the questions first.</div>
+    </details>
+
+    <div id="diag" style="margin-top:12px"></div>
+    <p class="muted" style="font-size:12px">Token: tempestwx.com → Settings → Data Authorizations → create personal use token.
+      Station ID is the number in your tempestwx.com station URL; leave Device ID blank and it fills itself in.
+      On the desktop app with a Tempest hub on the same network, live local readings work with no token at all.</p>
+  </aside>
+</main>
+
+<dialog id="room-location" aria-labelledby="location-heading">
+  <div class="place-title"><h2 id="location-heading">Change location</h2>
+    <button type="button" data-close aria-label="Close location search">×</button>
+  </div>
+  <form role="search">
+    <input aria-label="City or postcode" type="search" placeholder="City or postcode" maxlength="110" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <p role="status"></p>
+  <div data-results></div>
+</dialog>
+<script type="module" src="js/boot.js?v=station1"></script>
+</body>
+</html>

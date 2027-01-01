@@ -1,0 +1,38 @@
+.downloadTrigger svg:first-child{color:var(--accent)}
+@supports not selector(:popover-open){#deskDownloads{display:none}}
+.downloadTrigger:has(+ :popover-open) svg:last-child{transform:rotate(180deg)}
+.roomActions .downloadTrigger:has(+ :popover-open){background:#20252b;border-color:var(--accent)}
+#deskDownloads{
+ position:fixed;inset:var(--menu-top) auto auto clamp(12px,var(--menu-left),100vw - 398px);
+ width:min(386px,100vw - 24px);margin:0;padding:14px 18px 18px;
+ max-height:calc(100dvh - var(--menu-top) - 12px);overflow:auto;overscroll-behavior:contain;
+ background:rgba(10,15,23,.97);color:#f5f8ff;backdrop-filter:blur(20px);
+ border:1px solid #ffffff38;border-radius:19px;box-shadow:0 14px 45px #0008
+}
+.downloadHeading,.downloadChoice,.appDownloads,.appDownloads h3,.appDownloads div{display:flex;align-items:center}
+.downloadHeading,.downloadChoice,.appDownloads{justify-content:space-between}
+.downloadHeading{margin:0 -6px 12px 0}
+.downloadHeading h2{font:700 1.18rem/1.2 var(--sans);letter-spacing:-.035em}
+.downloadHeading button{width:34px;height:34px;border-radius:50%;color:#d0d7e1}
+.downloadHeading button:hover{background:#ffffff1c}
+.downloadChoice{position:relative;font:500 .91rem var(--sans);letter-spacing:0;text-transform:none;color:#c4ced9}
+.downloadChoice select{
+ appearance:none;cursor:pointer;font:600 .92rem var(--sans);border:1px solid var(--stroke);
+ padding:0 32px 0 12px;height:38px;min-width:124px;color:white;background:#18212c;border-radius:10px
+}
+.downloadChoice svg{position:absolute;right:10px;pointer-events:none;color:white}
+.appDownloads{flex-wrap:wrap;gap:10px;margin-top:16px;border-top:1px solid #ffffff21;padding-top:14px}
+.appDownloads h3{gap:7px;font:650 1.02rem var(--sans);letter-spacing:-.02em}
+.appDownloads h3 svg{color:#92f3af}
+.appDownloads>a{font:500 .8rem var(--sans);color:#b2c2d4;min-height:28px}
+.appDownloads>a:hover{color:white;text-decoration:underline;text-underline-offset:3px}
+.appDownloads div{width:100%;flex-wrap:wrap;gap:7px;font:500 .85rem var(--sans);color:#c4ced9}
+.appDownloads div a{min-height:39px;gap:6px;padding:0 11px;border-radius:10px;color:white;background:#1a222f;border:1px solid #ffffff24}
+.appDownloads div a:first-child{background:var(--accent);color:#09111a;border-color:transparent;font-weight:650}
+.appDownloads div a:hover,.downloadChoice select:hover{border-color:var(--accent);filter:brightness(1.1)}
+#deskDownloads :focus-visible{outline-offset:2px}
+@media(max-width:390px){
+ #deskDownloads{padding-inline:13px}
+ .downloadChoice select{min-width:0;font-size:1rem}
+ .downloadChoice{font-size:.85rem}
+}

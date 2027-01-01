@@ -1,0 +1,107 @@
+/* The alert stays compact at split-screen widths and uses the current desk palette. */
+html #desk #observatory-heading #hero-alerts:not([hidden]) {
+  --alert-tone: var(--warn);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  align-self: center;
+  gap: 12px;
+  padding: 10px 12px;
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, var(--alert-tone) 44%, var(--line));
+  border-inline-start: 3px solid var(--alert-tone);
+  border-radius: 12px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--alert-tone) 14%, var(--panel)), var(--panel));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--text) 5%, transparent);
+}
+html #desk #observatory-heading #hero-alerts:is([data-kind="warning"], [data-kind="emergency"], [data-severity="Severe"], [data-severity="Extreme"]) {
+  --alert-tone: var(--bad);
+}
+html #desk #observatory-heading #hero-alerts[data-state="clear"] { display: none; }
+html #desk #observatory-heading #hero-alerts:is([data-state="loading"], [data-state="unavailable"]) {
+  --alert-tone: var(--muted);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.home-alert-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--alert-tone);
+  background: color-mix(in srgb, var(--alert-tone) 15%, var(--panel));
+  font-size: 22px;
+}
+.home-alert-copy { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+#home-alert-kind { color: var(--text); font-size: .7rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+#home-alert-name { color: var(--text); font-size: 1rem; line-height: 1.2; }
+#home-alert-meta, #home-alert-summary { color: var(--muted); font-size: .78rem; line-height: 1.35; }
+html #desk #hero-alerts #home-alert-details {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--alert-tone) 45%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--alert-tone) 14%, var(--panel));
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: normal;
+  cursor: pointer;
+}
+html #desk #hero-alerts #home-alert-details:hover { background: color-mix(in srgb, var(--alert-tone) 25%, var(--panel)); }
+#radar-alert-dialog[data-from="home"] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100%, 560px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border-radius: 16px 0 0 16px;
+  box-shadow: -16px 0 70px #0005;
+}
+#radar-alert-dialog[open] { display: flex; flex-direction: column; }
+#radar-alert-dialog::backdrop { background: #040b1166; }
+.alert-drawer-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#radar-alert-dialog[data-from="home"] .alert-drawer-heading { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+#radar-alert-dialog .alert-drawer-heading h2 { margin: 0; }
+#radar-alert-list { min-height: 0; overflow: auto; overflow-wrap: anywhere; }
+#radar-alert-dialog[data-from="home"] #radar-alert-list { padding: 0 20px 20px; }
+#radar-alert-dialog article { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+#radar-alert-dialog article:is([data-kind="warning"], [data-kind="emergency"]) { border-inline-start: 3px solid var(--bad); }
+#radar-alert-dialog .alert-bulletin-headline, #radar-alert-dialog h4 { font-weight: 700; }
+#radar-alert-dialog h4 { margin-bottom: 0; }
+#radar-alert-dialog .alert-drawer-status { color: var(--muted); }
+@media (max-width: 480px) {
+  html #desk #observatory-heading #hero-alerts:not([hidden]) { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  #home-alert-details { grid-column: 2; justify-self: start; }
+  #radar-alert-dialog[data-from="home"] { border-radius: 0; }
+}
+
+/* Reserve one line in the forecast layout so an event cannot displace nearby readings. */
+#desk.outlook-view #gauges .gauge-activity {
+  display: block;
+  min-height: 1.35em;
+  color: var(--text);
+  font: 700 .69rem/1.35 var(--font);
+}
+#desk #gauges > [data-panel="g-rain"] { --activity-color: #71cff3; }
+#desk #gauges > [data-panel="g-wind"] { --activity-color: #7edac0; }
+#desk #gauges > [data-panel="g-ltg"] { --activity-color: #f4bc67; }
+html #desk #observatory-grid #gauges > .gauge[data-weather-active] {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--activity-color) 21%, var(--panel)), var(--panel));
+  box-shadow: inset 0 0 0 2px var(--activity-color);
+  border-radius: 8px;
+}
+#desk #gauges .gauge-activity:not(:empty) {
+  align-self: start;
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--activity-color) 22%, var(--panel));
+  color: var(--text);
+  font: 700 .69rem/1.35 var(--font);
+  overflow-wrap: anywhere;
+}
