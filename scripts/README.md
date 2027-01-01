@@ -17,7 +17,7 @@ node scripts/capture-field-guide.cjs
 git status --short docs/images
 ```
 
-The command replaces the WebP files. Run it in a clean worktree. The cover, `stormdesk.jpg`, is a separate original illustration for the README and the repository social card. It is not a view of the app.
+The command replaces the WebP files. Run it in a clean worktree. The script leaves the README header (`stormdesk.jpg`) untouched. GitHub stores the repository’s social preview separately.
 
 | File | Inspect before committing |
 | --- | --- |
