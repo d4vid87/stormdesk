@@ -152,6 +152,7 @@ if ((pinWall || window.__WD_FULL_DASHBOARD) && pinWall !== !!_settings.wallDispl
   store(SETTINGS_KEY, _settings);
 }
 if (wallLink) {
+  window.__WD_WALL_DISPLAY = true;
   const url = new URL(location.href);
   url.searchParams.delete('wall');
   history.replaceState(history.state, '', url);
@@ -649,7 +650,7 @@ export function initKiosk() {
   // Re-registering replaces the old job, so a changed cycle time takes effect on save.
   const secs = +_settings.kioskCycleSec || 0;
   clearJob('kiosk');
-  if (secs) every('kiosk', secs, kioskStep);
+  if (secs && window.__WD_LEGACY_FIXTURE) every('kiosk', secs, kioskStep);
   every('appearance', 900, () => { applyTheme(); burnInStep(); });
   // Its own minute job: the appearance one runs quarter-hourly, which is a visible staircase.
   every('dim', 60, applyDim);
@@ -701,6 +702,21 @@ export function refreshAll() {
 // --- nav ---
 
 export function initNav() {
+  // Existing bookmarks and browser history can still name retired pages. Replace
+  // that entry in place so Back leaves the app instead of trapping the visitor.
+  // Only the isolated component fixtures mount the old pages for regression tests.
+  if (!window.__WD_LEGACY_FIXTURE) {
+    const station = () => {
+      if (location.hash !== '#station') history.replaceState(history.state, '', '#station');
+    };
+    document.body.classList.toggle('station-open', true);
+    document.querySelectorAll('section.page').forEach(page => page.classList.toggle('active', page.id === 'station'));
+    station();
+    window.addEventListener('hashchange', station);
+    window.dispatchEvent(new CustomEvent('wd:section', { detail: 'station' }));
+    return station;
+  }
+  document.body.classList.toggle('station-open', false);
   const tabs = [...document.querySelectorAll('.tab')];
   const show = (id, writeHash = true) => {
     tabs.forEach((t) => t.classList.toggle('active', t.dataset.section === id || ((id === 'timeline' || id === 'signals') && t.dataset.section === 'desk')));

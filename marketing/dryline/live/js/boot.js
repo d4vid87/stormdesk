@@ -1471,7 +1471,7 @@ window.addEventListener('wd:settings', () => {
   radarView = null;
   store('wd.radar', null);
   fillSites();
-  // Refresh any optional radar already open inside All tools.
+  // Refresh any embedded radar that is already open.
   for (const [id, zoom, embed] of [['lab-frame',8,false], ['desk-radar-frame',6.5,true]]) {
     const frame = $(id);
     if (frame?.src.startsWith(RADAR)) frame.src = radarUrl(zoom,embed);
@@ -1801,13 +1801,11 @@ applyEco();
 applyMotion();
 if (!monitor) initKiosk();
 initRules();
-const initialHash = location.hash;
 // The room has one live display. Only a full app window owns tabs and kiosk rotation.
 const showSection = monitor ? null : initNav();
 if (monitor) {
   document.body.classList.add('station-open');
   $('station').classList.add('active');
-  $('station').innerHTML = '<span class="monitor-status" role="status">Loading live weather…</span>';
 }
 // Keep the complete desk usable even if an installed client is missing a new module.
 const stationScreen = (monitor || showSection) && $('station') ? import('./station-screen.js?v=station1').catch(() => null) : null;
@@ -1887,7 +1885,7 @@ pulled.then(() => {
       const module = monitor ? await stationScreen : await Promise.race([
         stationScreen, new Promise(resolve => { timer = setTimeout(resolve, 3500, null); }),
       ]);
-      if (module) return module.initStationScreen({ showSection, initialHash, monitor, unavailable });
+      if (module) return module.initStationScreen({ unavailable });
     } catch (error) { console.warn('Station view unavailable.', error); }
     finally { clearTimeout(timer); }
     unavailable();

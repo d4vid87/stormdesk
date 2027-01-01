@@ -1,4 +1,4 @@
-// The station screen is another view of this host. Keep collection, archives,
+// Station is the main view of this host. Keep collection, archives,
 // notifications, access checks and saved station configurations in one place.
 import { FIRST_RUN, settings, configured, hasSource, hasLocation } from './app.js';
 import { cacheContext } from './desk.js';
@@ -8,7 +8,7 @@ import { mount } from '../station/index.js';
 
 const byId = id => document.getElementById(id);
 
-export function initStationScreen({showSection, initialHash}) {
+export function initStationScreen({showSection, initialHash, radar}) {
   const section = byId('station');
   const viewer = window.__WD_PUBLIC || document.body.classList.contains('public');
   const prefix = viewer ? 'stormdesk.public.' : 'stormdesk.';
@@ -66,61 +66,96 @@ export function initStationScreen({showSection, initialHash}) {
     } catch { if (current()) lastHistory = ''; }
   }
 
-  const launch = document.createElement('button');
-  launch.id = 'station-open';
-  launch.type = 'button';
-  launch.textContent = 'Station view';
-  launch.onclick = () => {
-    remember('home', 'station');
-    showSection('station');
-    section.focus({preventScroll:true});
-  };
-  const controls = document.querySelector('.gauge-style-control');
-  (controls || byId('desk')).prepend(launch);
+  if (window.__WD_LEGACY_FIXTURE) {
+    const launch = document.createElement('button');
+    launch.id = 'station-open';
+    launch.type = 'button';
+    launch.textContent = 'Station view';
+    launch.onclick = () => {
+      remember('home', 'station');
+      showSection('station');
+      section.focus({preventScroll:true});
+    };
+    const controls = document.querySelector('.gauge-style-control');
+    (controls || byId('desk')).prepend(launch);
+  }
   section.tabIndex = -1;
-  function exit() {
-    remember('home', 'desk');
-    showSection('desk');
-    launch.focus({preventScroll:true});
+  let attempt;
+  function invalidateHistory() {
+    ++request;
+    lastHistory = '';
   }
   function activate(id) {
     const on = id === 'station';
     document.body.classList.toggle('station-open', on);
     if (!on) {
-      ++request;
-      lastHistory = '';
-      screen?.destroy();
+      invalidateHistory();
+      attempt = null;
+      const previous = screen;
       screen = null;
+      previous?.destroy();
       return;
     }
-    if (screen) return;
+    if (attempt) return;
+    const current = {};
+    attempt = current;
     const container = document.createElement('div');
-    const fallback = document.createElement('button');
-    fallback.type = 'button';
-    fallback.textContent = 'Loading Station view… Return to All tools';
-    fallback.onclick = exit;
+    const fallback = document.createElement('p');
+    fallback.setAttribute('role', 'status');
+    fallback.textContent = 'Loading Station view…';
     section.replaceChildren(fallback, container);
+    function unavailable() {
+      if (attempt !== current) return;
+      invalidateHistory();
+      attempt = null;
+      const previous = screen;
+      screen = null;
+      previous?.destroy();
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Retry';
+      retry.onclick = () => {
+        if (retry.parentNode === section && document.body.classList.contains('station-open')) {
+          activate('station');
+        }
+      };
+      section.replaceChildren('Station view unavailable. ', retry);
+      retry.focus({preventScroll:true});
+    }
     try {
-      screen = mount(container, {
-        prefix, defaultLayout: FIRST_RUN ? 'console' : 'classic', exit, history,
+      const instance = mount(container, {
+        prefix, defaultLayout: FIRST_RUN ? 'console' : 'classic',
+        radar,
+        // Older cached renderers may still call exit. Keep focus in Station.
+        exit: () => { if (attempt === current) section.focus({preventScroll:true}); },
+        history: hours => { if (attempt === current) return history(hours); },
         ready: () => {
+          if (attempt !== current) return;
           // Completing setup creates host settings. Preserve the first layout
           // so the next visit doesn't inherit the upgrade default.
           if (FIRST_RUN && !saved('layout')) remember('layout', 'console');
           fallback.remove();
         },
-        unavailable: () => showSection('desk'),
-        settings: byId('btn-settings').hidden ? undefined : () => byId('btn-settings').click(),
+        unavailable,
+        settings: byId('btn-settings').hidden ? undefined : () => {
+          if (attempt === current) byId('btn-settings').click();
+        },
         units(metric) {
+          if (attempt !== current) return;
           units = metric ? 'metric' : 'imperial';
           remember('displayUnits', units);
           if (latest) render(latest);
         },
       });
+      if (attempt !== current) {
+        instance.destroy();
+        return;
+      }
+      screen = instance;
       feed.refresh();
     } catch (error) {
       console.warn('Could not open the station view.', error);
-      showSection('desk');
+      unavailable();
     }
   }
   window.addEventListener('wd:section', e => activate(e.detail));
@@ -141,9 +176,7 @@ export function initStationScreen({showSection, initialHash}) {
     if (screen && historyHours) history(historyHours);
   });
   const s = settings();
-  const prior = saved('home');
-  const keepDesk = prior === 'desk' || s.wallDisplay || s.kiosk || s.kioskCycleSec ||
-    (prior !== 'station' && (s.deskLayout || s.deskPlanner === false));
+  const keepDesk = s.wallDisplay || s.kiosk || s.kioskCycleSec;
   const start = () => {
     if (section.classList.contains('active')) activate('station');
     else if (!initialHash && !keepDesk && !new URLSearchParams(location.search).has('selftest') && byId('desk').classList.contains('active') &&

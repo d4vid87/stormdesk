@@ -15,10 +15,11 @@ svg{fill:currentColor;shape-rendering:crispEdges}
 .icon{display:block;width:22px;height:22px;flex:none}
 header,h1,h2,.status,.live,.place,nav,.reading,.measure,.chance,.condition,.heading,.switch,footer,footer span{display:flex;align-items:center}
 header{min-height:82px;gap:24px;flex-wrap:wrap;padding-block:8px}
-h1{gap:10px;color:var(--lime)}
-.logo{width:32px;height:32px}
-.brand{width:174px;color:#efffe5}
-h1 i{background:currentColor;box-shadow:0 0 9px #a5ff3744;width:13px;height:4px;align-self:flex-end;margin:0 0 4px -4px}
+.brand{display:block;width:218px;height:auto;max-width:100%}
+:is([data-theme=gazette],[data-theme=alpine],[data-theme=field],[data-theme=ink],[data-theme=bauhaus]) .brand{padding:4px 9px;background:#081019;border-radius:6px}
+.sd-layout .radar{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-height:44px;padding-inline:14px;background:var(--lime);color:var(--card,#060e00);font-weight:bold;text-decoration:none}
+.sd-layout .radar:hover{outline:1px solid var(--lime);outline-offset:2px}
+@media(max-width:440px){.sd-layout .radar{width:100%}}
 .status{margin-left:auto;gap:20px;letter-spacing:.05em;font-size:13px;text-transform:uppercase}
 .live{color:var(--lime);gap:10px}
 .live:before{content:"";width:7px;height:7px;background:var(--lime);box-shadow:0 0 9px #a4ff37ad}
@@ -250,8 +251,7 @@ p.notice,p.muted,.empty p{margin:14px 0;font-size:13px}
  dd{font-size:19px}
  .measure .icon{top:calc(50% - 23px)}
  .hourly .heading{gap:13px}
- h1{gap:8px}
- .brand{width:148px}
+ .brand{width:190px}
  header{gap:14px}
  .status{gap:12px;font-size:12px}
  .stamp{padding-left:11px}
@@ -260,10 +260,7 @@ p.notice,p.muted,.empty p{margin:14px 0;font-size:13px}
  :root{--inset:14px;--gap:12px}
  main{width:calc(100% - 24px)}
  header{min-height:64px;gap:12px}
- .brand{width:120px}
- h1{gap:5px}
- .logo{width:23px;height:23px}
- h1 i{display:none}
+ .brand{width:148px}
  nav{gap:2px}
  nav a{font-size:13px}
  .status{flex-direction:column;align-items:end;gap:2px;font-size:10px}
@@ -315,8 +312,7 @@ p.notice,p.muted,.empty p{margin:14px 0;font-size:13px}
  .day .condition .icon{width:19px}
  .day .chance{font-size:11px}
  .comparison table,thead th{font-size:10px;letter-spacing:0}
- .brand{width:101px}
- .logo{width:19px}
+ .brand{width:125px}
  .live{font-size:9px}
  header{gap:7px}
  .measure{padding-inline:7px}
@@ -422,10 +418,9 @@ details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
 
 @media(max-width:440px){
  header{gap:6px}
- .brand{width:98px}
- .logo{width:19px}
+ .brand{width:122px}
 }
-@media(max-width:365px){.brand{width:75px}.live{font-size:8px}}
+@media(max-width:365px){.brand{width:104px}.live{font-size:8px}}
 
 /* Alternative station layouts. Classic remains usable without :has support. */
 .sd-bank,.sd-layout,.sd-range{display:none}
@@ -644,7 +639,7 @@ html[data-theme] main section.hero .sd-bank{background:transparent}
 html[data-theme] main section.hero .scene{background:var(--pattern),var(--card)}
 [data-theme] .timepiece,[data-theme] .reading strong,[data-theme] .summary{filter:none;text-shadow:none}
 [data-theme] .timepiece{color:var(--light)}
-[data-theme] :is(.brand,.timepiece,.place,section:not(.bulletin) h2,.summary h2,.sd-wind h2,.sd-cell dt,.condition,.hour time,.sd-layout label,.sd-cell dd small,dt,td:nth-child(2)){color:var(--light)}
+[data-theme] :is(.timepiece,.place,section:not(.bulletin) h2,.summary h2,.sd-wind h2,.sd-cell dt,.condition,.hour time,.sd-layout label,.sd-cell dd small,dt,td:nth-child(2)){color:var(--light)}
 html[data-theme] main section.hero :is(.sd-note,.sd-burst,.sd-range,.summary p,.sd-dial small),[data-theme] .sd-sun{color:var(--dim)}
 [data-theme] .sd-dial circle{stroke:var(--dim)}
 [data-theme] .sd-dial circle+circle{stroke:var(--lime)}
@@ -669,7 +664,7 @@ html[data-theme] main section.hero :is(.sd-note,.sd-burst,.sd-range,.summary p,.
 [data-theme] .bulletin h2{color:var(--alert,var(--light))}
 [data-theme] .notice{background:#211608;color:#ffda85}
 [data-theme] p.notice{padding:8px 12px}
-[data-theme] .live:before,[data-theme] h1 i{box-shadow:none}
+[data-theme] .live:before{box-shadow:none}
 [data-theme]:not([data-theme=amber]) .reading strong[data-number]>*{display:none}
 [data-theme]:not([data-theme=amber]) .reading strong[data-number]::before{content:attr(data-number);font-size:min(17cqi,94px);font-weight:700;line-height:.96;letter-spacing:-.055em}
 [data-theme]:not([data-theme=amber]) main:has(option.sd-wall:checked) .reading strong[data-number]::before{font-size:min(22cqi,132px)}

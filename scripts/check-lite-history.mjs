@@ -68,7 +68,7 @@ try {
   assert.match(archive, /77°F/, 'archived SI temperatures are converted once');
   for (const agent of ['Mozilla/5.0 (Linux; Tizen 9.0) Family Hub', 'Mozilla/5.0 SMART-TV']) {
     const routed = await capture('/?page=history', ['--virtual-time-budget=5000', `--user-agent=${agent}`]);
-    assert.match(routed, /<title>Stormdesk Lite<\/title>/, 'Appliance browser opens Lite before full boot');
+    assert.match(routed, /<title>StormDesk Lite<\/title>/, 'Appliance browser opens Lite before full boot');
     assert.match(routed, /hourly samples/, 'Routed browser retains History');
   }
   const soaked = await capture('/lite/?page=history&soak=1', ['--virtual-time-budget=3610000']);

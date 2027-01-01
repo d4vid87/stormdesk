@@ -7,6 +7,7 @@ import { alerts, calendar, clock, comparison, current, daily, esc, glyph,
 
 const styles = new URL('./weather.css', import.meta.url);
 const sky = new URL('./sky.svg', import.meta.url);
+const brand = new URL('./supercell.svg', import.meta.url);
 const radio = (name, value, label, checked=false) =>
   `<label><input type="radio" name="${name}" value="${esc(value)}" ${checked ? 'checked' : ''}><span>${esc(label)}</span></label>`;
 const jump = (key,name) => `<button class="sd-open" type="button" data-jump="${key}" aria-label="${name} history">↗</button>`;
@@ -18,16 +19,15 @@ function dashboard(actions) {
     <button data-unit="metric" aria-label="Celsius">°C</button></nav>` : '';
   const radar = actions.radar ? '<button class="tools" data-action="radar">Radar</button>'
     : '<a class="tools" data-action="radar" href="https://app.hookecho.io/?dock=focus" target="_blank" rel="noopener noreferrer">Radar ↗</a>';
-  const exit = actions.exit ? '<button class="tools" data-action="exit">All tools</button>' : '';
   return `<div class="station">${icons}<main>
-    <header><h1 aria-label="StormDesk">${glyph('logo')}<svg class="brand" aria-hidden="true" viewBox="0 0 53 7"><use href="#wordmark"/></svg><i></i></h1>
+    <header><h1><img class="brand" src="${brand.href}" alt="StormDesk" width="216" height="41"></h1>
       <details class="nws"><summary></summary><div></div></details>
       <div class="status"></div>${unit}${setting}</header>
     <div class="bulletins" role="region" aria-label="Weather alerts" aria-live="polite"></div>
     <div class="sd-layout">
       <label>Layout <select name="deskLayout">${layoutOptions}</select></label>
       <label>Theme <select name="deskTheme" aria-label="Visual theme">${themes.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></label>
-      <div class="sd-sun"></div><div class="actions">${radar}${exit}</div>
+      <div class="sd-sun"></div><div class="actions">${radar}</div>
     </div>
     <section class="hero" aria-label="Current conditions">
       <div class="scene"><img alt=""><div class="conditions"></div><div class="timepiece"></div></div>
@@ -70,20 +70,22 @@ export function mount(container, actions = {}) {
   template.innerHTML = dashboard(actions);
   const root = template.content.firstElementChild;
   root.hidden = true;
-  sheet.onload = () => {
-    if (!active) return;
+  const styleTimer = setTimeout(() => finishStyles(false), 12000);
+  function finishStyles(loaded) {
+    clearTimeout(styleTimer);
+    if (!active || !sheet.onload) return;
+    sheet.onload = sheet.onerror = null;
     // Some static hosts answer missing files with their HTML landing page.
     // A stylesheet load event alone does not mean the rules were applied.
-    if (getComputedStyle(root).getPropertyValue('--station-ready').trim() !== '1') {
+    if (!loaded || getComputedStyle(root).getPropertyValue('--station-ready').trim() !== '1') {
       actions.unavailable?.();
       return;
     }
     root.hidden = false;
     actions.ready?.();
-  };
-  sheet.onerror = () => {
-    if (active) actions.unavailable?.();
-  };
+  }
+  sheet.onload = () => finishStyles(true);
+  sheet.onerror = () => finishStyles(false);
   shadow.replaceChildren(sheet, root);
   const $ = selector => root.querySelector(selector);
   const all = selector => [...root.querySelectorAll(selector)];
@@ -108,6 +110,8 @@ export function mount(container, actions = {}) {
     if ([...select.options].some(o=>o.value===saved)) select.value = saved;
     else if (key === 'layout' && actions.defaultLayout === 'classic') select.value = 'classic';
   }
+  // An explicit wall launch uses the Station layout for this session only.
+  if (window.__WD_WALL_DISPLAY && !window.__WD_LEGACY_FIXTURE) layout.value = 'wall';
   function save(key, value) {
     try { localStorage.setItem(prefix + key, value); } catch { /* This view still works. */ }
   }
@@ -308,6 +312,7 @@ export function mount(container, actions = {}) {
     update,
     destroy() {
       active = false;
+      clearTimeout(styleTimer);
       clearTimeout(timer);
       document.removeEventListener('visibilitychange',tick);
       shadow.replaceChildren();

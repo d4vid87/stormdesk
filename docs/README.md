@@ -21,17 +21,17 @@
 ## Read the weather
 
 - **Plan an afternoon.** [Find two dry hours](forecast.md#choose-an-hour), [compare models](forecast.md#when-the-models-disagree) and [check the rain gauge afterward](forecast.md#after-the-rain).
-- **Follow a storm.** [Choose a radar site](technical-reference.md#read-radar-and-warnings-together), [configure warnings](provider-setup.md#forecasts-and-warnings) and [test sound and alerts](screens.md#check-alerts-and-sound).
-- **Look back.** [Review sensor history](technical-reference.md#archive-review-and-sensor-history), [repair a gap](provider-setup.md#archive-repair) and [back up the archive](hosting.md#back-up-each-station).
+- **Follow a storm.** [Open HookEcho](technical-reference.md#read-radar-and-warnings-together), [configure warnings](provider-setup.md#forecasts-and-warnings) and [test sound and alerts](screens.md#check-alerts-and-sound).
+- **Look back.** [Read a station chart](technical-reference.md#archive-review-and-sensor-history), [check a gap](provider-setup.md#archive-repair) and [back up the archive](hosting.md#back-up-each-station).
 
 ## Connect another system
 
 | System | Guide |
 | --- | --- |
 | Weather station or radio sensor | [Tempest](provider-setup.md#tempest) · [Console uploads](provider-setup.md#consoles-that-send-readings) · [Local and cloud polling](provider-setup.md#stations-the-host-polls) · [rtl_433](provider-setup.md#radio-example) |
-| WeeWX | [Forward new observations](weewx.md) · [Import past readings](weewx.md#bring-over-past-readings) |
+| WeeWX | [Forward new observations](weewx.md) · [Older records and CSV limits](weewx.md#bring-over-past-readings) |
 | Home Assistant | [Publish over MQTT](homeassistant.md) · [Automation blueprints](homeassistant.md#blueprints) · [JSON API](homeassistant.md#the-json-api) |
-| Extra sensors and feeds | [PurpleAir](provider-setup.md#local-purpleair) · [River, pollen and camera](provider-setup.md#river-pollen-and-camera) |
+| Legacy panel settings | [PurpleAir](provider-setup.md#local-purpleair) · [River, pollen and camera](provider-setup.md#river-pollen-and-camera) |
 | Another display or station | [Share a dashboard](screens.md#one-station-several-screens) · [Manage several stations](hosting.md#manage-more-than-one-station) |
 
 ## Find a fix

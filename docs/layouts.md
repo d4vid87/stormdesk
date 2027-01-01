@@ -11,7 +11,7 @@ Every link opens a working sample. Change **Layout** to choose the readings on s
 | Open a sample | Where it fits |
 | --- | --- |
 | [Console · Phosphor](https://mystormdesk.com/sample/?layout=console&theme=phosphor) | At your desk, read the gauges above the next 12 hours and ten days. |
-| [Classic · Gazette](https://mystormdesk.com/sample/?layout=classic&theme=gazette) | Fit six readings beside a clock on a light background. Scroll down for history. |
+| [Classic · Gazette](https://mystormdesk.com/sample/?layout=classic&theme=gazette) | See six readings, then scroll down for the hourly and daily forecasts, station history and model comparison. |
 | [Pocket · Lagoon](https://mystormdesk.com/sample/?layout=pocket&theme=lagoon) | Check the wind and rain from a phone or narrow side window. |
 | [Wall · Broadcast](https://mystormdesk.com/sample/?layout=wall&theme=broadcast) | Put the tablet across the room and see if you can read the time and temperature. |
 | [Nightstand · Nocturne](https://mystormdesk.com/sample/?layout=night&theme=nocturne) | Keep a dark clock, temperature and alerts beside the bed. |
@@ -40,6 +40,6 @@ Every link opens a working sample. Change **Layout** to choose the readings on s
 
 ## Use a layout at home
 
-Open [your dashboard](https://app.mystormdesk.com/) or your home host’s address. Select **Station view** from **Weather**, then choose the **Layout** and **Theme** you tried. Repeat on each screen. The sample stays separate from your own settings.
+Open [your dashboard](https://app.mystormdesk.com/) or your home host’s address. After setup, Station view opens directly. Choose the **Layout** and **Theme** you tried. Repeat on each screen. The sample stays separate from your own settings.
 
 [Share a station with a tablet](screens.md#one-station-several-screens) · [Read the forecast](forecast.md) · [Connect a sensor](provider-setup.md)

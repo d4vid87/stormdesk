@@ -23,26 +23,19 @@ body{font-family:Inter,system-ui,sans-serif;line-height:1.6}body:before{display:
 /* Current release: full-size customization previews, without cropping the controls. */
 .customizer-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:24px 0}.customizer-gallery figure{margin:0;border:1px solid var(--line);background:var(--panel);min-width:0}.customizer-gallery a{display:block}.customizer-gallery img{display:block;width:100%;height:auto}.customizer-gallery figcaption{padding:18px;color:var(--muted);font-size:14px;line-height:1.6}.customizer-gallery strong{color:var(--text)}@media(max-width:700px){.customizer-gallery{grid-template-columns:1fr}}
 
-/* Match the Planner wordmark and let the selected website palette provide the accent. */
+/* Site headings and the shared StormDesk wordmark. */
 @font-face {
   font-family: PlannerSerif;
   src: url(source-serif-4.woff2) format('woff2');
   font-weight: 200 900;
   font-display: swap;
 }
-.brand {
-  font: 700 25px/1.15 PlannerSerif,Georgia,serif;
-  letter-spacing: -.04em;
+.brand img { width: 168px; height: auto }
+:is([data-palette=cobalt],[data-palette=alpine],[data-palette=copper],[data-palette=lagoon],[data-palette=orchid]) .brand img {
+  padding: 4px 9px;
+  background: #081019;
+  border-radius: 6px;
 }
-.brand img { width: 34px; height: 32px }
-.brand:has(img)::before {
-  content: "";
-  width: 34px;
-  height: 32px;
-  background: var(--blue);
-  mask: url(../images/stormdesk-planner.svg) center / contain no-repeat;
-}
-.brand:has(img) img { display: none }
 .nav-links a,.button,.nav-links .button,.text-link,.menu { font: 600 13px Inter,system-ui,sans-serif; text-transform: none }
 .button,.nav-links .button,.github-star,.menu { border-radius: 8px }
 .nav { min-height: 70px }

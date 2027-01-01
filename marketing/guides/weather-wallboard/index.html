@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://mystormdesk.com/images/stormdesk-4140-radar.jpg">
   <meta property="og:image:alt" content="Recorded HookEcho radar near Fort Worth in the StormDesk Radar tab.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/images/stormdesk-planner.svg">
+  <link rel="icon" href="/dryline/logos/supercell-icon.svg">
   <link rel="stylesheet" href="/assets/site-20260923.css?v=oled-20260923">
   <link rel="stylesheet" href="/assets/carbon.css?v=4140-media-20261221">
   <link rel="stylesheet" href="/assets/palettes.css?v=4140">
@@ -28,7 +28,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <nav class="nav wrap" aria-label="Main navigation">
-    <a class="brand" href="/"><img src="/images/stormdesk-planner.svg" alt=""><span>StormDesk</span></a>
+    <a class="brand" href="/"><img src="/dryline/logos/supercell.svg" width="568" height="108" alt="StormDesk"></a>
     <button class="menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="/features">Features</a>
@@ -70,8 +70,8 @@ image: https://radar.weather.gov/ridge/standard/KLWX_0.gif
 alt_text: Latest National Weather Service radar for Sterling, Virginia
 tap_action:
   action: url
-  url_path: "https://app.mystormdesk.com/#lab"</code></pre>
-    <p>Replace <code>KLWX</code> with your <a href="https://radar.weather.gov/">local NWS radar site</a> and update the alt text. To open your own StormDesk instance, replace the hosted URL with the dashboard address reachable from the tablet and keep <code>#lab</code> on the end. The card displays a still scan. Tapping the card opens interactive HookEcho radar inside StormDesk.</p>
+  url_path: "https://app.hookecho.io/?dock=focus"</code></pre>
+    <p>Replace <code>KLWX</code> with your <a href="https://radar.weather.gov/">local NWS radar site</a> and update the alt text. The card displays a still scan. Tap it to open interactive radar in HookEcho. Check the location and scan time there. Changing the image URL only changes the still scan.</p>
     <h2>Test on the wall tablet</h2>
     <p>Open Home Assistant on the tablet, verify that the station values update, and tap the radar to check the destination. Reload the dashboard when you need a fresh still scan and check the radar timestamp. If you want a separate read-only StormDesk view, open <code>/public</code> on your local StormDesk 4.13.2 or newer desktop or Docker host. Use HTTPS or your existing VPN for access away from home.</p>
     <p>Add a companion alert using the <a href="/guides/wind-gust-automation/">wind-gust blueprint</a> or view <a href="https://hookecho.io/updates/">HookEcho radar updates</a>.</p>
@@ -85,7 +85,7 @@ tap_action:
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div><a class="brand" href="/"><img src="/images/stormdesk-planner.svg" alt=""><span>StormDesk</span></a></div>
+    <div><a class="brand" href="/"><img src="/dryline/logos/supercell.svg" width="568" height="108" alt="StormDesk"></a></div>
     <div><h3>Learn</h3><a href="/guides/">Home Assistant guides</a><a href="/watch/">Watch the tour</a><a href="/help">Help</a></div>
     <div><h3>Follow</h3><a href="/updates/">StormDesk updates</a><a href="/updates/feed.xml">RSS feed</a><a href="https://hookecho.io/updates/">HookEcho updates</a></div>
     <div><h3>Project</h3><a href="https://github.com/d4vid87/stormdesk">GitHub</a><a href="/privacy">Privacy</a></div>

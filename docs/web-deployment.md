@@ -52,8 +52,8 @@ npx wrangler pages deploy site \
 ### Verify the result
 
 1. Match the Pages deployment to the reviewed commit. Open the production domain in a clean profile. Choose a place and confirm the name, forecast and source.
-2. Select another Station layout and reload. Try **All tools**, the Weather gauge style chooser and a direct `/#desk` bookmark. Confirm that an existing selection survives a second load.
-3. Check `/lite/` on a small viewport. On a supported desktop, open Radar and verify that the HookEcho viewer loads. A static preview alone does not exercise live playback.
+2. Select a different Station layout and theme, then reload. Open `/#desk`, `/#data` and `/#lab` directly. Each should lead to `/#station` with the same layout and theme. Verify **Settings** still opens.
+3. Choose **Radar** in the Station header and verify HookEcho opens. Return to Station view and confirm the layout stayed put. Check `/lite/` separately on a small viewport, including its radar snapshot and history range controls.
 4. Revisit from a browser with the preceding version cached. Check first load, reload and a return from offline mode. Already loaded assets may come from the [shell cache](../site/sw.js) during a failure. Weather, configuration and history requests must still use their own data paths.
 5. If startup or an important route regresses, restore the recorded working deployment for **stormdesk**. Repeat the checks in both profiles. Keep local station data intact while diagnosing the failure.
 

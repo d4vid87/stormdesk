@@ -2,7 +2,7 @@ import {radarTarget} from './radar-link.js';
 import {changeLocation} from './room-location.js';
 // The station screen is another view of this host. Keep collection, archives,
 // notifications, access checks and saved station configurations in one place.
-import { FIRST_RUN, coords, settings, configured, hasSource, hasLocation } from './app.js';
+import { coords, settings, configured } from './app.js';
 import { cacheContext } from './desk.js';
 import * as api from './api.js';
 import { observeStation } from './station-snapshot.js';
@@ -10,7 +10,7 @@ import { mount } from '../station/index.js?v=station1';
 
 const byId = id => document.getElementById(id);
 
-export function initStationScreen({showSection, initialHash, monitor, unavailable}) {
+export function initStationScreen({unavailable}) {
   const section = byId('station');
   const viewer = window.__WD_PUBLIC || document.body.classList.contains('public');
   const prefix = viewer ? 'stormdesk.public.' : 'stormdesk.';
@@ -68,52 +68,16 @@ export function initStationScreen({showSection, initialHash, monitor, unavailabl
     } catch { if (current()) lastHistory = ''; }
   }
 
-  const launch = document.createElement('button');
-  launch.id = 'station-open';
-  launch.type = 'button';
-  launch.textContent = 'Station view';
-  launch.onclick = () => {
-    remember('home', 'station');
-    showSection('station');
-    section.focus({preventScroll:true});
-  };
-  if (!monitor) (document.querySelector('.gauge-style-control') || byId('desk')).prepend(launch);
-  section.tabIndex = -1;
-  function exit() {
-    remember('home', 'desk');
-    showSection('desk');
-    launch.focus({preventScroll:true});
-  }
-  function activate(id) {
-    const on = id === 'station';
-    document.body.classList.toggle('station-open', on);
-    if (!on) {
-      ++request;
-      lastHistory = '';
-      screen?.destroy();
-      screen = null;
-      return;
-    }
-    if (screen) return;
+  // The homepage monitor always opens Station view, including after a direct reload.
+  function activate() {
     const container = document.createElement('div');
-    const fallback = monitor ? section.querySelector('.monitor-status') : document.createElement('button');
-    if (!monitor) {
-      fallback.textContent = 'Loading Station view… Return to All tools';
-      fallback.type = 'button';
-      fallback.onclick = exit;
-    }
+    const fallback = section.querySelector('.monitor-status');
     section.replaceChildren(fallback, container);
     try {
       screen = mount(container, {
         changeLocation, radarLink:()=>radarTarget(coords())?.fragment || '',
-        monitor, defaultLayout: FIRST_RUN ? 'console' : 'classic', history,
-        ...(!monitor && {saved, remember, exit}),
-        ready: () => {
-          // Completing setup creates host settings. Preserve the first layout
-          // so the next visit doesn't inherit the upgrade default.
-          if (!monitor && FIRST_RUN && !saved('layout')) remember('layout', 'console');
-          fallback.remove();
-        },
+        monitor: true, history,
+        ready: () => fallback.remove(),
         unavailable,
         units(metric) {
           units = metric ? 'metric' : 'imperial';
@@ -143,22 +107,5 @@ export function initStationScreen({showSection, initialHash, monitor, unavailabl
     lastHistory = '';
     if (screen && historyHours) history(historyHours);
   });
-  if (monitor) return activate('station');
-  window.addEventListener('wd:section', e => activate(e.detail));
-  const s = settings();
-  const prior = saved('home');
-  const keepDesk = prior === 'desk' || s.wallDisplay || s.kiosk || s.kioskCycleSec ||
-    (prior !== 'station' && (s.deskLayout || s.deskPlanner === false));
-  const start = () => {
-    if (section.classList.contains('active')) activate('station');
-    else if (!initialHash && !keepDesk && !new URLSearchParams(location.search).has('selftest') && byId('desk').classList.contains('active') &&
-      (hasLocation() || hasSource() || s.stationSource || window.__WD_PUBLIC)) {
-      // Replace the initial hash so Back returns to the previous site.
-      window.history.replaceState(window.history.state, '', '#station');
-      showSection('station');
-    }
-  };
-  const wizard = byId('wizard');
-  if (wizard.open) wizard.addEventListener('close', start, {once:true});
-  else start();
+  activate();
 }

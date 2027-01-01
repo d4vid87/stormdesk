@@ -84,6 +84,19 @@ export function organizeSettings() {
   ['set-render','btn-diag'].forEach(id => move(id,troubleshooting));
   const layoutGroup = group('appearance','Panel layout',true);
   move('layout-controls',layoutGroup); layoutGroup.hidden = $('layout-controls').hidden;
+  if (!window.__WD_LEGACY_FIXTURE) {
+    // Save still reads these inputs. Keep their values without offering
+    // switches for tabs and panels that are no longer accessible.
+    const retired = document.createElement('div');
+    retired.hidden = true;
+    drawer.append(retired);
+    ['set-wall-display','set-wall-idle','set-kiosk','set-hero-summary','set-desk-radar','set-storm-auto',
+      'layout-controls'].forEach(id => move(id,retired));
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent = 'Use Layout and Theme at the top of Station to change your dashboard. Choose Wall for a larger display.';
+    display.insertBefore(note,display.children[1]);
+  }
   // Keep the hidden layout editor hidden; remove empty group shells left by moved controls.
   drawer.querySelectorAll('.settings-group').forEach(el => { if(el.children.length === 1) el.remove(); });
   drawer.querySelectorAll('label').forEach(label => {
@@ -129,7 +142,7 @@ export function updateSettingsHome(s, source) {
   $('settings-status').append(heading,detail);
   const summaries = { everyday:`${option('set-units')} · ${option('set-clock')}`, appearance:option('set-palette'),
     alerts:`Voice ${s.speakAlerts?'on':'off'} · ${s.quietStart && s.quietEnd?'quiet hours set':'no quiet hours'}`,
-    station:source?'Station configured':'Forecast only', radar:`${s.deskRadar?'On':'Off'} · HookEcho`,tools:'Only when you need them' };
+    station:source?'Station configured':'Forecast only', radar:option('set-radar-site') || 'HookEcho',tools:'Only when you need them' };
   for(const [id,text] of Object.entries(summaries)) $(`settings-summary-${id}`).textContent = text;
   $('drawer').dispatchEvent(new Event('settings:home'));
 }

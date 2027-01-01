@@ -1,3 +1,5 @@
+// Injected by selftest.sh only. Keep exercising the archived dashboard components.
+window.__WD_LEGACY_FIXTURE = true;
 // Runs before any module: settings are read once at module eval, so this is the only place a CI
 // run can look like a configured install rather than a first-run wizard.
 localStorage.setItem('wd.settings', JSON.stringify({

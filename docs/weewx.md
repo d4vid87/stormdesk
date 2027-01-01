@@ -2,14 +2,14 @@
 
 [Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
-Keep WeeWX in charge of the instruments. Its [Weather Underground uploader](https://www.weewx.com/docs/5.2/reference/weewx-options/stdrestful/#wunderground) can deliver each new archive record to a StormDesk desktop or server on the same network. For measurements you already have on disk, go straight to [CSV import](#bring-over-past-readings).
+Keep WeeWX in charge of the instruments. Its [Weather Underground uploader](https://www.weewx.com/docs/5.2/reference/weewx-options/stdrestful/#wunderground) can deliver each new archive record to a StormDesk desktop or server on the same network. Keep your earlier measurements in WeeWX. [Read about historical records and CSV limits](#bring-over-past-readings).
 
 > [!IMPORTANT]
 > Changing the uploader’s destination stops that uploader from sending to Weather Underground. Back up `weewx.conf` first. If you need both destinations, leave that uploader in place and arrange a separate feed.
 
 ## Set the destination
 
-1. On the host, open **All tools → Settings → My station → Station connection**. Set **Station brand** to **Weather Underground protocol (other clones)**.
+1. On the host, open **Settings → My station → Station connection**. Set **Station brand** to **Weather Underground protocol (other clones)**.
 2. Under **Calibration & reporting**, enter a unique, random **Ingest key** using letters and digits. Select **Save changes**. Reopen the station settings and copy **Point the console here**. Use the host’s LAN address if WeeWX runs on another machine.
 3. In `weewx.conf`, edit the existing `[[Wunderground]]` section under `[StdRESTful]`. Replace the example `server_url` below with the address you copied. If StormDesk already has a station ID configured, match it in `station`.
 
@@ -28,7 +28,7 @@ WeeWX requires a password field. Keep the harmless placeholder here. StormDesk c
 
 ## Check one upload
 
-Restart WeeWX using your normal service manager (`sudo systemctl restart weewx` on a systemd installation with that service name). After the next archive interval, reopen **My station → Calibration & reporting → Station reporting**. Look for a recent `push` entry, then compare the temperature in **History** with the WeeWX record.
+Restart WeeWX using your normal service manager (`sudo systemctl restart weewx` on a systemd installation with that service name). After the next archive interval, reopen **My station → Calibration & reporting → Station reporting**. Look for a recent `push` entry, then compare the latest Station temperature with the WeeWX record. Use **Layout → Trends** for 30-minute averages over **24h**.
 
 | Symptom | What to check |
 | --- | --- |
@@ -42,12 +42,11 @@ The host timestamps uploads when they arrive. Supported fields include temperatu
 
 ## Bring over past readings
 
-Use a trusted editor on the intended station and [back up its archive](hosting.md#back-up-each-station) first. Replaying old uploads would give them today’s timestamps.
+Station view and Lite accept no CSV history imports. Keep the original archive in WeeWX. Replaying old uploads would give them today’s timestamps. On a StormDesk host, **Settings → More tools → Data & backups → History CSV** exports saved observations. **Restore backup** takes a StormDesk backup and replaces the selected archive.
 
-1. Export a CSV with column names and one unit system per file. Use epoch seconds or ISO dates with an explicit UTC offset. Split files larger than 4 MB or 10,000 data rows.
-2. Open **History → Archive review, notes & reports → Import CSV history**. Choose **US** for °F, mph, inHg and inches, **WeeWX metric** for °C, km/h, hPa and cm, or **SI** for °C, m/s, hPa and mm.
-3. Select **Preview import**. Check the date range, duplicates and ignored columns. For station pressure use `pressure`. A `barometer` column is ignored.
-4. Choose **Import previewed rows**. Compare the inserted count and a known reading in **History**. Existing timestamps keep their original measurements.
+### Earlier CSV imports
+
+If you are checking readings imported with an earlier release, the importer accepted files up to 4 MB and 10,000 data rows. It used epoch seconds or ISO dates with an explicit UTC offset. Existing timestamps kept their original values. The importer used `pressure` for station pressure and ignored a `barometer` column. [Check the unit conversions](technical-reference.md#import-a-csv).
 
 This sample shows the column names for a WeeWX metric file. Its 18 km/h wind and 0.2 cm of interval rain convert to 5 m/s and 2 mm.
 

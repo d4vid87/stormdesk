@@ -20,6 +20,7 @@ for (const unit of ['imperial', 'metric']) {
   for (const state of ['breeze','alert','calm','missing','offline','delayed']) {
     const view = sample.split('<template id="' + state + '-' + unit + '">')[1]?.split('</template>')[0];
     assert.ok(view, state + ' ' + unit);
+    assert.match(view, /<h1><img [^>]*src="\/dryline\/logos\/supercell\.svg"[^>]*alt="StormDesk"/);
     if (state === 'calm') assert.match(view, /<strong>0<\/strong><small>Calm/);
     if (state === 'missing') assert.match(view, /<strong>—<\/strong><small>No data/);
     if (state === 'delayed') {
@@ -29,6 +30,18 @@ for (const unit of ['imperial', 'metric']) {
   }
 }
 
+const monitor = read('dryline/live/station/index.js');
+assert.match(monitor, /<h1><img [^>]*src="\/dryline\/logos\/supercell\.svg"[^>]*alt="StormDesk"/);
+for (const page of [sample, monitor]) {
+  assert.match(page, /<a [^>]*data-action="radar"[^>]*href="https:\/\/app\.hookecho\.io\/\?dock=focus"[^>]*target="_blank"/);
+  assert.doesNotMatch(page, /All tools|data-action="exit"|mystormdesk\.com\/#desk/i);
+}
+assert.doesNotMatch(read('dryline/live/index.html') + read('dryline/live/js/station-screen.js'), /All tools/i);
+assert.doesNotMatch(read('help.html'), /All tools|Customize desk/i);
+assert.doesNotMatch(read('releases.html'), /All tools/i);
+assert.match(read('sample/console.js'), /append\(clone\('radar'\)\)/);
+assert.match(read('updates/feed.xml'), /mystormdesk\.com\/releases#v4-15-2/);
+assert.match(read('releases.html'), /id="v4-15-2"/);
 assert.doesNotMatch(home, /\/sample\/|assets\/gallery\/|carbon-preview/);
 assert.match(home, /<link rel="canonical" href="https:\/\/mystormdesk\.com\/">/);
 assert.match(read('dryline/pages.js'), /https:\/\/app\.hookecho\.io\/\?dock=focus/);

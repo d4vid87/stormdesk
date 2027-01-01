@@ -37,7 +37,7 @@ The desktop updater handles `.sig` files, `latest.json` and the Mac app archive 
 
 ## Open in a browser
 
-On a phone, iPad or computer, open the [full dashboard](https://app.mystormdesk.com/). A slow tablet or appliance can use [StormDesk Lite](https://app.mystormdesk.com/lite/). If Lite opens automatically, [try the full interface](https://app.mystormdesk.com/?full=1).
+On a phone, iPad or computer, open [Station view](https://app.mystormdesk.com/). A slow tablet or appliance can use [StormDesk Lite](https://app.mystormdesk.com/lite/). If Lite opens automatically, [try Station view directly](https://app.mystormdesk.com/?full=1).
 
 Already running a host? Open the **tablet address** in the desktop window title on your home network. Add `/lite/` to that address for a lighter view of the same station. Reserve **Join my home** for [trusted editors](technical-reference.md#sharing-a-read-only-dashboard).
 
@@ -110,7 +110,7 @@ For a machine without a monitor, use the [Linux service](hosting.md#run-without-
 - **Debian packages, browser archives and Android** — Download and verify the new package for the same architecture. Repeat the installation steps. Stop a running collector before replacing its files.
 - **Hosted web app** — Reload the page. Updates to the public app leave your installed host unchanged.
 
-After restarting, check the active station and look for both older records and a new reading in **History**. If something goes wrong, [check the running host](hosting.md#check-the-installation) first.
+After restarting, check the active station and the latest observation time. Choose **Layout → Week in review** to check the last seven days. If something goes wrong, [check the running host](hosting.md#check-the-installation) first.
 
 **Rolling back a host?** Preserve the current data separately. Reinstall the earlier package and [review the restore steps](hosting.md#restore-and-verify) if you need the previous archive. Restoring a backup replaces that station’s records and reapplies saved settings.
 

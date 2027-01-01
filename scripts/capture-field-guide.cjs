@@ -74,11 +74,6 @@ async function capture() {
     await page.locator('#planner-conditions').getByText('Thunderstorms').waitFor();
     await page.locator('#planner-clock').getByText(/:15:15/).waitFor();
     await shot('planner', '.pl-detail', 7);
-    await page.locator('#btn-settings').click();
-    await page.locator('[data-settings-category="appearance"]').waitFor();
-    await shot('settings');
-    await page.locator('.settings-close').click();
-
     await seedModels(page, forecast);
     async function select(layout, theme, height, width = desktop.width) {
       await page.setViewportSize({ width, height });
@@ -88,6 +83,11 @@ async function capture() {
     await select('console', 'phosphor', 760);
     await page.locator('.station .scene img').evaluate(img => img.decode());
     await shot('console', '.station .hourly', 7);
+    await page.setViewportSize(desktop);
+    await page.locator('.station [data-action="settings"]').click();
+    await page.locator('[data-settings-category="appearance"]').waitFor();
+    await shot('settings');
+    await page.locator('.settings-close').click();
     await select('wall', 'broadcast', 850);
     await shot('wall', '.station .hourly', 7);
     await select('models', 'sonar', 1150);
@@ -96,7 +96,8 @@ async function capture() {
     await shot('phone', '.station');
 
     await page.setViewportSize(desktop);
-    await page.locator('[data-action=exit]').click();
+    // Only the historical capture harness can select the hidden dashboard tabs.
+    await page.locator('.tab[data-section="desk"]').evaluate(tab => tab.click());
     const obs = stationWeek(now);
     await page.route('https://swd.weatherflow.com/**/observations/device/**', route => route.fulfill({ json: { obs } }));
     await page.locator('.tab[data-section="data"]').click();

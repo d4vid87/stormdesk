@@ -918,9 +918,6 @@
   #station .monitor-status { display:grid; place-items:center; height:100%; background:#000;
     color:#a5ff37; font:600 20px monospace; }
   #station button.monitor-status { width:100%; border:0; text-decoration:underline; cursor:pointer; }
-  #station-open { min-height:44px; padding:6px 12px; font-weight:600; color:var(--text);
-    font-size:14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
-  #station-open:is(:hover,:focus-visible) { color:var(--accent); border-color:currentColor; }
 </style>
 <link rel="stylesheet" href="room-location.css">
 </head>
@@ -973,7 +970,7 @@
       </button>
       <button class="wizard-card" id="btn-wiz-host">
         <span class="wizard-card-icon" aria-hidden="true">▣</span><span class="wizard-card-tag">ALREADY USING STORMDESK?</span>
-        <strong>Join my home</strong><span>Connect this screen to your<br> existing Stormdesk host.</span>
+        <strong>Join my home</strong><span>Connect this screen to your<br> existing StormDesk host.</span>
         <span class="wizard-card-action">Connect to a host <span aria-hidden="true">→</span></span>
       </button>
     </div>
@@ -1024,7 +1021,7 @@
 </div>
 
   <section id="station" class="page" aria-label="Station dashboard">
-    <button type="button" data-view="desk">All tools</button>
+    <span class="monitor-status" role="status">Loading live weather…</span>
   </section>
   <section class="page desk-expanded" id="desk">
     <div id="hero-alerts" role="region" aria-label="Weather alerts" hidden>

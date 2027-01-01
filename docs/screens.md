@@ -10,7 +10,7 @@ Open [StormDesk](https://app.mystormdesk.com/) and choose **Find my weather**. E
 
 ## Find your way around
 
-**Station view** puts the current conditions and forecast on one screen. **Layout** changes the information you see. **Theme** changes its colors and type. Use the links below to try each combination with sample readings, then choose the same settings on your own screen.
+**Station view** is the starting screen after setup. **Layout** changes the information you see. **Theme** changes its colors and type. Use the links below to try each combination with sample readings, then choose the same settings on your own screen.
 
 | Try a layout | What to look for |
 | --- | --- |
@@ -22,19 +22,27 @@ Open [StormDesk](https://app.mystormdesk.com/) and choose **Find my weather**. E
 
 [Try all 15 layouts and themes](layouts.md), including Nightstand, Storm watch and Week in review.
 
-In the app, **All tools** opens the full dashboard with **Weather**, **Radar** and **History**. On **Weather**, select **Station view** to return. The app remembers your last choice on this screen. If an old bookmark keeps opening a different tab, save a new bookmark with `#station` for Station view or `#desk` for Weather.
+**Looking for the old tabs?** StormDesk opens in Station view. Old bookmarks such as `#desk`, `#data` and `#lab` return to `#station`. Use the controls at the top of the screen.
+
+| To see | Choose |
+| --- | --- |
+| Hourly and daily forecasts together | **Layout → Planner** |
+| Weather, models and a recent history chart | **Layout → Classic** |
+| Temperature, rain or wind from the last day or week | **Layout → Trends**, then **24h** or **7d** |
+| A radar map | **Radar** opens HookEcho in a new browser tab. In the native app, select **Back to Station** to close the radar panel. |
+| Your location, station or alert preferences | **Settings** on an owner or paired editor screen |
 
 ### Across the room
 
 1. In **Station view**, select **Layout → Wall** and **Theme → Broadcast**. Check the digits from the doorway and adjust browser zoom until the wind and rain fit.
 2. Reload on that device. Confirm the layout returns and the observation time advances after the next station report.
-3. For a dedicated display, check the device’s sleep settings. If updates become sluggish, [adjust motion and refresh settings](desktop-performance.md#motion-eco-mode-and-pacing).
+3. For a dedicated display, check the device’s sleep settings. If updates become sluggish, [check the refresh settings](desktop-performance.md#motion-eco-mode-and-pacing).
 
-![Fort Worth in Wall layout with large temperature, wind compass and rain total above a row of hourly forecasts](images/wall.webp)
+![Wall layout with large temperature, wind compass and rain total above a row of hourly forecasts](images/wall.webp)
 
-*Wall with the Broadcast theme. In this sample, the wind is from the south at 7 mph with gusts to 15 mph.*
+*Wall with the Broadcast theme. The compass shows where the wind comes from. Check the gust below it for a stronger burst.*
 
-**Want the screen to switch automatically?** The full dashboard has a separate **Wall display**. In **Settings → Appearance → Display**, enable **Show Wall display after 5 minutes of inactivity** and save. Leave **Weather** visible with dialogs closed and kiosk mode off. A tap or pointer movement returns you to the same spot. If you switched manually with the **Wall display** button, choose **Full dashboard** to exit.
+For a bedside clock, try **Layout → Nightstand**. Return to **Wall** when you want the hourly forecast in view again. Each browser remembers the last layout you chose.
 
 ### On a phone
 
@@ -43,10 +51,10 @@ In the app, **All tools** opens the full dashboard with **Weather**, **Radar** a
   <img src="images/lite.webp" width="42%" alt="Lite Today page with a forecast, wind, humidity, rain and five navigation tabs">
 </p>
 
-*Sample readings in Pocket on the left and Lite on the right. Both show 72°F with a forecast high of 74°F.*
+*Pocket on the left puts the current readings below the clock. Lite on the right has five tabs along the bottom.*
 
 - **Pocket** keeps the Station controls and **Radar** link. Switch **Layout** to **Hourly** for the rest of the afternoon or **Ten day** for a longer view.
-- **[Lite](https://app.mystormdesk.com/lite/)** gives older browsers a simpler interface with Today, Forecast, Radar, History and More. To use your own host, append `/lite/` to its address. Tap **Full dashboard** to switch back. If the appliance keeps reopening Lite, try `/?full=1` at the host root. [Explore Lite](../design/stormdesk-lite/SPECIFICATION.md).
+- **[Lite](https://app.mystormdesk.com/lite/)** gives older browsers a simpler interface with Today, Forecast, Radar, History and More. To use your own host, append `/lite/` to its address. Tap **Station** to return to Station view. If the appliance keeps reopening Lite, try `/?full=1` at the host root. [Explore Lite](../design/stormdesk-lite/SPECIFICATION.md).
 
 ## One station, several screens
 
@@ -55,13 +63,13 @@ The [host](hosting.md) receives and stores readings. Keep it running. On another
 | Who uses the screen? | How to connect |
 | --- | --- |
 | Someone checking the weather | Open the host’s ordinary address in an unpaired browser. With the default permissions, viewers can read weather and history while Settings stays hidden. |
-| Visitors using a shared tablet | Use a separate, unpaired browser profile and open `/public` on the host. For a radar screen, use `/public#lab`. Opening a public page leaves any existing editor session in that browser intact. |
+| Visitors using a shared tablet | Use a separate, unpaired browser profile and open `/public` on the host. Choose **Radar** to open HookEcho. Opening a public page leaves any existing editor session in that browser intact. |
 | Someone who manages the host | Pair a trusted editor using the steps below. Editors can read private settings, change configuration and restore backups. |
 
 ### Pair an editor
 
 1. On the owner screen, select **Settings → More tools → Household access → Pair another device**.
-2. On the new device, open the host address. Choose **Join my home** at setup, or **All tools** if Station view hides the pairing form.
+2. On the new device, open the host’s ordinary address and find **Viewer mode**. If the welcome screen appears, choose **Join my home**. The guest page at `/public` hides the pairing form.
 3. Enter the host address, six-digit code and a device name. Select **Pair** within ten minutes. The code works once.
 4. On the owner screen, check **Paired devices**. You can revoke the device there. On an older host, [check the legacy access setting](technical-reference.md#sharing-a-read-only-dashboard) before sharing.
 

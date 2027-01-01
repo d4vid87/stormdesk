@@ -10,7 +10,7 @@ Start with a result someone can check. For a display fix, give the screen size a
 | --- | --- | --- |
 | GitHub home or setup instructions | [README](README.md) and [guides](docs/README.md) | Follow the steps in GitHub’s Markdown preview and run the guide checks below. |
 | Station layouts and themes | [Station view](site/station/index.js) | Try the affected layout with demo weather at phone and desktop widths. |
-| Full dashboard or Lite | [Dashboard](site/js/boot.js) and [Lite](site/lite/index.html) | Open the changed view, reload and check that the selection survives. |
+| Startup, navigation or Lite | [Startup](site/js/boot.js), [Station](site/js/station-screen.js) and [Lite](site/lite/index.html) | Reload with a saved layout, try an old bookmark and check Lite separately. |
 | Station collection, storage or HTTP routes | [Rust host](src-tauri/src/lib.rs) | Exercise the host with disposable data and run the Rust tests. |
 | Public website | [Marketing site](marketing/index.html) | Follow the [marketing preview and checks](docs/web-deployment.md#marketing-site). |
 
@@ -40,7 +40,7 @@ Open [the dashboard](http://127.0.0.1:8088/) in a fresh browser profile. Choose 
 python3 scripts/serve-design-preview.py 8145
 ```
 
-Open [sample alerts](http://127.0.0.1:8145/?demo=alerts#desk) or the [recorded radar example](http://127.0.0.1:8145/?motion=off#lab). The server uses a temporary copy. Restart it after editing source files. For station uploads, shared settings or archive changes, use a [local host](docs/hosting.md) with a separate data directory.
+Open [sample alerts](http://127.0.0.1:8145/?demo=alerts#station). Choose **Layout → Classic**, reload and try [an old bookmark](http://127.0.0.1:8145/?demo=alerts#desk). Verify that it lands on `#station` with Classic selected and that **Radar** opens HookEcho. The server uses a temporary copy. Restart it after editing source files. For station uploads, shared settings or archive changes, use a [local host](docs/hosting.md) with a separate data directory.
 
 ## Check your changes
 
@@ -53,7 +53,7 @@ node scripts/check-community-guides.mjs
 node scripts/check-field-guide.mjs
 ```
 
-**Dashboard and Lite** · The browser checks need Chromium on the path as `chromium` or a path set in `CHROME`. The full run checks five screen sizes at three motion settings and saves captures in `shots/`.
+**Station and Lite** · The browser checks need Chromium on the path as `chromium` or a path set in `CHROME`. The full run checks five screen sizes at three motion settings and saves captures in `shots/`.
 
 ```sh
 node scripts/check-startup.mjs

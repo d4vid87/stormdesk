@@ -11,11 +11,11 @@ A computer running [StormDesk](hosting.md) can feed station readings to Home Ass
 | Send a notification based on wind, rain or an alert | [Try an automation](#blueprints) |
 | Inspect Home Assistant entities from StormDesk | [Read entity states](#reading-home-assistant-back) |
 
-Work from the desktop or a paired editor on a trusted network. In Station view, open **All tools** first. Keep credentials and exported settings private.
+Work from the desktop or a paired editor on a trusted network. Open **Settings** from the Station header. Keep credentials and exported settings private.
 
 ## Publishing the station
 
-1. Confirm a recent observation in **History**. Check that the host has a nonempty station ID in [`/api/v1`](#the-json-api). The MQTT publisher needs this ID to name its topics. Saving a non-Tempest brand in the current settings form clears the ID. In that case use the REST example below.
+1. Confirm a recent observation and check **Layout → Trends** for readings from the last 24 hours. Check that the host has a nonempty station ID in [`/api/v1`](#the-json-api). The MQTT publisher needs this ID to name its topics. Saving a non-Tempest brand in the current settings form clears the ID. In that case use the REST example below.
 2. Connect the [Home Assistant MQTT integration](https://www.home-assistant.io/integrations/mqtt/) to your broker and enable discovery. Note the discovery prefix, normally `homeassistant`.
 3. In StormDesk, open **Settings → More tools → Home Assistant & MQTT → Publish the station**. Enter the broker address, username, password and matching prefix. Use `mqtts://broker.example:8883` for TLS or `mqtt://192.168.1.10:1883` for plain MQTT on a trusted LAN. Substitute your broker’s address.
 4. Choose **Test both**. This saves the connection details and asks the broker to acknowledge a retained `online` message. Read the **broker** result. The separate **Home Assistant** result can report a missing URL if you only publish.
@@ -102,7 +102,7 @@ After a poll, compare **Garden air temperature** with the JSON reading. The exam
 
 1. Open **Settings → More tools → Home Assistant & MQTT → Read entities back**. Enter your Home Assistant base URL, such as `http://homeassistant.local:8123`, and a [long-lived access token](https://developers.home-assistant.io/docs/api/rest/) from your profile’s **Security** page.
 2. Choose **List entities**. This saves the URL and token and requests states through the host. Search for an entity, compare its current value with Home Assistant and tick its box.
-3. Select **Save changes**. Reopen **Entities to show** to check the IDs. StormDesk reads state only. The current Weather layout hides the older entity panel, so use the picker to verify the connection.
+3. Select **Save changes**. Reopen **Entities to show** to check the IDs. StormDesk reads state only. Station layouts omit the older entity panel. Use the picker to verify the connection.
 
 The host route normally avoids cross-origin setup. A standalone page or browser fallback can contact Home Assistant directly with the token. Add only the trusted dashboard origin, including its scheme and port, to **CORS allowed origins** in [Home Assistant’s HTTP settings](https://www.home-assistant.io/integrations/http/) if you need this path. A static page also requires manual entry of entity IDs.
 
@@ -110,7 +110,7 @@ The host route normally avoids cross-origin setup. A standalone page or browser 
 
 ## Radar card
 
-Add a [Picture card](https://www.home-assistant.io/dashboards/picture/) and edit its YAML. Replace `KTLX` with your [NWS radar site](https://radar.weather.gov/), update the description and use a host URL your phone can reach.
+Add a [Picture card](https://www.home-assistant.io/dashboards/picture/) and edit its YAML. Replace `KTLX` with your [NWS radar site](https://radar.weather.gov/), then update the description.
 
 ```yaml
 type: picture
@@ -118,10 +118,10 @@ image: "https://radar.weather.gov/ridge/standard/KTLX_0.gif"
 alt_text: "Oklahoma City area radar from Twin Lakes"
 tap_action:
   action: url
-  url_path: "http://192.168.1.20:8088/#lab"
+  url_path: "https://app.hookecho.io/?dock=focus"
 ```
 
-Check the timestamp on the still image. Tap it to open StormDesk’s interactive Radar view.
+Tap the image to open HookEcho. Check the selected area and scan time there. Changing the radar site in the image URL only changes the Home Assistant card.
 
 ## Diagnose a missing device or reading
 
@@ -129,7 +129,7 @@ Check the timestamp on the still image. Tap it to open StormDesk’s interactive
 | --- | --- |
 | Broker test passes but no device appears | Compare broker addresses and discovery prefixes. Check write access for the discovery topics. |
 | MQTT device appears twice after a station change | Look for retained configuration under the previous ID. Have the broker administrator remove only those obsolete records. |
-| Some values go unavailable | Check the measurement in **History**. A working connection cannot supply fields a sensor omits. |
+| Some values go unavailable | Check the measurement in the [JSON feed](#the-json-api). A working connection cannot supply fields a sensor omits. |
 | TLS connection fails | Check that the broker name matches its certificate and that the host trusts the issuing authority. |
 | Entity list fails | Confirm editor access, the Home Assistant address as seen from the host, and the token. A broker password and an API token serve different connections. |
 

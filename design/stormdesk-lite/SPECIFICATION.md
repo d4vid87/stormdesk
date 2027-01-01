@@ -24,6 +24,6 @@ When you look up a different town, use **Return to my station** to resume the ho
 
 ## Browser selection
 
-Some appliance browsers open Lite automatically. Use **Full dashboard** or `/?full=1` to try the full interface. A Chromebook or a browser with little memory can still choose either page. Both pages need connectivity for new forecasts.
+Some appliance browsers open Lite automatically. Use **Station** or `/?full=1` to try the full interface. A Chromebook or a browser with little memory can still choose either page. Both pages need connectivity for new forecasts.
 
 [Review a visual change](VISUAL-REFRESH.md) · [Run the checks](VALIDATION.md) · [Connect equipment](../../docs/provider-setup.md)

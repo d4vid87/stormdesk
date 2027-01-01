@@ -49,6 +49,8 @@ jobs:
       - run: node scripts/check-release-version.mjs
       - run: node scripts/check-shell-cache.mjs
       - run: node scripts/check-startup.mjs
+      - run: node scripts/check-station-screen.mjs
+      - run: node scripts/check-station-recovery.mjs
       - run: node scripts/check-station-tablet.mjs
       - run: node scripts/check-appimage-audio.mjs
       - run: node marketing/tests/station-gallery.mjs
