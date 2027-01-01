@@ -157,7 +157,7 @@ export function initWallDisplay() {
     readings.set(id, {button, label:button.firstElementChild.lastElementChild, value:button.querySelector('b'), unit:button.querySelector('small')});
   }
   const header = document.querySelector('body > header');
-  header.insertAdjacentHTML('afterbegin', `<div class="wall-brand"><svg viewBox="0 0 35 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 23H8a6 6 0 0 1-.5-12A10 10 0 0 1 27 12a5.5 5.5 0 1 1 0 11h-4"/><path d="m19 10-7 8h9l-7 11"/></svg>StormDesk</div>`);
+  header.insertAdjacentHTML('afterbegin', `<div class="wall-brand"><img src="station/supercell.svg" width="184" alt="StormDesk"></div>`);
   header.insertAdjacentHTML('beforeend', `<div class="wall-tools"><button type="button" id="wall-units" title="Region and units"><span>°F</span> / <span>°C</span></button><button type="button" id="wall-places" title="Weather location">${glyph('pin')}<span></span></button></div>`);
   // Units affect thresholds and other devices. Use the normal Settings save flow.
   for (const [id, field] of [['wall-units','set-units'], ['wall-places','place-q']]) {

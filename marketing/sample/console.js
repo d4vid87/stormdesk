@@ -52,7 +52,9 @@ function render() {
   if (showAlert && main.querySelector('.bulletin')) main.querySelector('.bulletin').open = true;
   const reading = main.querySelector('.reading strong');
   if (reading) reading.dataset.number = reading.getAttribute('aria-label').split(' ')[0] + '°';
-  main.querySelector('.sd-layout').prepend(clone('layout'));
+  const toolbar = main.querySelector('.sd-layout');
+  toolbar.prepend(clone('layout'));
+  toolbar.append(clone('radar'));
   main.querySelector('[name=deskLayout]').value = selected.layout;
   for (const radio of main.querySelectorAll('input[type=radio]')) {
     if (selected[radio.name] === radio.value) radio.checked = true;

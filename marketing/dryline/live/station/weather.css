@@ -11,20 +11,12 @@ h1,h2,dl,dd,dt,p{margin:0}
 .station{min-height:100%;text-align:left;letter-spacing:normal}
 button{cursor:pointer;background:none;color:inherit;border:none;font:inherit;padding:0}
 [hidden]{display:none!important}
-.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.actions .tools{display:inline-flex;align-items:center;justify-content:center;font-weight:bold;text-decoration:none;border:1px solid var(--lime);color:var(--lime);padding-inline:14px;min-height:44px}
-.actions [data-action=exit]{background:var(--lime);color:var(--card,#060e00)}
-.actions .tools:hover{background:var(--lime);color:var(--card,#060e00)}
-.actions [data-action=exit]:hover{outline:1px solid var(--lime);outline-offset:2px}
 .heading .switch{flex-wrap:wrap}
 .hourly .switch span{overflow-wrap:anywhere;max-width:100%}
 .comparison table{overflow-wrap:anywhere}
 .comparison th:first-child{max-width:18ch}
 .status .live,.status .notice{overflow-wrap:anywhere}
 .status{flex-wrap:wrap}
-.sd-layout .actions{margin-left:auto}
-@media(max-width:840px){.sd-layout .actions{margin-left:0}}
-@media(max-width:440px){.sd-layout .actions{width:100%;justify-content:center}.actions .tools{flex:1}}
 main{width:min(1280px,94%);margin:0 auto}
 a{color:inherit}
 button:focus-visible,a:focus-visible,summary:focus-visible,.switch label:has(:focus-visible),.hours:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
@@ -32,9 +24,11 @@ svg{fill:currentColor;shape-rendering:crispEdges}
 .icon{display:block;width:22px;height:22px;flex:none}
 header,h1,h2,.status,.live,.place,nav,.reading,.chance,.condition,.heading,.switch,footer,footer span{display:flex;align-items:center}
 header{min-height:82px;gap:24px;flex-wrap:wrap;padding-block:8px}
-h1{gap:10px;color:var(--lime)}
-.logo{width:36px;aspect-ratio:1;flex:none;background:var(--station-icon,url(../../logos/supercell-icon.svg)) center/contain no-repeat}
-.brand{width:174px;aspect-ratio:7;color:#efffe5;background:currentColor;mask:url(../../logos/station-type.svg) center/contain no-repeat}
+.brand{display:block;width:218px;height:auto;max-width:100%}
+:is([data-theme=gazette],[data-theme=alpine],[data-theme=field],[data-theme=ink],[data-theme=bauhaus]) .brand{padding:4px 9px;background:#081019;border-radius:6px}
+.sd-layout .radar{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-height:44px;padding-inline:14px;background:var(--lime);color:var(--card,#060e00);font-weight:bold;text-decoration:none}
+.sd-layout .radar:hover{outline:1px solid var(--lime);outline-offset:2px}
+@media(max-width:440px){.sd-layout .radar{width:100%}}
 .status{margin-left:auto;gap:20px;letter-spacing:.05em;font-size:13px;text-transform:uppercase}
 .live{color:var(--lime);gap:10px}
 .live:before{content:"";width:7px;height:7px;background:var(--lime);box-shadow:0 0 9px #a4ff37ad}
@@ -251,8 +245,7 @@ p.notice,p.muted,.empty p{margin:14px 0;font-size:13px}
  .measure:nth-child(6) dt{margin-left:19px}
  dd{font-size:19px}
  .hourly .heading{gap:13px}
- h1{gap:8px}
- .brand{width:148px}
+ .brand{width:190px}
  header{gap:14px}
  .status{gap:12px;font-size:12px}
  .stamp{padding-left:11px}
@@ -261,9 +254,7 @@ p.notice,p.muted,.empty p{margin:14px 0;font-size:13px}
  .station{--inset:14px;--gap:12px}
  main{width:calc(100% - 24px)}
  header{min-height:64px;gap:12px}
- .brand{width:120px}
- h1{gap:5px}
- .logo{width:25px}
+ .brand{width:148px}
  nav{gap:2px}
  nav button{font-size:13px}
  .status{flex-direction:column;align-items:end;gap:2px;font-size:10px}
@@ -316,8 +307,7 @@ p.notice,p.muted,.empty p{margin:14px 0;font-size:13px}
  .day .condition .icon{width:19px}
  .day .chance{font-size:11px}
  .comparison table,thead th{font-size:10px;letter-spacing:0}
- .brand{width:101px}
- .logo{width:19px}
+ .brand{width:125px}
  .live{font-size:9px}
  header{gap:7px}
  .measure{padding-inline:7px}
@@ -433,10 +423,9 @@ details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
 }
 @media(max-width:440px){
  header{gap:6px}
- .brand{width:98px}
- .logo{width:19px}
+ .brand{width:122px}
 }
-@media(max-width:365px){.brand{width:75px}.live{font-size:8px}}
+@media(max-width:365px){.brand{width:104px}.live{font-size:8px}}
 
 /* Alternative station layouts. Classic remains usable without :has support. */
 .sd-bank,.sd-layout,.sd-range{display:none}
@@ -656,7 +645,7 @@ main:has(option.sd-breeze:checked) .sd-dial strong{font-size:clamp(24px,8cqi,48p
 .station[data-theme] main section.hero .scene{background:var(--pattern),var(--card)}
 [data-theme] .timepiece,[data-theme] .reading strong,[data-theme] .summary{filter:none;text-shadow:none}
 [data-theme] .timepiece{color:var(--light)}
-[data-theme] :is(.brand,.timepiece,.place,section:not(.bulletin) h2,.summary h2,.sd-wind h2,.sd-cell dt,.condition,.hour time,.sd-layout label,.sd-cell dd small,dt,td:nth-child(2)){color:var(--light)}
+[data-theme] :is(.timepiece,.place,section:not(.bulletin) h2,.summary h2,.sd-wind h2,.sd-cell dt,.condition,.hour time,.sd-layout label,.sd-cell dd small,dt,td:nth-child(2)){color:var(--light)}
 .station[data-theme] main section.hero :is(.sd-note,.sd-burst,.sd-range,.summary p,.sd-dial small),[data-theme] .sd-sun{color:var(--dim)}
 [data-theme] .sd-dial circle{stroke:var(--dim)}
 [data-theme] .sd-dial circle+circle{stroke:var(--lime)}
@@ -757,7 +746,7 @@ main:not(:has(option.sd-enhanced:checked)) .summary h2{font-size:clamp(16px,3.15
   .sd-layout select {width:160px}
   .sd-layout .sd-sun {gap:6px;letter-spacing:0}
   .sd-layout .sd-sun span+span {padding-left:6px}
-  .sd-layout .actions .tools {padding-inline:11px}
+  .sd-layout .radar {padding-inline:11px}
 }
 button.place {width:fit-content;text-align:left;line-height:1.3;font-weight:600}
 button.place::after {content:'';width:.42em;height:.42em;flex-shrink:0;border:solid var(--lime);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-inline:4px}

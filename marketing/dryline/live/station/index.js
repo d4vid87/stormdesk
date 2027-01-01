@@ -16,20 +16,15 @@ function dashboard(actions) {
   const setting = `<a class="settings" href="https://app.mystormdesk.com/" target="_blank" rel="noopener noreferrer" aria-label="Open StormDesk to manage settings" title="Open StormDesk to manage settings">${glyph('gear')}<span>Settings</span></a>`;
   const unit = actions.units ? `<nav aria-label="Temperature units"><button data-unit="imperial" aria-label="Fahrenheit">°F</button>
     <button data-unit="metric" aria-label="Celsius">°C</button></nav>` : '';
-  const radar = actions.radar ? '<button class="tools" data-action="radar">Radar</button>'
-    : '<a class="tools" data-action="radar" href="https://app.hookecho.io/?dock=focus" target="_blank" rel="noopener noreferrer">Radar ↗</a>';
-  const exit = actions.monitor
-    ? '<a class="tools" data-action="exit" href="https://app.mystormdesk.com/#desk" target="_blank" rel="noopener noreferrer">All tools ↗</a>'
-    : actions.exit ? '<button class="tools" data-action="exit">All tools</button>' : '';
   return `<div class="station">${icons}<main>
-    <header><h1 aria-label="StormDesk"><span class="logo" aria-hidden="true"></span><span class="brand" aria-hidden="true"></span></h1>
+    <header><h1><img class="brand" src="/dryline/logos/supercell.svg" width="568" height="108" alt="StormDesk"></h1>
       <details class="nws"><summary></summary><div></div></details>
       <div class="status"></div>${unit}${setting}</header>
     <div class="bulletins" role="region" aria-label="Weather alerts" aria-live="polite"></div>
     <div class="sd-layout">
       <label>Layout <select name="deskLayout">${layoutOptions}</select></label>
       <label>Theme <select name="deskTheme" aria-label="Visual theme">${themes.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></label>
-      <div class="sd-sun"></div><div class="actions">${radar}${exit}</div>
+      <div class="sd-sun"></div><a class="radar" data-action="radar" href="https://app.hookecho.io/?dock=focus" target="_blank" rel="noopener noreferrer" aria-label="Radar — open live HookEcho in a new tab">Radar ↗</a>
     </div>
     <section class="hero" aria-label="Current conditions">
       <div class="scene"><img alt=""><div class="conditions"></div><div class="timepiece"></div></div>

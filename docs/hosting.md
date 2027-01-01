@@ -165,7 +165,7 @@ If the host cannot bind the UDP socket, check for another listener. Put the host
 
 ## Manage more than one station
 
-Choose **Remember this station** under **My station → Calibration & reporting** after saving each setup. When two or more profiles exist, use the station selector to switch. Check the new station name before starting an import or export.
+Choose **Remember this station** under **My station → Calibration & reporting** after saving each setup. When two or more profiles exist, use **Switch station** in Station view to change the active profile. Check the active name before backing up or restoring a station.
 
 The active station controls collection. Profiles retain connection details, provider choices and alert rules. Each station has its own SQLite archive. Removing a saved profile leaves its archive on disk. A saved forecast place only changes where you look up weather.
 
@@ -209,7 +209,8 @@ The host retains recovery files named `pre-restore.wdbak` and, for a separate re
 
 1. [Confirm the first reading](provider-setup.md#check-the-first-reading). Note the station name and observation time, then close the dashboard on your phone.
 2. Wait for several reports. For a console uploading once a minute, give it three minutes.
-3. Reopen the host’s address on your phone. In **All tools → History**, select a measurement the station sends, such as temperature. Look for a reading from the time the phone was closed. A new forecast alone cannot confirm that the host saved an observation.
+3. Reopen the host’s address on your phone. Confirm the observation time advanced. Choose **Layout → Trends**, select **Temp** or **Wind**, then choose **24h**. The chart groups readings into 30-minute averages, so several reports can share a point.
+4. To verify the exact timestamps, use **Settings → More tools → Data & backups → History CSV** on the owner screen. Check for rows recorded while the phone was closed. A new forecast alone cannot confirm that the host saved an observation.
 
 **Optional terminal check.** Run this on the host with `curl` and `jq`, substituting the actual port. The output shows only the API revision, software version, unit system and latest observation timestamp.
 
@@ -229,4 +230,4 @@ Expect `api` to be `1` and `units` to be `si`. A missing timestamp can mean ther
 | The wrong station appears after a switch | Check whether the host saved the change. Reload the connected screen and compare both names before writing anything. |
 | A new browser site still lacks a host feature | Compare the host version with the [release notes](../CHANGELOG.md). Updating the hosted web interface leaves installed collectors unchanged. |
 
-For missing periods, see [archive review and repair](technical-reference.md#archive-review-and-sensor-history). For service limits and network dependencies, see the [technical reference](technical-reference.md#host-routes-and-limits).
+For missing periods, see [archive checks and automatic recovery](technical-reference.md#archive-review-and-sensor-history). For service limits and network dependencies, see the [technical reference](technical-reference.md#host-routes-and-limits).

@@ -348,7 +348,7 @@ function stationUI() {
   $$('#stationDialog .stepper i').forEach((part, i) => part.classList.toggle('done', i <= stationStep));
   const choices = `<div class="brand-options"><button class="button brand-option" data-brand="tempest"><strong>Tempest</strong><small>Cloud connection</small></button><button class="button brand-option" data-brand="ecowitt"><strong>Ecowitt / Wittboy</strong><small>Local upload</small></button><button class="button brand-option" data-brand="other"><strong>Other supported stations</strong><small>Ambient, Davis, WeeWX, AcuRite, La Crosse</small></button></div>`;
   if (stationStep === 0) $('#stationStep').innerHTML = publicViewer
-    ? `<div class="eyebrow">Pair this device</div><h3>Editing is protected</h3><p>On the StormDesk host, open Settings → Access and start pairing. Enter the six-digit code here.</p><div class="field"><label for="pairCode">Pairing code</label><input id="pairCode" inputmode="numeric" maxlength="6"></div><div class="field"><label for="pairName">Device name</label><input id="pairName" value="Stormdesk Lite"></div><div class="notice error" id="pairError"></div><div class="dialog-actions"><button class="button primary" data-pair>Pair device</button></div>`
+    ? `<div class="eyebrow">Pair this device</div><h3>Editing is protected</h3><p>On the StormDesk host, open Settings → Access and start pairing. Enter the six-digit code here.</p><div class="field"><label for="pairCode">Pairing code</label><input id="pairCode" inputmode="numeric" maxlength="6"></div><div class="field"><label for="pairName">Device name</label><input id="pairName" value="StormDesk Lite"></div><div class="notice error" id="pairError"></div><div class="dialog-actions"><button class="button primary" data-pair>Pair device</button></div>`
     : `<div class="eyebrow">Step 1 of 4</div><h3>Choose your station</h3><p>Cloud stations connect directly. Local-upload stations need this page served by a running StormDesk host.</p>${choices}`;
   if (stationStep === 1 && stationBrand === 'tempest') $('#stationStep').innerHTML = `<div class="eyebrow">Step 2 of 4 · Tempest</div><h3>Connect your account</h3><div class="field"><label for="stationToken">Personal access token</label><input id="stationToken" type="password" autocomplete="off"><p class="hint">Stored on your StormDesk host when available.</p></div><div class="field"><label for="stationId">Station ID</label><input id="stationId" inputmode="numeric"></div><div class="dialog-actions"><button class="button" data-back>Back</button><button class="button primary" data-check>Check connection</button></div>`;
   if (stationStep === 1 && stationBrand === 'ecowitt') $('#stationStep').innerHTML = `<div class="eyebrow">Step 2 of 4 · Ecowitt</div><h3>Point your gateway at StormDesk</h3><div class="notice"><strong>Always-on host required</strong><br>In WSView Plus choose Customized → Ecowitt and enter this address.</div><div class="field"><label for="ingestAddress">Upload address</label><input id="ingestAddress" readonly value="${location.origin}/ingest"></div><div class="dialog-actions"><button class="button" data-back>Back</button><button class="button primary" data-check>Check host</button></div>`;
@@ -389,7 +389,7 @@ async function checkStation() {
 
 async function pairDevice() {
   const code = $('#pairCode').value.trim();
-  const name = $('#pairName').value.trim() || 'Stormdesk Lite';
+  const name = $('#pairName').value.trim() || 'StormDesk Lite';
   const error = $('#pairError');
   if (!/^\d{6}$/.test(code)) { error.textContent = 'Enter the six-digit code shown by the StormDesk host.'; return; }
   try {
@@ -454,17 +454,6 @@ $('#stationStep').addEventListener('click', (event) => {
   if (button.dataset.next !== undefined) { stationStep = Math.min(3, stationStep + 1); stationUI(); }
   if (button.dataset.finish !== undefined) { $('#stationDialog').close(); refresh(); }
 });
-
-const destinations = {
-  'Station details': '../#signals', 'Detailed history and analysis': '../#data',
-  'Timeline and local signals': '../#timeline', 'Alert rules': '../#desk',
-  Integrations: '../#home', 'Backup and export': '../#data', Account: '../',
-};
-$$('[data-preview]').forEach((button) => button.addEventListener('click', () => {
-  const title = button.dataset.preview.split('|')[0];
-  const destination = destinations[title] || '../';
-  location.href = safeMode() ? destination.replace('../', '../?full=1') : destination;
-}));
 
 async function start() {
   if (safeMode()) {

@@ -19,9 +19,9 @@ Like this layout? In the live app, choose **Layout → Console** and **Theme →
 1. [Open StormDesk](https://app.mystormdesk.com/) and select **Find my weather**. A forecast works without a StormDesk account or a sensor.
 2. Enter a town or postcode, select **Find weather**, then choose the matching region in the results. If the list is empty, try the nearest larger town.
 3. Look for **Your weather is ready**. The **Station reading** step says **not required** because you chose a place. If the forecast fails to load, select the result again to retry.
-4. Check the place name above the temperature. **Estimate** identifies conditions from a forecast service. Read across **Hourly forecast** to see when the temperature will change and which hours have the highest rain chance.
+4. When Station view opens, check the place name above the temperature. **Estimate** identifies conditions from a forecast service. Read across **Hourly forecast** to find the next temperature change. Choose **Layout → Planner** to see the hourly and daily forecasts together.
 
-**Already past the welcome screen?** Open **Settings → Everyday → Weather location** to change places. Use **Region & units** for the clock and measurement system, then choose **Save changes**. You can switch between **°F** and **°C** just for Station view at the top of that screen.
+**Already past the welcome screen?** Open **Settings → Everyday → Weather location** to change places. Use **Region & units** for the clock and measurement system, then choose **Save changes**. Use **°F** or **°C** in the Station header to change units on this screen only.
 
 ## Connect a station
 
@@ -34,13 +34,13 @@ On the welcome screen, choose **Bring my station** and select the brand under **
 | [A device StormDesk polls](provider-setup.md#stations-the-host-polls) | Check the address or provider credentials for your model. For WeatherLink Live, try **Find console** on the host. |
 | [WeeWX](weewx.md) | Set up the StormDesk receiver, then configure WeeWX to forward the observations. |
 
-**Check the next reading.** Compare the displayed station name, observation time and temperature with your console. The clock keeps ticking even if the feed stops. Wait for the observation time to advance after a report.
+**Check the next reading.** Compare the displayed station name, observation time and temperature with your console. The clock keeps ticking even if the feed stops. Wait for the observation time to advance after a report. Then choose **Layout → Trends** and select **Temp** and **24h** for recent measurements.
 
 If **Station reading** says **needs attention**, [check the connection](provider-setup.md#check-the-first-reading). If a temperature arrived but **Local forecast** failed, check the location and internet connection before changing the sensor setup.
 
-![Console with a sample temperature of 72°F, observations at 2:15 PM and an hourly temperature graph](images/console.webp)
+![Console showing the observation time, temperature, wind and rain above the hourly forecast](images/console.webp)
 
-*Fort Worth demo readings. The large clock shows the time of day. The smaller “Observed” time at the top tells you when the station reported.*
+*Fort Worth demo readings. The large clock shows the time of day. The smaller time in the header tells you when the station reported.*
 
 ## What would you like to do next?
 

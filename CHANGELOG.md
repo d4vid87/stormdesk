@@ -4,6 +4,13 @@
 
 Before updating, [back up each station](docs/hosting.md#back-up-each-station). Update the computer that collects readings to get host changes. The hosted web dashboard updates separately. Only the newest release receives fixes. Keep earlier builds for rollback.
 
+## [4.15.2] - 2027-01-01
+
+- StormDesk opens in Station view on the web and in installed apps, even if you saved the old dashboard as your home screen.
+- We removed **All tools** from the Station view toolbar. Select **Radar** to open HookEcho without changing your layout.
+- The Station header, browser icons and native launchers now use the same tornado artwork as the website.
+- Linux builds use zbus 5.19.3 to fix a potential D-Bus deadlock ([RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752.html)).
+
 ## [4.15.1] - 2026-12-31
 
 - In Station view, narrow forecast panels now put dates below the day names so weather icons stay clear of the dates. Clocks and three-digit temperatures fit side by side with enlarged text.

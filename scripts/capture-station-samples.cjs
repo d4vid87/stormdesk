@@ -18,7 +18,8 @@ async function capture() {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     const session = await page.context().newCDPSession(page);
     const root = join(__dirname, '..', 'marketing');
-    const files = ['/sample/index.html', '/sample/day.svg', '/sample/console.css', '/sample/console.js', '/assets/gallery/themes.js'];
+    const files = ['/sample/index.html', '/sample/day.svg', '/sample/console.css', '/sample/console.js',
+      '/assets/gallery/themes.js', '/dryline/logos/supercell.svg', '/dryline/logos/supercell-icon.svg'];
     await page.route('**/*', route => {
       const { origin, pathname } = new URL(route.request().url());
       const file = pathname === '/sample/' ? '/sample/index.html' : pathname;

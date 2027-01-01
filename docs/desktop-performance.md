@@ -7,8 +7,8 @@ First check whether the dashboard can get weather. Then check whether the device
 | What you see | Try first |
 | --- | --- |
 | Empty Linux window, station still reporting | [Use the browser or Safe renderer](#recover-a-blank-window) |
-| High CPU use when the screen is unattended | [Compare motion settings](#motion-eco-mode-and-pacing) |
-| Large clock appears after five minutes | [Choose how Wall display starts](#wall-display) |
+| High CPU use when the screen is unattended | [Compare layouts and polling](#motion-eco-mode-and-pacing) |
+| You want a clock across the room | [Set the Wall layout](#wall-display) |
 | Silent voice test | [Check Linux speech](technical-reference.md#linux-speech) |
 | Missing or old readings in both windows | [Check the host and station](hosting.md#check-the-installation) |
 
@@ -35,30 +35,17 @@ The Linux launcher checks `WD_RENDER`, then `--render`, then its saved configura
 
 ## Motion, eco mode and pacing
 
-Use **All tools → Settings → Appearance** on the affected screen. Change one control at a time, return to Weather and compare the same forecast at the same window size.
+Start with the same location and window size. Compare **Layout → Console** with **Pocket** for a minute each. Pocket omits charts and forecasts, which makes it useful on a small display. Check CPU use with the window focused and again after switching away.
 
-- **Auto** selects Lite motion for an active Eco setting or a detected software renderer. Otherwise it uses Full.
-- **Full** draws weather effects. On Linux WebKit and limited renderers, decorative art can rest after 12 seconds without interaction or when the window loses focus. Move the pointer or refocus the window to wake it. The clock, station feed and alerts have separate schedules.
-- **Continuous**, where available, keeps Full artwork active while visible. It can raise steady CPU usage on an unattended screen.
-- **Lite** keeps smaller transitions while reducing effects. **Off** removes motion. Under ordinary settings the operating system’s reduced-motion request or the e-ink palette selects Off.
-- **Eco mode** changes how often work runs. Auto selects it when the browser reports four logical cores or fewer. It doubles many polling intervals and hides clock seconds. Overnight pacing can slow updates further. Storm mode can restore normal polling. Some jobs, including the clock and local packet checks, have their own cadence.
-
-For a temporary comparison, load `/?motion=off#desk`, `/?motion=lite#desk` or `/?motion=full#desk`. Remove the query to return to saved preferences. These explicit test values override the usual reduced-motion selection. Browser compatibility mode can still force Off.
-
-A still radar image on Weather is expected with Eco or reduced effects. Select it to open Radar. A constrained device may keep a snapshot there as well. Confirm its receipt time before comparing it with current station readings.
+- **Polling.** On an owner or paired editor screen, open **Settings → Appearance → Display & accessibility → Eco mode**. Auto enables slower polling on devices reporting four logical cores or fewer. Always on slows many scheduled requests. The Station clock runs independently. Check the observation time when judging whether a feed has stopped.
+- **Observation refresh.** Under **Settings → My station → Calibration & reporting**, check **Obs refresh (seconds)**. A quicker poll cannot make the console send new data sooner.
+- **Motion.** The motion controls for the older Weather artwork do not select a Station layout or change HookEcho playback. For a simpler browser interface try [Lite](https://app.mystormdesk.com/lite/). Its radar starts with a still image.
 
 ## Wall display
 
-Two controls serve different purposes. **Station view → Layout → Wall** changes the station layout. **All tools → Weather → Wall display** opens the full dashboard’s distance view with a large clock, readings, daily ranges and hourly weather. The latter uses static artwork and updates the displayed clock each minute.
+Choose **Layout → Wall** and a high-contrast theme such as **Broadcast**. Reload on the same screen to check that the browser saved your selection. Check the wind and rain figures from across the room. Try **Nightstand** for a clock without the hourly forecast.
 
-| Use case | Setting on this screen |
-| --- | --- |
-| Always show the distance view | Choose **Keep Wall display on this screen** in Appearance, or open `/?wall=1`. |
-| Return to the regular view | Choose **Full dashboard**. |
-| Use a temporary display when idle | Enable **Show Wall display after 5 minutes of inactivity**. A tap, key or pointer movement returns to the previous position. |
-| Control startup on a desktop | Launch with `WD_WALL_DISPLAY=1` to pin or `WD_WALL_DISPLAY=0` to unpin. Subsequent launches keep the saved choice. |
-
-The temporary switch is on by default for a visible Weather outlook. It skips other sections, open dialogs, radar, kiosk mode and automatic rotation. A window can still be visible while another window has focus. The idle switch leaves the saved layout and pin choice alone.
+Older releases offered a separate Weather display with an idle timer, a pin setting and launch overrides. Station view uses the layout you select on the device. [Set up a dedicated screen](screens.md#across-the-room).
 
 ## Measurements
 

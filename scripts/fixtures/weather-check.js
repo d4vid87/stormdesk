@@ -203,8 +203,7 @@ async function checkWallDisplay(observation, warning) {
 }
 
 try {
-  // An upgraded screen first opens the Classic station layout. Follow
-  // the actual All tools route before exercising the original dashboard.
+  // Verify the current Station controls before exercising archived components.
   let panel;
   for (let attempt = 0; attempt < 35; attempt++) {
     await wait();
@@ -216,10 +215,19 @@ try {
     'An existing uncustomized screen starts with Classic');
   check(panel.querySelector('.forecast-status').textContent.includes('Update delayed'),
     'Station view labels a saved forecast while the network is pending');
-  panel.querySelector('[data-action=exit]').click();
+  const radar = panel.querySelector('.sd-layout .actions [data-action=radar]');
+  check(radar?.href === 'https://app.hookecho.io/?dock=focus' && radar.target === '_blank' &&
+    radar.relList.contains('noopener') && radar.relList.contains('noreferrer') &&
+    radar.parentElement.children.length === 1 && radar.getClientRects().length,
+    'Radar is the only layout action and opens HookEcho separately');
+  check(!panel.querySelector('[data-action=exit]') && !panel.textContent.includes('All tools') &&
+    panel.querySelector('[data-action=settings]')?.getClientRects().length,
+    'Station keeps Settings and offers no exit to the old dashboard');
+  // The hidden tab is wired only inside the isolated component harness.
+  document.querySelector('.tab[data-section="desk"]').click();
   await wait();
-  check($('desk').classList.contains('active') && localStorage.getItem('stormdesk.home') === 'desk',
-    'All tools opens the original dashboard and remembers this screen');
+  check($('desk').classList.contains('active') && localStorage.getItem('stormdesk.home') !== 'desk',
+    'The fixture can exercise Planner without changing the saved start screen');
   check(!notifHistory().some(n => /High wind|Frost expected|Snow \/ ice/.test(n.title)), 'Saved weather does not trigger fresh warnings');
   check(forecast()?._cached, 'Saved forecast paints while network is pending');
   check($('hero-live').textContent.includes('Saved data'), 'Saved weather is labelled');
@@ -403,6 +411,9 @@ try {
   await wait();
   check(anim(firstScene,'.sf-sun') === 'st-compat-sun', 'Compatibility renderer visibly animates the sun in the first forecast');
   const rainLayer = $('forecast-rain');
+  // The observer fires before the animation frame that sizes the canvas.
+  // Give both a chance to run on a busy headless renderer.
+  for (let attempt = 0; attempt < 10 && rainLayer?.hidden; attempt++) await wait();
   check(rainLayer && !rainLayer.hidden, 'Compatibility renderer starts a shared rain layer');
   const rainCanvas = rainLayer.querySelector('canvas');
   const pixels = rainCanvas.getContext('2d');

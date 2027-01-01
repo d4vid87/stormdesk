@@ -531,6 +531,8 @@ const openDrawer = (open) => {
   if (title) title.id = 'settings-title';
   document.querySelectorAll('main > :not(#drawer)').forEach((node) => node.toggleAttribute('inert', open));
   document.querySelector('body > header')?.toggleAttribute('inert', open);
+  $('station-switch')?.toggleAttribute('inert', open);
+  $('pair-viewer')?.toggleAttribute('inert', open);
   if (open) {
     el.querySelector('input, select, button')?.focus();
   } else {
@@ -1023,7 +1025,7 @@ if (shouldRegisterSW()) {
   }, { once: true });
   // v names the compatible shell cache. Change the build independently so
   // installed browsers retain their last good assets across an offline restart.
-  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-release-4133&build=4151`, { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register(`sw.js?v=${APP_VERSION}-release-4133&build=4152`, { updateViaCache: 'none' }).catch(() => {});
 }
 function changelog() {
   if (!APP_VERSION) return; // served from a static host: no version to be honest about
@@ -1034,8 +1036,7 @@ function changelog() {
   if (!seen) return; // a fresh install has nothing to be new since
   notify({
     title: `StormDesk ${APP_VERSION}`,
-    body: 'Forecast dates and clocks stay readable with larger text in Station view. '
-      + 'Linux AppImage alert chimes are back.',
+    body: 'StormDesk now opens in Station view. Choose Layout to change your display or Radar to open HookEcho.',
   });
 }
 
@@ -1562,6 +1563,20 @@ window.addEventListener('wd:section', (e) => {
   loadLabRadar();
 });
 
+// Native webviews cannot consistently open a second browser window. Reuse the
+// existing radar and its low-power snapshot policy without navigating away.
+function openStationRadar() {
+  const dialog = $('station-radar'), frame = $('lab-frame');
+  if (dialog.open) return;
+  dialog.append(frame.parentElement);
+  dialog.onclose = () => {
+    clearJob('lab-radar-still');
+    frame.removeAttribute('src');
+  };
+  dialog.showModal();
+  loadLabRadar();
+}
+
 function loadLabRadar() {
   if (document.hidden) return;
   const f = $('lab-frame');
@@ -1586,7 +1601,7 @@ function loadLabRadar() {
   clearJob('lab-radar-still');
   if (img) img.hidden = caption.hidden = true;
   f.style.display = '';
-  if (!f.src) f.src = radarUrl(8, false);
+  if (!f.src) f.src = radarUrl(8, !!$('station-radar')?.open);
 }
 
 // Resolved policy changes also come from the OS and the quick theme chooser.
@@ -1597,7 +1612,7 @@ function reconcileRadarPolicy() {
   radarStillPolicy = next;
   loadDeskRadar.cancel?.();
   if ($('desk').classList.contains('active')) loadDeskRadar();
-  else if ($('lab').classList.contains('active')) loadLabRadar();
+  else if ($('lab').classList.contains('active') || $('station-radar')?.open) loadLabRadar();
 }
 window.addEventListener('wd:motion', reconcileRadarPolicy);
 window.addEventListener('wd:settings', reconcileRadarPolicy);
@@ -1616,7 +1631,7 @@ document.addEventListener('visibilitychange', () => {
     clearJob('lab-radar-still');
     radarAlive();
   } else if ($('desk').classList.contains('active')) loadDeskRadar();
-  else if ($('lab').classList.contains('active')) loadLabRadar();
+  else if ($('lab').classList.contains('active') || $('station-radar')?.open) loadLabRadar();
 });
 
 // Inline radar strip on the Desk: embedded, so it holds one frame a minute until touched. A live
@@ -1791,13 +1806,12 @@ initKiosk();
 initRules();
 const initialHash = location.hash;
 const showSection = initNav();
-// Keep the complete desk usable even if an installed client is missing a new module.
+// Fetch in parallel with configuration. Never switch dashboards on a failed import.
 const stationScreen = showSection && $('station') ? import('./station-screen.js').catch(() => null) : null;
 
 // --- keyboard ---
 //
-// A dashboard on a desk gets a keyboard, and the tabs are the only thing anyone reaches for.
-// Never while typing: the token field is one keystroke from being a tab switch otherwise.
+// Keep keyboard shortcuts out of forms and the Station controls.
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
   // The detail slide-over owns Escape while it is open, or one press closed it and left kiosk.
@@ -1806,11 +1820,6 @@ document.addEventListener('keydown', (e) => {
   if (el?.closest('#station') && e.key !== 'Escape') return;
   if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) {
     if (e.key === 'Escape') el.blur();
-    return;
-  }
-  if (e.key >= '1' && e.key <= '9') {
-    const tabs = [...document.querySelectorAll('.tab')].filter((t) => t.style.display !== 'none');
-    tabs[+e.key - 1]?.click();
     return;
   }
   if (e.key === 'Escape') {
@@ -1843,10 +1852,10 @@ pulled.then(() => {
   applyMotion();
   initKiosk();
   applyLock();
+  renderStations();
   showWizard();
   // Install the station listeners before the first weather and alert requests.
-  // A missing or stalled optional module must not delay the clock or strand
-  // an installed screen without its original dashboard.
+  // Keep the clock and collection running if Station needs a retry.
   registerClock();
   const mountStation = async () => {
     let timer;
@@ -1854,13 +1863,17 @@ pulled.then(() => {
       const module = await Promise.race([
         stationScreen, new Promise(resolve => { timer = setTimeout(resolve, 3500, null); }),
       ]);
-      if (module) return module.initStationScreen({ showSection, initialHash });
-    } catch { console.warn('Station view unavailable. Using the full dashboard.'); }
+      if (module) return module.initStationScreen({
+        showSection, initialHash, radar: window.__TAURI__ ? openStationRadar : undefined,
+      });
+    } catch (error) { console.warn('Station view unavailable.', error); }
     finally { clearTimeout(timer); }
     if ($('station')?.classList.contains('active')) {
-      if (showSection) showSection('desk');
-      // A previous cached app.js only wired the tabs and returned nothing.
-      else document.querySelector('.tab[data-section="desk"]')?.click();
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Station view unavailable. Retry';
+      retry.onclick = () => location.reload();
+      $('station').replaceChildren(retry);
     }
   };
   Promise.all([hydrateStation(), mountStation()]).then(() => {

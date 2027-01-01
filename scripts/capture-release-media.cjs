@@ -111,6 +111,11 @@ async function openCapture({viewport={width:1440,height:1130},recordVideo}={}) {
        <img src="data:image/png;base64,${radar}"><strong>Recorded radar · KFWS · Sep 26, 2026</strong>`});
     return u.origin===origin ? route.continue() : route.abort();
   });
+  // Historical release captures still include the old dashboard. Keep the
+  // component harness confined to this temporary origin and browser context.
+  await context.addInitScript(host => {
+    if (location.origin === host) window.__WD_LEGACY_FIXTURE = true;
+  }, origin);
   const videoStartedAt=Date.now();
   const page=await context.newPage();page.setDefaultTimeout(6000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.clock.install({time:now*1000});

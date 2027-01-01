@@ -1975,7 +1975,7 @@ mod tests {
     fn lite_directory_serves_its_page() {
         let (body, mime) = super::asset("/lite/").expect("Lite directory entry");
         assert_eq!(mime, "text/html");
-        assert!(String::from_utf8_lossy(&body).contains("Stormdesk Lite"));
+        assert!(String::from_utf8_lossy(&body).contains("StormDesk Lite"));
     }
     use super::*;
 

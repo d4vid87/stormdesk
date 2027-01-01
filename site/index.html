@@ -31,9 +31,9 @@
 <!-- Installable from a phone's browser. sw.js caches the shell only, and only on a secure
      origin — see shouldRegisterSW() in js/boot.js. The weather itself is never cached there;
      desk.js keeps the last good forecast and obs and marks them stale. -->
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="stormdesk-favicon-32.png?v=20260907" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="stormdesk-icon-192.png?v=20260907">
+<link rel="manifest" href="manifest.json?v=20270101">
+<link rel="icon" href="stormdesk-favicon-32.png?v=20270101" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="stormdesk-icon-192.png?v=20270101">
 <title>StormDesk</title>
 <!-- The display face the numbers are set in. Bundled, not fetched from a CDN: a wall panel on a
      LAN with no route out still has to render. -->
@@ -747,6 +747,13 @@
   #add-station-id { flex: 1; padding: 8px; background: var(--bg); color: var(--text);
     border: 1px solid var(--line); border-radius: 8px; font: inherit; }
   #lab-frame { width: 100%; height: 100%; border: 0; display: block; }
+  #station-radar { margin:auto; padding:0; border:1px solid var(--line); background:var(--panel);
+    color:var(--text); width:96vw; height:94vh; height:94dvh; }
+  #station-radar[open] { display:flex; flex-direction:column; }
+  #station-radar::backdrop { background:rgba(0,0,0,.75); }
+  #station-radar form { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:8px 14px; }
+  #station-radar button { min-height:44px; padding:0 16px; }
+  #station-radar .watch-map { flex:1; min-height:0; }
   /* In flow, not over the top of the page: absolute put the stack on the hero's right column, and
      a severe banner never times out, so a warning hid the sun and moon times for as long as it ran.
      Sticky keeps it on screen while the page scrolls; `:empty` means it costs no space unbannered. */
@@ -936,17 +943,24 @@
 <link rel="stylesheet" href="planner.css">
 <style>
   html body.station-open { display:flex!important; flex-direction:column; }
-  html body.station-open > header, body.station-open #pair-viewer { display:none!important; }
+  html body.station-open > header, body.station-open > main > section.page:not(#station) { display:none!important; }
+  body.station-open #station-switch:not([hidden]) { align-self:flex-start; margin:8px 3% 0; max-width:94%; min-height:44px; }
+  body.station-open #pair-viewer:not([hidden]) { flex:none; }
+  #station > :is(button, [role=status]) { margin:24px 3%; min-height:44px; }
   html body.station-open > main { width:100%; height:100%; padding:0; margin:0; max-width:none; }
   html body.station-open #station.page.active { display:block; padding:0; margin:0; width:100%; }
+  #station > :is([role="status"],[role="alert"]) { margin:12vh auto 16px; padding:0 16px; text-align:center; font-size:18px; }
+  #station > button { display:block; margin:24px auto; min-height:44px; padding:8px 20px;
+    background:#c0ff32; color:#101610; border:0; border-radius:6px; font-weight:700; }
+  #station > button:focus-visible { outline:3px solid currentColor; outline-offset:3px; box-shadow:0 0 0 6px #c0ff32; }
   #station-open { min-height:44px; padding:6px 12px; font-weight:600; color:var(--text);
     font-size:14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
   #station-open:is(:hover,:focus-visible) { color:var(--accent); border-color:currentColor; }
 </style>
 </head>
-<body>
+<body class="station-open">
 <header>
-  <img id="brand" src="stormdesk-icon-512.png?v=20260907" alt="StormDesk">
+  <img id="brand" src="stormdesk-icon-512.png?v=20270101" alt="StormDesk">
   <h1>StormDesk</h1>
   <nav aria-label="Main navigation">
     <button class="tab" data-section="desk"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="7" r="3"/><path d="M8 1v1M2 7H1m2.1-4.9.7.7M13 2l-.7.7M18.5 20H8a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.4-1.5 4.8 4.8 0 0 1 .6 9.5Z"/></svg></span><span>Weather</span></button>
@@ -954,7 +968,6 @@
     <button class="tab" data-section="data"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16M8 15l4-5 4 2 4-6"/><path d="M8 19v-1m4 1v-4m4 4v-3m4 3v-7"/></svg></span><span>History</span></button>
   </nav>
   <span id="station-name" class="muted"></span>
-  <select id="station-switch" class="iconbtn" hidden title="Switch station"></select>
   <details class="header-overflow" hidden>
     <summary title="More controls" aria-label="More controls">•••</summary>
     <div class="header-overflow-menu">
@@ -966,6 +979,7 @@
   </details>
   <button class="iconbtn" id="btn-settings" aria-label="Settings"><span class="nav-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9.2 3-.6 2.2-1.7 1.1-2.2-.5L2.9 9l1.6 1.7v2.6L2.9 15l1.8 3.2 2.2-.5 1.7 1.1.6 2.2h3.6l.6-2.2 1.7-1.1 2.2.5 1.8-3.2-1.6-1.7v-2.6L19.1 9l-1.8-3.2-2.2.5-1.7-1.1-.6-2.2Z"/><circle cx="11" cy="12" r="3"/></svg></span><span class="settings-label">Settings</span></button>
 </header>
+<select id="station-switch" class="iconbtn" hidden title="Switch station" aria-label="Switch station"></select>
 <section id="pair-viewer" hidden class="card" style="margin:10px" aria-label="Pair this device">
   <b>Viewer mode</b><p class="muted">Weather is available. Pair this device to change household settings.</p>
   <div class="row"><input id="pair-host" inputmode="url" placeholder="StormDesk host, e.g. 192.168.1.50:8088" aria-label="StormDesk host address"><input id="pair-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Pairing code"><input id="pair-name" maxlength="80" placeholder="Device name" aria-label="Device name"><button id="btn-pair-viewer">Pair</button></div>
@@ -973,10 +987,13 @@
 
 <main>
   <div id="notif-stack"></div>
+<dialog id="station-radar" aria-label="HookEcho radar">
+  <form method="dialog"><strong>HookEcho radar</strong><button type="submit" autofocus>Back to Station</button></form>
+</dialog>
 <dialog id="wizard" aria-labelledby="wizard-title" hidden>
   <div class="wizard-box">
     <div class="wizard-heading">
-      <img src="stormdesk-icon-512.png?v=20260907" alt="Stormdesk logo" width="86" height="86">
+      <img src="stormdesk-icon-512.png?v=20270101" alt="StormDesk logo" width="86" height="86">
       <h2 id="wizard-title" tabindex="-1">Welcome to StormDesk</h2>
       <p class="muted">Find your town or postcode to see your weather.<br> You can connect a station later in Settings.</p>
     </div>
@@ -993,7 +1010,7 @@
       </button>
       <button class="wizard-card" id="btn-wiz-host">
         <span class="wizard-card-icon" aria-hidden="true">▣</span><span class="wizard-card-tag">ALREADY USING STORMDESK?</span>
-        <strong>Join my home</strong><span>Connect this screen to your<br> existing Stormdesk host.</span>
+        <strong>Join my home</strong><span>Connect this screen to your<br> existing StormDesk host.</span>
         <span class="wizard-card-action">Connect to a host <span aria-hidden="true">→</span></span>
       </button>
     </div>
@@ -1033,7 +1050,6 @@
 <div id="shortcuts" hidden>
   <h2 style="margin-top:0">Keyboard</h2>
   <div class="kv-rows">
-    <div><span>1 – 9</span><span>switch tab</span></div>
     <div><span>r</span><span>refresh everything</span></div>
     <div><span>f</span><span>fullscreen</span></div>
     <div><span>s</span><span>settings</span></div>
@@ -1043,8 +1059,8 @@
   </div>
 </div>
 
-  <section id="station" class="page" aria-label="Station dashboard">
-    <button type="button" data-view="desk">All tools</button>
+  <section id="station" class="page active" aria-label="Station dashboard">
+    <p role="status">Loading Station view…</p>
   </section>
   <section class="page desk-expanded" id="desk">
     <div id="hero-alerts" role="region" aria-label="Weather alerts" hidden>
@@ -1418,7 +1434,7 @@
     <p class="muted">Show large readings, the daily forecast and eight hours of weather until you choose Full dashboard.</p>
     <label><input id="set-wall-idle" type="checkbox"> Show Wall display after 5 minutes of inactivity</label>
     <p class="muted">On Forecast &amp; sky, move the pointer, tap or press a key to return. Radar and open dialogs stay visible.</p>
-    <label>Theme</label>
+    <label>Settings theme</label>
     <select id="set-palette">
       <optgroup label="Dark themes">
         <option value="graphite">Graphite Silver (default)</option>

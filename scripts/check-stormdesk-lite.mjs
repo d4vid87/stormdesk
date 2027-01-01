@@ -8,7 +8,7 @@ const source = readFileSync(file, 'utf8');
 const productionJs = readFileSync(resolve('site/lite/lite.js'), 'utf8');
 const chrome = process.env.CHROME || 'chromium';
 
-assert.match(source, /Stormdesk Lite/);
+assert.match(source, /StormDesk Lite/);
 assert.match(source, /data-page="today"/);
 assert.match(source, /data-page="forecast"/);
 assert.match(source, /data-page="radar"/);
@@ -32,4 +32,4 @@ for (const query of ['', '?page=forecast', '?page=radar', '?page=history', '?pag
   assert.match(dom, /Next six hours/);
 }
 
-console.log('Stormdesk Lite: production wiring and 6 design states passed');
+console.log('StormDesk Lite: production wiring and 6 design states passed');

@@ -6,7 +6,7 @@ For a forecast without equipment, [look up your town](quickstart.md#use-your-loc
 
 ## Connect a station
 
-On the welcome screen, choose **Bring my station** and pick a brand. For brands other than Tempest, enter your town or postcode and select the matching place. If you already have a dashboard, open **All tools → Settings** from Station view. Choose the brand under **My station → Station connection** and the location under **Everyday → Weather location**.
+On the welcome screen, choose **Bring my station** and pick a brand. For brands other than Tempest, enter your town or postcode and select the matching place. If you already have a dashboard, choose **Settings** in the Station header. Choose the brand under **My station → Station connection** and the location under **Everyday → Weather location**.
 
 | What do you have? | How to connect it |
 | --- | --- |
@@ -28,7 +28,7 @@ Create a personal use token at [Tempest](https://tempestwx.com/) under **Setting
 
 Check the station name and reading time. The [Tempest API](https://weatherflow.github.io/Tempest/api/) uses a separate numeric device ID for sensor history. If history is missing, check that StormDesk found the sensor.
 
-A desktop on the same network as the Tempest hub can also listen for live broadcasts without a token. Cloud history requires account access. For automatic history sync, leave your desktop or server running and check **History → Almanac · all time**.
+A desktop on the same network as the Tempest hub can also listen for live broadcasts without a token. Cloud history requires account access. For automatic history sync, leave your desktop or server running. Choose **Layout → Week in review** to check the most recent seven days.
 
 ### Consoles that send readings
 
@@ -84,7 +84,7 @@ After choosing the brand and place, open **Settings → My station → Station c
 
 1. **Check the source.** Compare the station name, observation time and a measurement such as outdoor temperature with your console or provider app. A forecast can appear before a station reports.
 2. **Watch a second report arrive.** For uploads and polls, reopen **Settings → My station → Calibration & reporting** to refresh **Station reporting**. Find your source and check how many seconds ago it reported. For a console set to 60 seconds, check again after two minutes. Look for a higher row count.
-3. **Check the archive.** On a host, open **History** for that station and find your measurement. If the time is advancing but the chart is empty, check the measurement and date range.
+3. **Check the archive.** On a host, choose **Layout → Trends**. In the **History** chart, select **Temp**, **Wind** or **Rain**, then **24h**. If the chart is empty, confirm that the device reports that measurement and check the [archive status](#archive-repair).
 
 | What you see | What to check |
 | --- | --- |
@@ -93,30 +93,32 @@ After choosing the brand and place, open **Settings → My station → Station c
 | `wrong ingest key` | Copy **Point the console here** again, including the key. |
 | `report belongs to a different station` | Compare the active profile and saved device ID or MAC with the sender. |
 | Pressure differs from the console | Check the station elevation in **Calibration & reporting** and whether the console displays station pressure or sea-level pressure. |
-| Extra readings are missing | Open **History → Additional sensors**. Only supported fields in the upload appear. A battery flag, voltage and percentage are separate measurements. |
+| Extra readings are missing | Station charts cover temperature, rain and wind. The host can store [additional sensor channels](technical-reference.md#extra-sensors) separately. |
 
 To keep more than one station, choose **Remember this station** under **Calibration & reporting** before switching. Each saved profile has its own archive. The host collects for the active profile. Removing a profile leaves its archive on disk.
 
 ## Archive repair
 
-Use an editor connected to the host. Confirm the selected station and [back up its archive](hosting.md#back-up-each-station) first.
+**First check the source.** A gap on a chart can mean the station sent no value for the selected measurement. Check [Station reporting](#check-the-first-reading) and verify the active profile. On an owner or paired editor screen, run **Settings → More tools → Troubleshooting → Diagnostics**. Then open **My station → Device health & diagnostics** and check the **Archive** row in Health Center.
 
-| Source | What the host needs |
-| --- | --- |
-| Tempest | The personal token and numeric device ID for that sensor |
-| Ecowitt | The Ecowitt station type, application key, API key and device MAC. Enter the three account values in **Weather sources, sensors & camera** and choose **Save weather sources**. StormDesk requests five-minute readings from the last 90 days. |
-| Other sources | A supported [CSV export](weewx.md#bring-over-past-readings) |
+- **Tempest.** Check the personal token and the numeric sensor **Device ID**. A new host starts with recent readings and works backward. [See how automatic sync handles gaps](technical-reference.md#follow-a-gap-from-collection-to-recovery).
+- **Other stations.** Correct the upload address or polling credentials first. Verify that new readings arrive. Keep any exports from the console or [WeeWX](weewx.md#bring-over-past-readings) with the original timestamps.
+- **Older readings.** Use **Settings → More tools → Data & backups → History CSV** to check individual stored timestamps beyond the seven-day chart. [Complete backup](hosting.md#back-up-each-station) preserves more data, including settings.
 
-1. Open **History → Archive review, notes & reports**. Choose an ending date and one to seven days, then select **Load period**.
-2. Expand **Missing periods & recovery**. Gaps longer than three expected reporting intervals appear here. **Recover selected period** checks the whole loaded range, up to one day per request.
-3. Review the number of added readings and reload the period. Existing timestamps stay intact. A result of zero can mean the provider had no rows to add.
-4. If recovery stops, check the message and retry the remaining dates after correcting credentials or waiting for a rate limit to pass. Completed requests keep their inserts.
+Station view and Lite have no manual repair or CSV import screen. Restoring a backup replaces the station archive and applies saved settings. It cannot merge a missing interval into your current archive.
 
-For Ecowitt, the host calculates interval rain only between adjacent five-minute readings of a cumulative counter. A gap or reset leaves the interval unknown. Recovered observations retain their source.
+<details>
+<summary>How earlier releases recovered a selected period</summary>
+
+The former archive review listed gaps longer than three expected reporting intervals. It checked one to seven days, requested one day at a time and kept existing timestamps. A result of zero could mean the provider had no rows to add.
+
+Tempest recovery used a personal token and numeric device ID. Ecowitt recovery needed the Ecowitt station type, application key, API key and device MAC. It requested five-minute readings within the last 90 days. The host calculated interval rain only between adjacent five-minute readings of a cumulative counter. A gap or reset left the interval unknown.
+
+</details>
 
 ## Add weather sources
 
-Select the place you want to change. Open **Settings → More tools → Weather sources, sensors & camera**. Choose **Save weather sources** and look for **Weather sources saved**. Forecast and warning choices follow the selected place. Sensor and camera settings belong to the home station. Expand the relevant panel on **Weather** to load its data.
+Select the place you want to change. Open **Settings → More tools → Weather sources, sensors & camera**. Choose **Save weather sources** and look for **Weather sources saved**. Forecast and warning choices follow the selected place. Sensor and camera settings belong to the home station. Station shows forecasts and alerts. The former Weather panels for local air quality, river conditions, pollen and camera images are absent from Station layouts.
 
 ### Forecasts and warnings
 
@@ -124,20 +126,20 @@ Select the place you want to change. Open **Settings → More tools → Weather 
 
 Set **Official warning source** to US NWS or [Canada ECCC](https://eccc-msc.github.io/open-data/en/msc-data/alerts/readme_alerts-geomet/). StormDesk checks Canadian warning areas against the selected point, removes duplicates and retains official wording and risk colour. **Unavailable** means coverage could not be verified. Check the issuing agency directly.
 
-The [NOAA Winter Storm Severity Index](https://www.weather.gov/wssi/) covers the contiguous US. The outlook shows the highest mapped overall impact for days 1–3 together with its validity period. An empty map provides no assurance of safe conditions.
+The former Weather panel used the [NOAA Winter Storm Severity Index](https://www.weather.gov/wssi/), which covers the contiguous US. The outlook shows the highest mapped overall impact for days 1–3 together with its validity period. An empty map provides no assurance of safe conditions.
 
 ### Local PurpleAir
 
-Enter the sensor’s private IPv4 address, such as `192.168.1.43`. The host also accepts `localhost`. It requests [the sensor’s local JSON](https://community.purpleair.com/t/view-sensor-data-locally-over-wifi-json-data/5513) on HTTP port 80 at `/json` without following redirects. If it fails, check access from the host itself.
+The legacy panel used the sensor’s private IPv4 address, such as `192.168.1.43`. The host also accepts `localhost`. It requests [the sensor’s local JSON](https://community.purpleair.com/t/view-sensor-data-locally-over-wifi-json-data/5513) on HTTP port 80 at `/json` without following redirects. If it fails, check access from the host itself.
 
-**Local air quality** averages available A and B channels for uncorrected two-minute PM2.5 concentration in µg/m³. A reading older than ten minutes is stale. Use a separate source for daily AQI. StormDesk filters out Wi-Fi and hardware identifiers.
+The former **Local air quality** panel averaged available A and B channels for uncorrected two-minute PM2.5 concentration in µg/m³. It marked readings older than ten minutes as stale. Use a separate source for daily AQI. StormDesk filters out Wi-Fi and hardware identifiers.
 
 ### River, pollen and camera
 
-| Panel | Setup and interpretation |
+| Former Weather panel | Saved settings and interpretation |
 | --- | --- |
-| River conditions | Enter a gauge ID from [NOAA NWPS](https://water.noaa.gov/), for example `PTTP1`. Match the name, units and time. Readings older than two hours and forecasts issued over 36 hours ago appear stale. Stage thresholds require matching units. A forecast peak describes that gauge only. |
-| Pollen forecast | Enable pollen for up to four days of [Open-Meteo CAMS forecasts](https://open-meteo.com/en/docs/air-quality-api) in season in Europe. Species include alder, birch, grass, mugwort, olive and ragweed. Mold is outside this feed. |
-| Weather camera | Enter an HTTP or HTTPS image URL without credentials. Check that the screen can load it directly. **Received** records when the screen got the image. The camera may have captured it earlier. |
+| River conditions | A gauge ID such as `PTTP1` identifies a single [NOAA NWPS](https://water.noaa.gov/) gauge. The panel marked readings older than two hours and forecasts issued over 36 hours ago as stale. Stage thresholds required matching units. |
+| Pollen forecast | The panel used up to four days of [Open-Meteo CAMS forecasts](https://open-meteo.com/en/docs/air-quality-api) in season in Europe. Species include alder, birch, grass, mugwort, olive and ragweed. Mold is outside this feed. |
+| Weather camera | The panel used a direct HTTP or HTTPS image URL without credentials. **Received** recorded when the screen got the image. The camera could have captured it earlier. |
 
 [Host setup](hosting.md) · [Home Assistant](homeassistant.md) · [WeeWX](weewx.md)

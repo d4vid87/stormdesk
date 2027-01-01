@@ -8,6 +8,7 @@ import { join } from 'node:path';
 const root=join(import.meta.dirname,'..');
 const weather=(await readFile(join(root,'.github/ci/fixture.js'),'utf8')).split("addEventListener('load'")[0];
 const seed=`<script>${weather}
+window.__WD_LEGACY_FIXTURE = true;
 window.fixtureForecast=fc;window.archiveErrors=[];window.archiveMutations=[];window.archiveRecoveries=[];window.archiveRequests=[];window.archiveViolations=[];window.archiveEvents=[];
 addEventListener('wd:archive-change',()=>archiveEvents.push('change'));addEventListener('wd:refresh',()=>archiveEvents.push('refresh'));
 addEventListener('error',e=>archiveErrors.push(e.message));addEventListener('unhandledrejection',e=>archiveErrors.push(String(e.reason)));

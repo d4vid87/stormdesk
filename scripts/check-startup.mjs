@@ -25,32 +25,39 @@ for (const match of html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)) 
 }
 
 const app = readFileSync(new URL('js/app.js', site), 'utf8');
-// A worker upgrade can reload between initNav and the optional Station import.
-// A bare launch must still be distinguishable from an explicit Desk bookmark.
+// Navigation cannot expose the old dashboard, even during a worker update.
 const nav = app.match(/export function initNav\(\) \{[^]*?\n}/)[0].replace('export ', '');
 function launch(hash) {
   const url = new URL('https://app.test/' + hash);
-  const events = [];
+  const events = [], listeners = {}, replacements = [];
   const show = vm.runInNewContext(nav + '\ninitNav()', {
     location: url, applyTabs() {},
     document: {
       querySelectorAll: () => [], getElementById: id => ({ matches: () => ['desk', 'data', 'station'].includes(id) }),
       body: { classList: { toggle() {} } }, documentElement: { dataset: {} },
     },
-    window: { addEventListener() {}, dispatchEvent(e) { events.push(e.detail); } },
+    history: { state: { saved:true }, replaceState(state, _, hash) {
+      assert.equal(state.saved, true);
+      replacements.push(hash);
+      url.hash = hash;
+    } },
+    window: { addEventListener(k,fn) { listeners[k] = fn; }, dispatchEvent(e) { events.push(e.detail); } },
     CustomEvent: class { constructor(_, options) { this.detail = options.detail; } },
   });
-  return { url, events, show };
+  return { url, events, show, listeners, replacements };
 }
-const initial = launch('');
-assert.equal(initial.url.hash, '', 'A reload during startup must not turn the default section into a Desk bookmark');
-assert.equal(initial.events[0], 'desk', 'The fallback dashboard remains usable while Station loads');
-for (const name of ['desk', 'data', 'station']) {
-  const bookmark = launch('#' + name);
-  assert.equal(bookmark.events[0], name);
-  assert.equal(bookmark.url.hash, '#' + name);
-  initial.show(name);
-  assert.equal(initial.url.hash, '#' + name, 'Explicit navigation updates the URL');
+for (const hash of ['', '#desk', '#data', '#lab', '#signals', '#timeline', '#unknown', '#station']) {
+  const {url, events, show, listeners, replacements} = launch('?full=1' + hash);
+  assert.deepEqual(events, ['station'], 'Launch into Station from ' + hash);
+  assert.equal(url.hash, '#station');
+  assert.equal(replacements.length, hash === '#station' ? 0 : 1);
+  url.hash = '#desk';
+  listeners.hashchange();
+  assert.equal(url.hash, '#station', 'Back and forward must stay in Station');
+  show('data');
+  assert.equal(url.hash, '#station');
+  assert.equal(url.search, '?full=1');
+  assert.ok(events.every(id => id === 'station'));
 }
 
 const distance = app.match(/export function milesBetween\([^]*?\n}/)[0].replace('export ', '');

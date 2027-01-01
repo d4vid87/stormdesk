@@ -20,7 +20,7 @@
 
 # StormDesk
 
-StormDesk is a free, open-source weather dashboard for your town or personal weather station. Compare hourly forecasts, follow storms on radar and keep a local record of what fell in your backyard.
+StormDesk is a free, open-source weather dashboard for your town or personal weather station. Choose a layout in Station view to compare forecasts, watch the wind or check how much rain fell in your backyard. **Radar** opens HookEcho.
 
 [![Try Console in Phosphor. The sample station in Greenville shows 78°F with a southeast wind of 14 mph and gusts of 24 mph.](docs/images/console-phosphor.webp)](https://mystormdesk.com/sample/?layout=console&theme=phosphor)
 
@@ -44,13 +44,13 @@ Keep wind on a phone, comfort on a desk and rain on a kitchen tablet. Each brows
 
 ## Will the rain reach you?
 
-The gauge above shows **0.18 inches since midnight**. The **80% at 8 PM** is a forecast. Open [Planner](docs/forecast.md#choose-an-hour) to find a dry stretch, then [compare forecast models](docs/forecast.md#when-the-models-disagree) to see how closely they agree on timing.
+The gauge above shows **0.18 inches since midnight**. The **80% at 8 PM** is a forecast. Choose [Layout → Planner](docs/forecast.md#choose-an-hour) to find a dry stretch. Switch to [Model lab](docs/forecast.md#when-the-models-disagree) to compare forecasts or [Trends](docs/forecast.md#after-the-rain) to check your gauge afterward.
 
-Choose **Radar** in Station view to open HookEcho. To see how a storm moved through Dallas, select the map below. It opens a **historical replay** from October 20, 2019.
+To see how a storm moved through Dallas, select the map below. It opens a **historical replay** from October 20, 2019.
 
 [![Replay the Dallas storm in HookEcho. The KFWS radar scan at 9:28 PM CDT shows a band of storms and warning polygons across the metro area.](https://raw.githubusercontent.com/d4vid87/hookecho/0d0867e7116192ee5c325881a21843c9afc603ee/docs/tour/open-sky.webp)](https://app.hookecho.io/?dock=focus#goto=KFWS,-96.84,32.94,9.33,2019-10-21T02:26:00Z)
 
-[Walk through the Dallas replay](https://github.com/d4vid87/hookecho/blob/main/docs/tour/README.md) · [Set up radar and warnings](docs/technical-reference.md#read-radar-and-warnings-together) · [Test alerts](docs/screens.md#check-alerts-and-sound)
+[Walk through the Dallas replay](https://github.com/d4vid87/hookecho/blob/main/docs/tour/README.md) · [Read radar and warnings together](docs/technical-reference.md#read-radar-and-warnings-together) · [Test alerts](docs/screens.md#check-alerts-and-sound)
 
 <a id="other-weather-stations"></a>
 
@@ -62,11 +62,11 @@ Choose **Radar** in Station view to open HookEcho. To see how a storm moved thro
 | [Ecowitt, Wittboy or Ambient Weather](docs/provider-setup.md#consoles-that-send-readings) | Point a compatible console at a StormDesk computer on your network. |
 | [Davis, La Crosse or Ambient cloud](docs/provider-setup.md#stations-the-host-polls) | Set up the local address or provider account for your model. |
 | [AcuRite and other radio sensors](docs/provider-setup.md#radio-example) | Forward readings from a compatible transmitter with rtl_433. |
-| [WeeWX](docs/weewx.md) | Send observations to StormDesk and bring over earlier records. |
+| [WeeWX](docs/weewx.md) | Forward new archive records to your StormDesk host. |
 
 ### Keep a local archive
 
-Leave **one** [desktop, Raspberry Pi or NAS](docs/hosting.md) running. It collects observations while your other screens sleep. Open the host’s address on a second device to [share the same history](docs/screens.md#one-station-several-screens). You can also [publish readings to Home Assistant over MQTT](docs/homeassistant.md) or [back up your station](docs/hosting.md#back-up-each-station).
+Leave **one** [desktop, Raspberry Pi or NAS](docs/hosting.md) running. It collects observations while your other screens sleep. Open the host’s address on a second device to [share the same history](docs/screens.md#one-station-several-screens). Use **Layout → Week in review** to see seven days of readings. You can also [publish readings to Home Assistant over MQTT](docs/homeassistant.md) or [back up your station](docs/hosting.md#back-up-each-station).
 
 ## Project links
 
