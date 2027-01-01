@@ -137,7 +137,7 @@ ssh -N -L 127.0.0.1:18088:127.0.0.1:8088 user@weather-host
 
 While that session is open, visit `http://127.0.0.1:18088/` on the workstation. This connects to the host over its own loopback interface. A browser opening the NAS address directly normally starts in viewer mode.
 
-Choose **Bring my station** or open **Settings → My station**. Follow the [instructions for your device](provider-setup.md). Confirm the location and save your changes.
+On first launch, [connect your Tempest](provider-setup.md#tempest) or choose **Other stations** and follow the [instructions for your device](provider-setup.md). For an existing dashboard, open **Settings → My station**. Confirm the location and save your changes.
 
 ### Which address goes where?
 

@@ -32,7 +32,7 @@ git switch -c fix-wind-graph
 python3 -m http.server 8088 --bind 127.0.0.1 --directory site
 ```
 
-Open [the dashboard](http://127.0.0.1:8088/) in a fresh browser profile. Choose **Find my weather**, select a town and check the place after a reload. Open [Lite](http://127.0.0.1:8088/lite/) and try **Today** and **Forecast**. If a host already uses port 8088, use a free port in the command and both addresses. Stop the server with Ctrl+C.
+Open [the dashboard](http://127.0.0.1:8088/) in a fresh browser profile. Check that **Connect your Tempest** appears. Choose **Use a location**, select a town and check the place after a reload. Open [Lite](http://127.0.0.1:8088/lite/) and try **Today** and **Forecast**. If a host already uses port 8088, use a free port in the command and both addresses. Stop the server with Ctrl+C.
 
 **To reproduce a display problem without a real station**, start the [demo server](scripts/serve-design-preview.py) in a separate terminal.
 

@@ -6,7 +6,9 @@ For a forecast without equipment, [look up your town](quickstart.md#use-your-loc
 
 ## Connect a station
 
-On the welcome screen, choose **Bring my station** and pick a brand. For brands other than Tempest, enter your town or postcode and select the matching place. If you already have a dashboard, choose **Settings** in the Station header. Choose the brand under **My station → Station connection** and the location under **Everyday → Weather location**.
+StormDesk opens to **Connect your Tempest** on first launch. For another brand, choose **Other stations**, pick the brand and search for your town or postcode. Select the matching place.
+
+If you already have a dashboard, choose **Settings** in the Station header. Choose the brand under **My station → Station connection** and the location under **Everyday → Weather location**.
 
 | What do you have? | How to connect it |
 | --- | --- |
@@ -21,10 +23,14 @@ On the welcome screen, choose **Bring my station** and pick a brand. For brands 
 
 ### Tempest
 
-Create a personal use token at [Tempest](https://tempestwx.com/) under **Settings → Data Authorizations**. Keep it private.
+If you already have a personal use token, copy it and start at step 3. Keep the token private.
 
-- **First setup.** Choose **Tempest**, enter the token, select **Find stations** and choose your station.
-- **Existing dashboard.** Open **Settings → My station → Tempest connection**. Paste the token. In **Station ID**, enter the number from your `tempestwx.com/station/…` address. Leave **Device ID** blank for the lookup. Choose **Save changes**.
+1. In StormDesk, select **Open Tempest settings**. Sign in to [Tempest](https://tempestwx.com/settings/tokens) with the account that owns your station.
+2. In **Settings → Data Authorizations**, select **Create Token** and copy the new token.
+3. Return to StormDesk and choose **Paste** beside **Personal use token**. If the app cannot read the clipboard, paste directly into the field with Ctrl+V, Command+V on a Mac or a long press on a phone.
+4. Select **Find stations**. Under **Choose your station**, pick the station by name and location. Select **Open Station view**.
+
+**Existing dashboard.** Open **Settings → My station → Tempest connection**. Paste the token. In **Station ID**, enter the number from your `tempestwx.com/station/…` address. Leave **Device ID** blank for the lookup. Choose **Save changes**.
 
 Check the station name and reading time. The [Tempest API](https://weatherflow.github.io/Tempest/api/) uses a separate numeric device ID for sensor history. If history is missing, check that StormDesk found the sensor.
 
@@ -76,7 +82,7 @@ After choosing the brand and place, open **Settings → My station → Station c
 
 | Source | What you need | Approximate interval |
 | --- | --- | --- |
-| Davis Vantage Pro2 or Vue via WeatherLink Live | Choose **Find console** on the welcome screen or **Find it on my network** in Settings. You can also enter the local address of a compatible WeatherLink Live device. | 10 seconds |
+| Davis Vantage Pro2 or Vue via WeatherLink Live | In **Other stations**, select WeatherLink Live and choose **Find console**. In Settings, choose **Find it on my network**. You can also enter the local address of a compatible WeatherLink Live device. | 10 seconds |
 | Ambient Weather Network, including KestrelMet 6000 | Enter the account’s **AWN API key** and **AWN application key**. With several devices and no selected ID, the host uses the first one the account returns. Verify its measurements. | 1 minute |
 | La Crosse Technology | Enter your account email and password on a trusted editor. This unofficial integration depends on the vendor’s app service and can stop working if that service changes. | 2 minutes |
 

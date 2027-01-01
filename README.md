@@ -24,9 +24,9 @@ StormDesk is a free, open-source weather dashboard for your town or personal wea
 
 [![Try Console in Phosphor. The sample station in Greenville shows 78°F with a southeast wind of 14 mph and gusts of 24 mph.](docs/images/console-phosphor.webp)](https://mystormdesk.com/sample/?layout=console&theme=phosphor)
 
-**Start with a town.** [Open StormDesk](https://app.mystormdesk.com/), choose **Find my weather** and enter a town or postcode. You can read the forecast without a sensor or a StormDesk account.
+**Connect a station.** [Open StormDesk](https://app.mystormdesk.com/) and [get your Tempest token](docs/provider-setup.md#tempest). Choose **Paste**, then **Find stations** and select your station. For another brand, choose **Other stations** and [find your device](docs/provider-setup.md).
 
-**Start with a station.** Choose **Bring my station** and [find your device](docs/provider-setup.md). Watch the observation time advance as the next reading comes in.
+**Start with a town.** Choose **Use a location** and enter a town or postcode. You can read the forecast without a sensor or a StormDesk account.
 
 **Need a different package?** [Find MSI, Debian, Raspberry Pi and server downloads](docs/install.md#choose-a-download) with step-by-step installation instructions.
 

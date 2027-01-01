@@ -1,3 +1,4 @@
+import { initSetup } from './setup.js';
 import { organizeSettings, updateSettingsHome } from './settings-home.js';
 import { safeMode } from './compat.js';
 import { testVoice } from './app.js';
@@ -737,195 +738,14 @@ async function hydrateStation() {
   }
 }
 
-// The wizard has always closed on a saved setting, which is not the same thing as a working
-// station: a console pointed at the wrong address looks identical until the dashboard is empty.
-// Wait for one real number instead, and say what it was.
-async function firstReading(fetcher) {
-  $('wizard-progress').hidden = false;
-  const out = $('wiz-first');
-  out.className = 'muted';
-  out.textContent = 'waiting for the first reading…';
-  $('wiz-step-source').textContent = 'done ✓'; $('wiz-step-source').className = 'ok';
-  $('wiz-step-reading').textContent = 'checking…';
-  for (let i = 0; i < 15; i++) {
-    try {
-      const t = await fetcher();
-      if (t != null) {
-        out.className = 'ok';
-        out.textContent = `${num(t, 1)}${U.temp()} received ✓`;
-        $('wiz-step-reading').textContent = 'done ✓'; $('wiz-step-reading').className = 'ok';
-        $('wiz-step-forecast').textContent = 'checking…';
-        try {
-          await api.betterForecast();
-          $('wiz-step-forecast').textContent = 'done ✓'; $('wiz-step-forecast').className = 'ok';
-          localStorage.setItem('wd.setupComplete', '1');
-          setTimeout(() => { closeWizard(); }, 1500);
-        } catch {
-          $('wiz-step-forecast').textContent = 'needs attention'; $('wiz-step-forecast').className = 'fail';
-          out.textContent += ' · forecast/location could not be verified yet';
-        }
-        return;
-      }
-    } catch { /* the console may still be mid-upload; the loop is the retry */ }
-    await new Promise((r) => setTimeout(r, 2000));
-  }
-  out.className = 'fail';
-  $('wiz-step-reading').textContent = 'needs attention'; $('wiz-step-reading').className = 'fail';
-  out.textContent = 'no reading yet — the dashboard is open behind this; check the console is uploading to the address above';
-}
-
-// --- first run ---
-//
-// The old first run opened the whole settings drawer at someone who had not yet decided to care.
-// This asks for one thing, then lists the stations the token can actually see — which is also
-// the fastest way to find out the token is wrong.
-async function wizardFind() {
-  const token = $('wiz-token').value.trim();
-  if (!token) return;
-  $('wiz-list').innerHTML = '<div class="muted">looking…</div>';
-  // Saved first: api.station() reads the token out of settings, and a token that turns out to
-  // be wrong is corrected in the same field a moment later.
-  saveSettings({ token });
-  try {
-    const list = (await api.stations()).stations || [];
-    if (!list.length) throw new Error('That token works but reaches no stations.');
-    $('wiz-list').replaceChildren(...list.map((st, i) => {
-      const button = document.createElement('button');
-      button.className = 'place-hit'; button.dataset.wiz = i;
-      button.textContent = `${st.name} · ${st.location_item?.[0]?.name || st.station_id}`;
-      return button;
-    }));
-    $('wiz-list').querySelectorAll('[data-wiz]').forEach((b) => {
-      b.onclick = async () => {
-        const st = list[+b.dataset.wiz];
-        saveSettings({ stationId: String(st.station_id) });
-        firstReading(async () => (await api.stationObs()).obs?.[0]?.air_temperature);
-        await hydrateStation();
-        refreshAll();
-        for (const el of ['tenday', 'alerts', 'story', 'agree-verdict', 'changes', 'verify']) {
-          const node = $(el);
-          if (node && node.textContent.includes('Needs a station')) node.innerHTML = '<div class="muted">loading…</div>';
-        }
-      };
-    });
-  } catch (e) {
-    $('wiz-list').textContent = e.message;
-  }
-}
-
-// The other-brand route through the wizard: a brand and a place is everything a non-Tempest
-// install needs — no token, no account, and the forecast comes from open-meteo.
-{
-  const sel = $('wiz-source');
-  let placeOnly = true;
-  let searchVersion = 0;
-  sel.innerHTML = $('set-source').innerHTML;
-  sel.options[0].textContent = 'Tempest';
-  const target = () => {
-    const v = sel.value;
-    $('wiz-station-fields').hidden = placeOnly;
-    $('wiz-tempest-fields').hidden = placeOnly || !!v;
-    $('wiz-location-fields').hidden = !placeOnly && !v;
-    $('wiz-wll').hidden = placeOnly || v !== 'wll';
-    $('wiz-target').hidden = placeOnly;
-    $('wiz-target').textContent = ['ecowitt', 'ambient', 'wu', 'rtl433'].includes(v)
-      ? `Point the console at ${ingestUrl()}`
-      : v ? 'Fill in the address or keys under ⚙ Settings once this is closed.' : '';
-  };
-  sel.onchange = target;
-  const find = async () => {
-    const version = ++searchVersion;
-    const q = $('wiz-place').value.trim();
-    $('wiz-place-list').textContent = q ? 'Searching…' : 'Enter a city or postcode.';
-    $('wiz-place-list').setAttribute('aria-busy', String(!!q));
-    if (!q) return;
-    try {
-      const hits = (await api.geocode(q)).features || [];
-      if (version !== searchVersion) return;
-      $('wiz-place-list').replaceChildren(...hits.map((h, i) => {
-        const button = document.createElement('button');
-        button.className = 'place-hit'; button.dataset.hit = i;
-        button.textContent = api.placeLabel(h.properties);
-        return button;
-      }));
-      if (!hits.length) $('wiz-place-list').textContent = 'No matches. Try a nearby town or postcode.';
-      // The wizard box scrolls; results land below the fold and read as "the button did nothing".
-      $('wiz-place-list').scrollIntoView({ block: 'nearest' });
-      $('wiz-place-list').querySelectorAll('[data-hit]').forEach((b) => {
-        b.onclick = () => {
-          const h = hits[+b.dataset.hit];
-          const [lon, lat] = h.geometry.coordinates;
-          saveSettings({
-            stationSource: placeOnly ? '' : (sel.value || 'ecowitt'), lat, lon,
-            stationName: h.properties.city || h.properties.name || q,
-            ...(!placeOnly && sel.value === 'wll' && $('wiz-wll-host').value.trim() ? { wllHost: $('wiz-wll-host').value.trim() } : {}),
-          });
-          if (placeOnly) {
-            $('wizard-progress').hidden = false;
-            $('wiz-first').textContent = 'Loading your local forecast…';
-            $('wiz-step-source').textContent = 'done ✓';
-            $('wiz-step-reading').textContent = 'not required';
-            $('wiz-step-forecast').textContent = 'checking…';
-            api.betterForecast().then(() => {
-              localStorage.setItem('wd.setupComplete', '1');
-              $('wiz-step-forecast').textContent = 'done ✓';
-              $('wiz-first').textContent = 'Your weather is ready.';
-              setTimeout(() => { closeWizard(); }, 800);
-            }).catch(() => {
-              $('wiz-step-forecast').textContent = 'needs attention';
-              $('wiz-first').textContent = 'Your location is saved, but the forecast could not load. Choose the location again to retry, or continue without setup.';
-            });
-          }
-          fillDrawer();
-          if (!placeOnly) firstReading(async () => (await api.localObs(1)).obs?.at(-1)?.[api.OBS.temp]);
-          refreshAll();
-          for (const el of ['tenday', 'alerts', 'story', 'agree-verdict', 'changes', 'verify']) {
-            const node = $(el);
-            if (node && node.textContent.includes('Needs a station')) node.innerHTML = '<div class="muted">loading…</div>';
-          }
-        };
-      });
-    } catch (e) {
-      if (version === searchVersion) $('wiz-place-list').textContent = `Search failed. ${e.message} Try again.`;
-    } finally {
-      if (version === searchVersion) $('wiz-place-list').setAttribute('aria-busy', 'false');
-    }
-  };
-  $('btn-wiz-wll').onclick = () => findWll($('wiz-wll-host'), $('wiz-target'));
-  $('btn-wiz-place').onclick = find;
-  $('wiz-place').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) find(); };
-  $('wiz-place').oninput = () => {
-    ++searchVersion;
-    $('wiz-place-list').textContent = '';
-    $('wiz-place-list').setAttribute('aria-busy', 'false');
-  };
-  const choose = (station) => {
-    placeOnly = !station;
-    $('wizard-choices').hidden = true;
-    $('wizard-setup').hidden = false;
-    $('wiz-setup-title').textContent = station ? 'Bring your weather station' : 'Where’s home?';
-    target();
-    $(station ? 'wiz-source' : 'wiz-place').focus();
-  };
-  $('btn-wiz-place-mode').onclick = () => choose(false);
-  $('btn-wiz-demo').onclick = () => choose(false);
-  $('btn-wiz-station').onclick = () => choose(true);
-  $('btn-wiz-back').onclick = () => {
-    $('wizard-setup').hidden = true;
-    $('wizard-choices').hidden = false;
-    $(placeOnly ? 'btn-wiz-place-mode' : 'btn-wiz-station').focus();
-  };
-  $('btn-wiz-host').onclick = () => { closeWizard(); markViewer(); $('pair-host').focus(); };
-  target();
-}
-
 // The console announces itself over mDNS, and the server is already listening for it — so the
 // address nobody can find on a router page is one button away. Both the wizard and the settings
 // drawer ask the same question, so they ask it through one function.
-async function findWll(input, out) {
+async function findWll(input, out, current = () => true) {
   out.textContent = 'looking…';
   try {
     const hits = await (await fetch(`${SRV}/discover/wll`, { signal: expires(6000) })).json();
+    if (!current()) return;
     if (!hits.length) {
       out.textContent = 'nothing announced itself — type the address from the WeatherLink app';
       return;
@@ -933,6 +753,7 @@ async function findWll(input, out) {
     input.value = hits[0].host;
     out.textContent = hits.length === 1 ? `found ${hits[0].name}` : `found ${hits.length}, using ${hits[0].name}`;
   } catch {
+    if (!current()) return;
     out.textContent = 'this build has no server to ask — type the address instead';
   }
 }
@@ -964,14 +785,10 @@ $('btn-ha-test').onclick = async () => {
   }
 };
 
-$('btn-wiz-find').onclick = () => wizardFind();
-$('wiz-token').onkeydown = (e) => { if (e.key === 'Enter') wizardFind(); };
-function closeWizard() {
-  $('wizard').close();
-  $('wizard').hidden = true;
-}
-$('btn-wiz-close').onclick = closeWizard;
-$('wizard').addEventListener('cancel', (event) => { event.preventDefault(); closeWizard(); });
+initSetup({
+  hydrateStation, fillDrawer, markViewer, ingestUrl, canIngest, findWll,
+  openStation: () => showSection('station'),
+});
 
 // --- what's new ---
 //
@@ -1004,17 +821,19 @@ if (location.search.includes('selftest')) {
   console.assert(!$('drawer').inert && [...document.querySelectorAll('main > :not(#drawer)')].every((node) => node.inert), 'settings: dialog stays interactive while its background is inert');
   openDrawer(false);
   const priorSettings = JSON.stringify(settings());
+  console.assert(!$('setup-connect').hidden && $('wiz-token').type === 'password', 'welcome: start on Connect with a masked token');
   $('btn-wiz-place-mode').click();
-  console.assert(!$('wizard-setup').hidden && $('wizard-choices').hidden && $('wiz-station-fields').hidden, 'welcome: location card opens only location setup');
+  console.assert(!$('setup-alternative').hidden && $('setup-connect').hidden && $('wiz-station-fields').hidden, 'welcome: show only location setup');
   $('btn-wiz-back').click();
-  console.assert(!$('wizard-choices').hidden && $('wizard-setup').hidden, 'welcome: back restores all three cards');
+  console.assert(!$('setup-connect').hidden && $('setup-alternative').hidden, 'welcome: back restores Connect');
   $('btn-wiz-station').click();
-  console.assert(!$('wiz-station-fields').hidden && !$('wiz-tempest-fields').hidden && $('wiz-location-fields').hidden, 'welcome: Tempest shows its token instead of unrelated brand fields');
+  console.assert(!$('wiz-station-fields').hidden && $('setup-connect').hidden, 'welcome: other brands do not need a Tempest token');
   $('wiz-source').value = 'wll'; $('wiz-source').dispatchEvent(new Event('change'));
-  console.assert(!$('wiz-wll').hidden && !$('wiz-location-fields').hidden && $('wiz-tempest-fields').hidden, 'welcome: Davis shows its address and location without Tempest credentials');
-  $('btn-wiz-demo').click();
-  console.assert($('wiz-wll').hidden && $('wiz-tempest-fields').hidden && !$('wiz-location-fields').hidden, 'welcome: switching to location hides station-only inputs');
-  $('wiz-source').value = ''; $('wiz-source').dispatchEvent(new Event('change'));
+  console.assert(!$('wiz-wll').hidden && !$('wiz-location-fields').hidden, 'welcome: Davis shows its address and location');
+  $('btn-wiz-back').click();
+  $('btn-wiz-place-mode').click();
+  console.assert($('wiz-wll').hidden && $('wiz-station-fields').hidden && !$('wiz-location-fields').hidden, 'welcome: switching to location hides station-only inputs');
+  $('wiz-source').selectedIndex = 0;
   $('btn-wiz-back').click();
   console.assert(JSON.stringify(settings()) === priorSettings, 'welcome: navigating setup never saves settings');
 }

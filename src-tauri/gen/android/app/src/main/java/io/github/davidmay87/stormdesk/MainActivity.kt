@@ -1,14 +1,43 @@
 package io.github.davidmay87.stormdesk
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 
 class MainActivity : TauriActivity() {
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
+
+    // Only the packaged setup screen can ask to open the fixed Tempest settings page.
+    val origins = setOf("http://tauri.localhost", "https://tauri.localhost")
+    WebViewCompat.addWebMessageListener(webView, "StormDeskSetup", origins) { _, message, _, mainFrame, reply ->
+      if (!mainFrame || message.type != WebMessageCompat.TYPE_STRING || message.data != "open") {
+        return@addWebMessageListener
+      }
+      val status = try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tempestwx.com/settings/tokens")))
+        "opened"
+      } catch (_: ActivityNotFoundException) {
+        "unavailable"
+      } catch (_: SecurityException) {
+        "unavailable"
+      }
+      reply.postMessage(status)
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     // This app is a wall clock as much as a dashboard: a screen that sleeps after a minute is

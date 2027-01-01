@@ -11,6 +11,23 @@ fn should_open_fallback(ready: &AtomicBool) -> bool { !ready.swap(true, Ordering
 #[tauri::command]
 fn frontend_ready() { FRONTEND_READY.store(true, Ordering::Relaxed); }
 
+// Keep the destination native and fixed. The webview only requests this action.
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn launch_tempest_settings(mut browser: std::process::Command) -> Result<(), String> {
+    match browser.arg("https://tempestwx.com/settings/tokens").status() {
+        Ok(status) if status.success() => Ok(()),
+        _ => Err("Could not open Tempest settings in your browser.".into()),
+    }
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[tauri::command]
+async fn open_tempest_settings() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| launch_tempest_settings(crate::browser_command()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[cfg(target_os = "linux")]
 fn validate_speech(text: &str) -> Result<(), String> {
     if text.trim().is_empty() || text.len() > 4096 || text.contains('\0') {
@@ -197,7 +214,7 @@ pub fn run() {
                 }
             }))
             .plugin(tauri_plugin_updater::Builder::new().build())
-            .invoke_handler(tauri::generate_handler![updater_check, updater_install, frontend_ready, speak_text, natural_voice_ready]);
+            .invoke_handler(tauri::generate_handler![updater_check, updater_install, frontend_ready, speak_text, natural_voice_ready, open_tempest_settings]);
     }
 
     builder = builder.plugin(tauri_plugin_notification::init());
@@ -321,6 +338,16 @@ fn is_hyprland_desktop(desktop: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn tempest_settings_opens_only_the_token_page_and_reports_failures() {
+        let mut browser = std::process::Command::new("sh");
+        browser.args(["-c", r#"test "$#" = 1 && test "$1" = https://tempestwx.com/settings/tokens"#, "browser"]);
+        assert!(launch_tempest_settings(browser).is_ok());
+        assert!(launch_tempest_settings(std::process::Command::new("false")).is_err());
+        assert!(launch_tempest_settings(std::process::Command::new("/nonexistent/stormdesk-test-browser")).is_err());
+    }
 
     #[test]
     fn tiling_desktop_names_disable_startup_maximize() {

@@ -66,7 +66,7 @@ try {
     const html = await response.text();
     assert.equal(html.includes('window.__WD_PUBLIC=true;'), path !== '/');
     assert.equal(html.includes('<base href="../">'), path === '/public/');
-    assert.match(html, /src="js\/boot\.js"/);
+    assert.match(html, /src="js\/boot\.js\?v=console-4154"/);
     assert.ok(secrets.every(secret => !html.includes(secret)), 'HTML must not include credentials');
   }
   const request = async (path, { method = 'GET', body, raw, status = 200, headers = {} } = {}) => {

@@ -942,7 +942,7 @@
 <link rel="stylesheet" href="desk-layout.css">
 <link rel="stylesheet" href="desk-customize.css">
 <link rel="stylesheet" href="home-alerts.css">
-<link rel="stylesheet" href="welcome.css?v=cards-20260926">
+<link rel="stylesheet" href="welcome.css?v=console-4154">
 <link rel="stylesheet" href="wall-display.css">
 <link rel="stylesheet" href="planner.css">
 <style>
@@ -994,60 +994,91 @@
 <dialog id="station-radar" aria-label="HookEcho radar">
   <form method="dialog"><strong>HookEcho radar</strong><button type="submit" autofocus>Back to Station</button></form>
 </dialog>
-<dialog id="wizard" aria-labelledby="wizard-title" hidden>
+<dialog id="wizard" aria-label="StormDesk setup" hidden>
   <div class="wizard-box">
-    <div class="wizard-heading">
-      <img src="stormdesk-icon-512.png?v=20270101" alt="StormDesk logo" width="86" height="86">
-      <h2 id="wizard-title" tabindex="-1">Welcome to StormDesk</h2>
-      <p class="muted">Find your town or postcode to see your weather.<br> You can connect a station later in Settings.</p>
+    <div class="setup-bar">
+      <img src="station/supercell.svg" alt="StormDesk" width="184" height="35">
+      <ol class="setup-steps" aria-label="Setup progress">
+        <li class="setup-step" id="step-connect" aria-current="step"><span>1</span>Connect</li>
+        <li class="setup-step" id="step-station"><span>2</span>Station</li>
+        <li class="setup-step" id="step-ready"><span>3</span>Ready</li>
+      </ol>
     </div>
-    <div id="wizard-choices">
-      <button class="wizard-card featured" id="btn-wiz-place-mode">
-        <span class="wizard-card-top"><span class="wizard-card-icon" aria-hidden="true">⌕</span><span class="wizard-badge">START HERE</span></span>
-        <strong>Find my weather</strong><span>Start with a town or postcode.<br> No hardware needed.</span>
-        <span class="wizard-card-action">Choose a location <span aria-hidden="true">→</span></span>
-      </button>
-      <button class="wizard-card" id="btn-wiz-station">
-        <span class="wizard-card-icon" aria-hidden="true">⌁</span><span class="wizard-card-tag">HAVE A WEATHER STATION?</span>
-        <strong>Bring my station</strong><span>Connect Tempest or another<br> supported weather station.</span>
-        <span class="wizard-card-action">Choose a station <span aria-hidden="true">→</span></span>
-      </button>
-      <button class="wizard-card" id="btn-wiz-host">
-        <span class="wizard-card-icon" aria-hidden="true">▣</span><span class="wizard-card-tag">ALREADY USING STORMDESK?</span>
-        <strong>Join my home</strong><span>Connect this screen to your<br> existing StormDesk host.</span>
-        <span class="wizard-card-action">Connect to a host <span aria-hidden="true">→</span></span>
-      </button>
-    </div>
-    <section id="wizard-setup" hidden aria-labelledby="wiz-setup-title">
-      <button class="wizard-back" id="btn-wiz-back">← All setup options</button>
-      <h3 id="wiz-setup-title">Where’s home?</h3>
+    <section class="setup-panel" id="setup-connect" aria-labelledby="wizard-title">
+      <div class="setup-banner">
+        <div class="setup-kicker"><i aria-hidden="true"></i>Station setup</div>
+        <h2 id="wizard-title" tabindex="-1">Connect your Tempest</h2>
+        <p>A token lets StormDesk find your stations.</p>
+      </div>
+      <div class="setup-panes">
+        <div class="setup-pane">
+          <h3><span>01</span>Get your token</h3>
+          <ol class="setup-how">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3l3 2 3-1 2 5-3 2v3l-4 4-4-2-4 2-4-4v-3l-3-2 2-5 3 1 3-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Sign in to <b>tempestwx.com</b> and open <b>Settings</b>.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v13h18V7H11L9 4H3zM3 10h18"/></svg><span>Select <b>Data Authorizations</b>.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 9.2a5.7 5.7 0 1 1 4.4 4.4L11 17H8v3H3v-4z"/><path d="M16.5 7.5h.3" stroke-width="3"/></svg><span>Choose <b>Create Token</b> and copy it.</span></li>
+          </ol>
+          <a id="wiz-settings" href="https://tempestwx.com/settings/tokens" target="_blank" rel="noopener noreferrer">Open Tempest settings <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 14-14M6 5h13v13"/></svg></a>
+          <p id="wiz-open-help" role="status"></p>
+        </div>
+        <form class="setup-pane" id="wiz-tempest-fields">
+          <h3><span>02</span>Connect your station</h3>
+          <label for="wiz-token">Personal use token</label>
+          <div class="setup-token">
+            <input id="wiz-token" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your token here" aria-describedby="wiz-message">
+            <button type="button" id="btn-wiz-paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4m-6-2h6v5H9zm0 9h6m-6 4h4"/></svg> Paste</button>
+            <button type="button" id="btn-wiz-reveal" aria-label="Show token" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M6 7q-2 1.6-4 5 5 8 14 6M10 6q7-2 12 6l-3 4"/></svg></button>
+            <button type="button" id="btn-wiz-clear" aria-label="Clear token" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+          </div>
+          <button type="submit" class="primary" id="btn-wiz-find">Find stations <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <div class="setup-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-8 11-8 11s-8-5-8-11V5ZM8 11l3 3 5-5"/></svg><span id="wiz-message" role="status">Keep your token private. No station ID needed.</span></div>
+        </form>
+      </div>
+      <div class="setup-links">
+        <button id="btn-wiz-station"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h20v7H2zM6 13V5m12 8V5M6 16h1m3 0h1m3 0h4"/></svg> Other stations</button>
+        <button id="btn-wiz-place-mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg> Use a location</button>
+        <button id="btn-wiz-host"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-8 10 8M5 9v11h14V9M10 20v-6h4v6"/></svg> Join my home</button>
+      </div>
+    </section>
+    <section class="setup-panel setup-small" id="setup-station" aria-labelledby="wiz-pick-title" hidden>
+      <button class="wizard-back" id="btn-wiz-change"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg> Change token</button>
+      <div class="setup-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg> Token accepted</div>
+      <h2 id="wiz-pick-title" tabindex="-1">Choose your station</h2>
+      <p>Select the station you want to see on this screen.</p>
+      <div id="wiz-list"></div>
+    </section>
+    <section class="setup-panel setup-small" id="setup-alternative" aria-labelledby="wiz-setup-title" hidden>
+      <button class="wizard-back" id="btn-wiz-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg> Back to setup</button>
+      <h2 id="wiz-setup-title">Where’s home?</h2>
       <div id="wiz-station-fields" hidden>
-        <label for="wiz-source">Weather station</label><select id="wiz-source"></select>
-        <p class="muted" id="wiz-station-intro">Choose your station brand to see its connection steps.</p>
+        <label for="wiz-source">Weather station</label>
+        <select id="wiz-source"></select>
+        <p id="wiz-target"></p>
+        <div id="wiz-wll" hidden>
+          <label for="wiz-wll-host">WeatherLink Live address</label>
+          <div class="wizard-search"><input id="wiz-wll-host" placeholder="192.168.1.50"><button id="btn-wiz-wll">Find console</button></div>
+        </div>
       </div>
       <div id="wiz-location-fields">
         <label for="wiz-place">Your town or postcode</label>
-        <div class="wizard-search"><input id="wiz-place" placeholder="e.g. Fort Worth or 76102" autocomplete="off"><button class="primary" id="btn-wiz-place">Find weather →</button></div>
+        <div class="wizard-search"><input id="wiz-place" placeholder="e.g. Fort Worth or 76102" autocomplete="off"><button class="primary" id="btn-wiz-place">Find weather <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
         <div id="wiz-place-list" aria-live="polite"></div>
       </div>
-      <div id="wiz-wll" hidden><label for="wiz-wll-host">WeatherLink Live address</label><div class="wizard-search"><input id="wiz-wll-host" placeholder="192.168.1.50"><button id="btn-wiz-wll">Find console</button></div></div>
-      <p id="wiz-target" class="muted"></p>
-      <div id="wiz-tempest-fields" hidden>
-        <label for="wiz-token">Tempest personal use token</label>
-        <p class="muted">Create a token at tempestwx.com → Settings → Data Authorizations.</p>
-        <div class="wizard-search"><input id="wiz-token" type="password" placeholder="Paste your token" autocomplete="off"><button class="primary" id="btn-wiz-find">Find stations →</button></div>
-        <div id="wiz-list" aria-live="polite"></div>
-        <p class="muted">No token? The desktop app can read a Tempest hub on the same network.</p>
-        <button id="btn-wiz-demo">Use a location first →</button>
-      </div>
-      <div id="wizard-progress" class="kv-rows" aria-label="Setup progress" aria-live="polite" hidden>
-        <div><span>Location / station</span><span id="wiz-step-source">current</span></div>
-        <div><span>Station reading</span><span id="wiz-step-reading">waiting</span></div>
-        <div><span>Local forecast</span><span id="wiz-step-forecast">waiting</span></div>
-      </div>
-      <p id="wiz-first" class="muted" role="status"></p>
     </section>
-    <button class="wizard-dismiss" id="btn-wiz-close">Explore without setup →</button>
+    <section class="setup-panel setup-small" id="setup-ready" aria-labelledby="wiz-ready-title" hidden>
+      <div class="setup-kicker" id="wiz-connected"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg> Station connected</div>
+      <h2 id="wiz-ready-title" tabindex="-1">Checking your weather</h2>
+      <div id="wizard-progress" aria-live="polite">
+        <div>Location or station <strong id="wiz-step-source"></strong></div>
+        <div>Station reading <strong id="wiz-step-reading"></strong></div>
+        <div>Local forecast <strong id="wiz-step-forecast"></strong></div>
+      </div>
+      <p id="wiz-first" role="status"></p>
+      <button class="primary" id="btn-wiz-open">Open Station view <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button class="wizard-back" id="btn-wiz-retry" hidden>Retry weather check</button>
+      <button class="wizard-back" id="btn-wiz-choose" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg> Choose another station</button>
+    </section>
+    <button class="wizard-dismiss" id="btn-wiz-close">Explore without setup <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
   </div>
 </dialog>
 
@@ -1807,6 +1838,6 @@
   </aside>
 </main>
 
-<script type="module" src="js/boot.js"></script>
+<script type="module" src="js/boot.js?v=console-4154"></script>
 </body>
 </html>

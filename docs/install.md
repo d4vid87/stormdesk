@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
-For a forecast, [open StormDesk](https://app.mystormdesk.com/) and choose **Find my weather**. To collect station readings around the clock, install StormDesk on one computer that stays on. Other screens can open that host’s address.
+For a forecast, [open StormDesk](https://app.mystormdesk.com/) and choose **Use a location**. To collect station readings around the clock, install StormDesk on one computer that stays on. Other screens can open that host’s address.
 
 ## Choose a download
 
@@ -98,7 +98,7 @@ For a machine without a monitor, use the [Linux service](hosting.md#run-without-
 
 ## First run
 
-1. Choose **Find my weather** and select your town, or choose **Bring my station** and [connect your model](provider-setup.md).
+1. On **Connect your Tempest**, [find and enter your token](provider-setup.md#tempest). For another brand, choose **Other stations** and [connect your model](provider-setup.md). For a forecast alone, choose **Use a location** and select your town.
 2. Check the place, source and time. With a station connected, watch for the timestamp to advance when it sends a new reading.
 3. For a second screen, open the host’s tablet address and check that the station matches. [Set up a wall display](screens.md#one-station-several-screens)
 

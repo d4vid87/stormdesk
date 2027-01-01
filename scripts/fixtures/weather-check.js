@@ -1,4 +1,4 @@
-import '../js/boot.js';
+import '../js/boot.js?v=console-4154';
 import { notifHistory, saveSettings, settings, sharedSettings } from '../js/app.js';
 import { forecast, refreshAlerts } from '../js/desk.js';
 import { refreshBoards } from '../js/boards.js';

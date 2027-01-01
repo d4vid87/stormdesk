@@ -1,4 +1,4 @@
-import '../js/boot.js';
+import '../js/boot.js?v=console-4154';
 import { settings, saveSettings } from '../js/app.js';
 const $=id=>document.getElementById(id);
 const check=(yes,label)=>{if(!yes)throw Error(label);};
