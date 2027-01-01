@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="62" viewBox="0 0 164 62" role="img">
+  <title>Download StormDesk for Linux (AppImage · x64)</title>
+  <defs>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#20262b"/>
+      <stop offset="1" stop-color="#0e1216"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="2" width="162" height="58" rx="10" stroke="#434e54" fill="url(#face)"/>
+  <!-- Platform glyph from Phosphor Icons, MIT. See Phosphor-LICENSE.txt. -->
+  <path transform="translate(10 15) scale(.125)" fill="#dcff55" d="M229,214.25A8,8,0,0,1,217.76,213C216.39,211.27,184,169.86,184,88A56,56,0,0,0,72,88c0,81.86-32.37,123.27-33.75,125a8,8,0,0,1-12.51-10c.15-.2,7.69-9.9,15.13-28.74C47.77,156.8,56,127.64,56,88a72,72,0,0,1,144,0c0,39.64,8.23,68.8,15.13,86.28,7.48,18.94,15.06,28.64,15.14,28.74A8,8,0,0,1,229,214.25ZM100,88a12,12,0,1,0,12,12A12,12,0,0,0,100,88Zm68,12a12,12,0,1,0-12,12A12,12,0,0,0,168,100ZM99.58,128.84a8,8,0,0,0-7.15,14.31l32,16a7.94,7.94,0,0,0,7.15,0l32-16a8,8,0,0,0-7.16-14.31L128,143.05ZM128,176a54.07,54.07,0,0,0-47,28.11,8,8,0,1,0,14,7.78,37.35,37.35,0,0,1,66,0,8,8,0,0,0,14-7.78A54.07,54.07,0,0,0,128,176Z"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="48" y="28" font-size="16" font-weight="bold" fill="#fff">Linux</text>
+    <text x="48" y="44" font-size="11.5" fill="#ced5db">AppImage · x64</text>
+  </g>
+  <path d="M144 22v12m-5-5 5 5 5-5m-12 6v4h14v-4" fill="none" stroke="#dcff55" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -41,6 +41,35 @@ for (const url of [
 }
 
 const product = config.productName;
+// The public downloads can lag the version being prepared in the source tree.
+const releases = 'https://github.com/d4vid87/stormdesk/releases';
+const tagPrefix = releases + '/tag/';
+const tag = downloads.links.find(url => url.startsWith(tagPrefix))?.slice(tagPrefix.length);
+expect(/^v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(tag), install, 'a versioned release tag');
+const base = `${releases}/download/${tag}/`;
+const desktop = `${product}_${tag.slice(1)}`;
+const buttons = {
+  windows: desktop + '_x64-setup.exe',
+  macos: desktop + '_universal.dmg',
+  linux: desktop + '_amd64.AppImage',
+  android: `${product}_${tag}.apk`,
+};
+for (const file of [
+  ...Object.values(buttons), desktop + '_x64_en-US.msi', desktop + '_amd64.deb', desktop + '_arm64.deb',
+  `${product}_${tag}_browser_amd64.tar.gz`, `${product}_${tag}_browser_arm64.tar.gz`, 'SHA256SUMS.txt',
+]) {
+  expect(downloads.links.includes(base + file), install, base + file);
+}
+const buttonPattern = /<a\s+href="([^"]+)">\s*<img\s+src="docs\/downloads\/(\w+)\.svg"[^>]*>\s*<\/a>/g;
+const readme = read('README.md');
+expect(readme.includes(`href="${tagPrefix}${tag}">${tag}</a>`), 'README.md', tag);
+const links = [...readme.matchAll(buttonPattern)];
+for (const [platform, file] of Object.entries(buttons)) {
+  checkFile(resolve(root, 'docs/downloads', platform + '.svg'), 'README.md');
+  const matches = links.filter(([, , icon]) => icon === platform);
+  expect(matches.length === 1 && matches[0][1] === base + file, 'README.md', platform + ' button for ' + file);
+}
+
 for (const [target, suffix] of [
   ['nsis', '_x64-setup.exe'],
   ['msi', '.msi'],

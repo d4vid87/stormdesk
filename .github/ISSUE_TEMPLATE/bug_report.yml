@@ -1,55 +1,66 @@
-name: Report a problem
-description: Tell us where StormDesk behaved differently than you expected.
+name: Report a bug
+description: Show us what went wrong on a screen, station or host.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        This report is public. Leave out passwords, tokens, station IDs, addresses and precise locations. Keep raw reports, backups and settings files private. For a possible vulnerability, follow the [security policy](https://github.com/d4vid87/stormdesk/blob/main/SECURITY.md).
+        [Try the troubleshooting steps](https://github.com/d4vid87/stormdesk/blob/main/SUPPORT.md) or [check existing reports](https://github.com/d4vid87/stormdesk/issues).
+
+        **This issue will be public.** Omit exact locations, private addresses, station IDs, tokens and passwords. Keep full logs, support reports, backups and settings files private. For a possible vulnerability, [request a private channel](https://github.com/d4vid87/stormdesk/blob/main/SECURITY.md).
   - type: dropdown
     id: screen
     attributes:
-      label: Where did you see the problem?
+      label: Where did you see it?
       options:
-        - Hosted web dashboard
+        - Web app at app.mystormdesk.com
         - StormDesk Lite
-        - Browser connected to a local host
+        - Browser viewing a home host
         - Windows desktop
         - macOS desktop
         - Linux desktop or Raspberry Pi
         - Android or Fire tablet
         - Docker, NAS or headless host
+        - Website at mystormdesk.com
         - Another setup
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: Version and device
-      description: Include the operating system, browser or package and host version if known.
-      placeholder: Android tablet, Chrome, viewing a Linux host
+      label: Which device and version?
+      description: Include the browser or package and the host version if you know it.
+      placeholder: Android tablet running Chrome, connected to StormDesk 4.15.1 on Linux
     validations:
       required: true
   - type: input
     id: source
     attributes:
-      label: Weather source
-      description: A brand and model or “forecast only” is enough.
+      label: Where does the weather come from?
+      description: A provider, station model or “forecast only” is enough.
+      placeholder: Tempest hub on the home network
   - type: textarea
     id: reproduce
     attributes:
       label: How can we reproduce it?
-      description: Start with the screen you opened and list what you selected.
+      description: List the fewest steps that trigger the problem.
       placeholder: |
-        1. Open All tools and select History.
-        2. Choose the seven-day range.
-        3. Tap a point on the wind graph.
+        1. Open Station view and choose Console.
+        2. Select the arrow beside Wind and choose 7d.
+        3. Tap two different points on the graph.
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: What happened, and what did you expect instead?
-      description: If timing matters, include the time zone and whether a retry helped. A written description is enough.
+      label: What happened, and what did you expect?
+      description: If timing matters, give the time zone and how long you waited.
+      placeholder: The time stayed on the first reading. I expected it to follow the second tap.
     validations:
       required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: What else did you try?
+      description: A different screen, time range or retry can help narrow this down.
+      placeholder: The 24h graph works. Reloading the page did not change the 7d graph.

@@ -1,44 +1,74 @@
-# Follow a day from forecast to rainfall
+# Find a dry window and check the result
 
-[Field guide](README.md) · [StormDesk](../README.md)
+[Documentation](README.md) · [Downloads](install.md) · [Get help](../SUPPORT.md)
 
-Suppose you have a free afternoon on Thursday and an outdoor job that needs two dry hours. Here's how to read the forecast, compare alternatives and check the result. The dates and measurements in this walkthrough come from a simulated Fort Worth station.
+Suppose you need two dry hours to paint a fence. Thursday has a 70% chance of rain. Is there time to paint before lunch? Walk through the decision using the simulated Fort Worth forecast below. You can follow the same steps for [your town](quickstart.md#use-your-location). The final check uses a station that records rainfall.
 
 ## Choose an hour
 
-From **Station view**, open **All tools → Weather**. To switch from Classic, select **Customize desk → Forecast layout → Planner**. A custom header or panel arrangement takes precedence. Only use **Restore default layout** if you are willing to reset that arrangement.
+Open **All tools → Weather** from Station view. Look for the daily forecast with a temperature bar beside each date. If you see Classic, open **Customize desk → Forecast layout → Planner**. Custom header or panel arrangements take priority. **Restore default layout** resets that arrangement, so use it only if you want to give up the custom order.
 
-![Planner for December 24 with chances of rain rising from 38% at 6 AM to 68% at noon and 69% at 3 PM](images/planner.webp)
+![Planner with Thursday selected, a range of 49 to 67°F and rain chances by hour](images/planner.webp)
 
-1. Find Thursday in the ten-day list. Its yellow bar spans **49–67°F**. All ten bars share one scale, so you can see at a glance which mornings will be coldest.
-2. Select the row. Check the date above the hours. The **70%** beside the storm icon applies to the day. It can't tell you whether the afternoon will be dry.
-3. Read down the hours. In this example the chance is **68% at noon** and **69% at 3 PM**. Choose **All hours** to check the gap and look at gusts as well as steady wind.
-4. Compare Friday before making the call. To check whether the forecast has shifted since your last visit, open **Changes & normals**. A first visit may have no saved forecast to compare.
+*Select a date on the left to change the hours on the right. On a narrow screen, look below the daily list. The example uses Central Standard Time.*
+
+1. **Compare days.** All the temperature bars share a scale. Thursday ranges from 49 to 67°F. Wednesday has a warmer low of 56°F and shows 0% rain for the day, making it worth checking first.
+2. **Select Thursday, December 24.** Confirm the date above the hours. The 70% figure covers the day as a whole. Use the hourly rows to judge a particular time.
+3. **Check the gaps.** The first view jumps from 9 AM to noon. Select **All hours** to reveal 10 and 11 AM. When the provider supplies eight hours or fewer, Planner already shows every available hour.
+4. **Open an hour** to inspect humidity, wind and gusts. For a project that needs time to dry, check the hours after you expect to finish, too.
+
+| Thursday | Rain chance | Wind | Gusts |
+| --- | ---: | ---: | ---: |
+| 6 AM | 38% | 7 mph | 18 mph |
+| 9 AM | 56% | 10 mph | 12 mph |
+| Noon | 68% | 8 mph | 15 mph |
+| 3 PM | 69% | 6 mph | 18 mph |
+
+**The decision.** The chance of rain climbs through the morning. Check Wednesday’s hourly rows before committing to Thursday. If you have to wait until later in the week, select Friday and repeat the check. Friday’s daily 60% still leaves the timing open.
+
+If a date has no hourly rows, try a nearer date or return after the forecast updates. Open **Changes & normals** to see how the outlook has shifted. A first visit may have no earlier forecast for comparison.
 
 ## When the models disagree
 
-Open **Station view → Layout → Model lab**. Compare the time window and units first. In the example, the next 24 hours have highs ranging from 72°F to 77°F. A dash means that value is missing. It says nothing about the likelihood of rain.
+Choose the comparison that matches your question.
 
-![Model lab in Sonar with six forecast sources and their high, low and peak rain columns](images/models.webp)
+**What might happen over the next 24 hours?** In **Station view → Layout → Model lab**, compare the low and high columns. Select a source above **Hourly forecast** to see when it expects temperatures to change. Check for a stale label. An asterisk beside a model means it supplied fewer than 24 hourly temperatures.
 
-Planner’s **Compare models** shows more detail about the daily forecast. With a home Tempest station and **Automatic** selected, StormDesk can adjust future daily highs and lows using your observations. A model that repeatedly runs too warm for tomorrow’s high can get a downward correction. Its overnight low gets a separate correction.
+[![Model lab with GFS predicting a high of 72°F, HRRR predicting 77°F and Tempest showing a peak rain chance of 25%](images/models.webp)](https://mystormdesk.com/sample/?layout=models&theme=sonar)
 
-At least three models need 25 matched days each in the last 30. Until then, expect the Tempest range. The hourly values still come from Tempest, so the warmest hour may differ from the daily high. [How the calculation works](technical-reference.md#station-adjusted-blend)
+*The Fort Worth sample spans 5°F from the lowest to highest prediction. Only Tempest supplies a peak rain probability here. Dashes mean the value is missing. [Try Model lab with another sample](https://mystormdesk.com/sample/?layout=models&theme=sonar).*
+
+**What is the forecast for a particular date?** In **All tools → Weather**, select that date in Planner and open **Compare models**. This comparison covers midnight to midnight at the selected place. The time window usually differs from Model lab’s rolling 24 hours.
+
+<details>
+<summary>Why can a daily high be warmer than every hourly forecast?</summary>
+
+With a home Tempest station and the **Automatic** provider, StormDesk can adjust future daily highs and lows separately. For example, a model that repeatedly predicts tomorrow’s high too warm gets a downward correction. The hourly temperatures still come from Tempest.
+
+For each forecast lead, at least three models need 25 matched days each in the past 30 days. Dates with less coverage keep the Tempest range. Today also keeps its original range. Look for **Station-adjusted** beneath the hours to see whether that date qualified.
+
+[How the station adjustment works](technical-reference.md#station-adjusted-blend)
+
+</details>
 
 ## As the weather arrives
 
-Select **Radar** in Station view to open HookEcho. In **All tools**, the **Radar** tab offers playback. Check the frame time and location before interpreting movement. Use the alert indicator to read the issuing agency’s bulletin and check the affected area.
+Open **Radar** in Station view to launch HookEcho, or choose the **Radar** tab under **All tools** for the embedded view. Find your location and check the scan time before starting playback. On a screen showing a still image, [check the radar settings](technical-reference.md#read-radar-and-warnings-together).
+
+A rain probability and a radar scan answer different questions. Use the hourly forecast to pick a time, radar to follow nearby rain and the [alert indicator](screens.md#check-alerts-and-sound) to read any official bulletin for your area.
 
 ## After the rain
 
-On a connected station, the arrow beside **Rain today** in Console opens the rain graph. Compare **24h** and **7d**. Tap the graph to inspect a reading. For the weekly summary, open **All tools → History**. For a longer record, open **Almanac · all time** there.
+In **Console**, choose the arrow beside **Rain today**. Select **24h** or **7d** and tap the graph to inspect a reading. For a closer look at your own measurements, return to the home station and open **All tools → History**.
 
-![History reports 0.84 inches over seven days alongside temperature, wind and pressure charts](images/history.webp)
+![History showing a high of 78°F and 0.84 inches of rain in the seven days ending December 21](images/history.webp)
 
-This week ends December 21, before the Thursday forecast. Its total is **0.84 in**. To check the forecast, wait for Thursday’s readings and inspect that date. Before using a total in a report, check for gaps. A station that lost power for an hour may have missed the heaviest shower.
+*This sample ends on Monday, December 21. Its 0.84 inches fell before the Thursday in Planner. Check the chart dates before drawing a conclusion.*
 
-- **New Tempest host** — leave the computer running. **History → Almanac · all time** shows progress as the host works backward from recent readings.
-- **Unexpected gap** — compare the station’s reporting times with the host’s. [Check the connection and repair history](provider-setup.md#archive-repair).
-- **Questionable reading** — use [Archive review, notes & reports](technical-reference.md#archive-review-and-sensor-history) to document maintenance or exclude a suspect interval.
+1. Set **Measurement → Rain** and **Range → Last 7 days**. Find the date you planned around. Expand the keyboard help below the chart for a table of readings.
+2. For a comparison, choose **Compare with → Previous period**. A dashed purple line shows the earlier period when readings are available. Choose **No comparison** to return to one period.
+3. Check the station’s coverage before recording a total. If it lost power during a shower, the rain gauge may have missed part of the event.
 
-[Back up the archive](hosting.md#back-up-each-station) · [Use rain readings in Home Assistant](homeassistant.md)
+**Missing a day?** On a new Tempest host, leave the host running and check **History → Almanac · all time**. The host starts with recent observations and works backward. For an unexpected gap, [check the upload and repair history](provider-setup.md#archive-repair). For a suspect reading, use [Archive review, notes & reports](technical-reference.md#archive-review-and-sensor-history) to record maintenance or review an exclusion.
+
+[Back up your archive](hosting.md#back-up-each-station) · [Use rain readings in Home Assistant](homeassistant.md)

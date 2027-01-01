@@ -1,6 +1,6 @@
-[Field guide](README.md) · [StormDesk](../README.md)
-
 # Keep a desktop or wall screen responsive
+
+[Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
 First check whether the dashboard can get weather. Then check whether the device can draw it. A working forecast in a browser on the same host is a useful way to separate those two problems.
 

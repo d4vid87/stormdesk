@@ -1,6 +1,6 @@
-[Field guide](README.md) · [StormDesk](../README.md)
-
 # Connect StormDesk to Home Assistant
+
+[Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
 A computer running [StormDesk](hosting.md) can feed station readings to Home Assistant while every display sleeps. Choose the connection that suits your station.
 

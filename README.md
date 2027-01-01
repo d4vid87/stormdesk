@@ -1,44 +1,75 @@
 [![StormDesk — a shelf cloud sweeping across the plains in black and white](docs/images/stormdesk.jpg)](https://app.mystormdesk.com/)
 
-<p align="center"><a href="https://app.mystormdesk.com/"><strong>Open StormDesk</strong></a> &nbsp;·&nbsp; <a href="https://github.com/d4vid87/stormdesk/releases/latest"><strong>Download</strong></a> &nbsp;·&nbsp; <a href="docs/README.md"><strong>Field guide</strong></a></p>
+<p align="center">
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_x64-setup.exe"><img src="docs/downloads/windows.svg" width="154" alt="Download StormDesk for Windows x64 (EXE)"></a>
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_universal.dmg"><img src="docs/downloads/macos.svg" width="154" alt="Download StormDesk for Intel or Apple silicon (DMG)"></a>
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_4.15.1_amd64.AppImage"><img src="docs/downloads/linux.svg" width="154" alt="Download StormDesk for Linux x64 (AppImage)"></a>
+  <a href="https://github.com/d4vid87/stormdesk/releases/download/v4.15.1/StormDesk_v4.15.1.apk"><img src="docs/downloads/android.svg" width="154" alt="Download StormDesk for Android (APK)"></a>
+</p>
 
-# Weather at your place
+<p align="center">
+  <a href="https://github.com/d4vid87/stormdesk/releases/tag/v4.15.1">v4.15.1</a> ·
+  <a href="docs/install.md#choose-a-download">All downloads</a> ·
+  <a href="docs/hosting.md#docker-on-linux">Docker</a> ·
+  <a href="docs/install.md#check-your-download">Verify files</a>
+</p>
 
-StormDesk is a free, open-source weather dashboard. Check the wind in your backyard, pick a dry hour for a ride, or see how much rain fell overnight. Start with a town or postcode. Add a personal weather station whenever you like.
+<p align="center">
+  <strong><a href="https://app.mystormdesk.com/">Open StormDesk</a> · <a href="https://mystormdesk.com/sample/?layout=console&amp;theme=phosphor">Try demo</a> · <a href="docs/README.md">Docs</a></strong>
+</p>
 
-[![Console in the Phosphor theme, with a wind compass and an hourly temperature curve that falls from 74°F to 55°F](docs/images/console.webp)](docs/screens.md)
+# StormDesk
 
-*Station view · Console · Phosphor. All dashboard images in this guide use demo readings.*
+StormDesk is a free, open-source weather dashboard for your town or personal weather station. Compare hourly forecasts, follow storms on radar and keep a local record of what fell in your backyard.
 
-## Start here
+[![Try Console in Phosphor. The sample station in Greenville shows 78°F with a southeast wind of 14 mph and gusts of 24 mph.](docs/images/console-phosphor.webp)](https://mystormdesk.com/sample/?layout=console&theme=phosphor)
 
-| What do you have? | Where to begin |
-| --- | --- |
-| A browser and a place in mind | Open the [web app](https://app.mystormdesk.com/), choose **Find my weather** and select your town. No StormDesk account needed. |
-| A weather station | Choose **Bring my station**. [Find your model](docs/provider-setup.md) to see whether it connects through a provider or sends readings to a local host. |
-| A computer to leave running | [Set up a host](docs/hosting.md) to collect readings, keep a local archive and serve the dashboard to other screens. |
-| A second screen | Open the host’s address directly. Reserve **Join my home** for trusted editors. [Set up a wall display or phone](docs/screens.md#one-station-several-screens). |
+**Start with a town.** [Open StormDesk](https://app.mystormdesk.com/), choose **Find my weather** and enter a town or postcode. You can read the forecast without a sensor or a StormDesk account.
 
-## Pick a time to go out
+**Start with a station.** Choose **Bring my station** and [find your device](docs/provider-setup.md). Watch the observation time advance as the next reading comes in.
 
-In **Station view**, check when the last reading arrived. With a station connected, select **Wind** or **Rain today** in Console to see what changed. For radar, choose **Radar** to open [HookEcho](https://app.hookecho.io/?dock=focus).
+**Need a different package?** [Find MSI, Debian, Raspberry Pi and server downloads](docs/install.md#choose-a-download) with step-by-step installation instructions.
 
-For a longer look, open **All tools → Weather**. In Planner, select a day to see the hours behind the forecast. Thursday’s forecast shows a 70% chance of rain for the day and just 9% at midnight. Select **All hours** before you settle on a time.
+## One station, three screens
 
-[![Thursday selected in Planner, with ten daily temperature ranges at left and hourly chances of rain at right](docs/images/planner.webp)](docs/forecast.md)
+Keep wind on a phone, comfort on a desk and rain on a kitchen tablet. Each browser remembers its own layout and theme. **Select a screen to try it** with the same fictional afternoon in Greenville, Texas.
 
-[Read the forecast](docs/forecast.md) · [Compare weather models](docs/forecast.md#when-the-models-disagree) · [Check what actually happened](docs/forecast.md#after-the-rain)
+<p align="center">
+  <a href="https://mystormdesk.com/sample/?layout=wind&amp;theme=sonar"><img src="docs/images/wind-sonar.webp" width="32%" alt="Try Wind in Sonar. The compass shows a southeast wind gusting to 24 mph."></a>
+  <a href="https://mystormdesk.com/sample/?layout=comfort&amp;theme=bauhaus"><img src="docs/images/comfort-bauhaus.webp" width="32%" alt="Try Comfort in Bauhaus. It feels like 81°F with 72% humidity."></a>
+  <a href="https://mystormdesk.com/sample/?layout=rain&amp;theme=blueprint"><img src="docs/images/rain-blueprint.webp" width="32%" alt="Try Rain in Blueprint. The gauge recorded 0.18 inches today and the forecast peaks at 80% at 8 PM."></a>
+</p>
 
-## Install StormDesk
+[Try 15 layouts and 15 themes](docs/layouts.md) · [Set up a wall display](docs/screens.md#across-the-room) · [Open Lite for older devices](https://app.mystormdesk.com/lite/)
 
-[Choose a download](docs/install.md) for Windows, macOS, Linux, Raspberry Pi or Android. For a server, see [Docker and NAS setup](docs/hosting.md#docker-on-linux). On a small or older browser, try [StormDesk Lite](https://app.mystormdesk.com/lite/).
+## Will the rain reach you?
+
+The gauge above shows **0.18 inches since midnight**. The **80% at 8 PM** is a forecast. Open [Planner](docs/forecast.md#choose-an-hour) to find a dry stretch, then [compare forecast models](docs/forecast.md#when-the-models-disagree) to see how closely they agree on timing.
+
+Choose **Radar** in Station view to open HookEcho. To see how a storm moved through Dallas, select the map below. It opens a **historical replay** from October 20, 2019.
+
+[![Replay the Dallas storm in HookEcho. The KFWS radar scan at 9:28 PM CDT shows a band of storms and warning polygons across the metro area.](https://raw.githubusercontent.com/d4vid87/hookecho/0d0867e7116192ee5c325881a21843c9afc603ee/docs/tour/open-sky.webp)](https://app.hookecho.io/?dock=focus#goto=KFWS,-96.84,32.94,9.33,2019-10-21T02:26:00Z)
+
+[Walk through the Dallas replay](https://github.com/d4vid87/hookecho/blob/main/docs/tour/README.md) · [Set up radar and warnings](docs/technical-reference.md#read-radar-and-warnings-together) · [Test alerts](docs/screens.md#check-alerts-and-sound)
 
 <a id="other-weather-stations"></a>
 
 ## Connect your equipment
 
-Find setup steps for [Tempest, Ecowitt, Wittboy, Ambient Weather, Davis, AcuRite and La Crosse](docs/provider-setup.md). You can also [send observations from WeeWX](docs/weewx.md) or [use readings in Home Assistant](docs/homeassistant.md).
+| What you have | How to get readings into StormDesk |
+| --- | --- |
+| [WeatherFlow Tempest](docs/provider-setup.md#tempest) | Find your station with a personal token or listen for local broadcasts on a desktop. |
+| [Ecowitt, Wittboy or Ambient Weather](docs/provider-setup.md#consoles-that-send-readings) | Point a compatible console at a StormDesk computer on your network. |
+| [Davis, La Crosse or Ambient cloud](docs/provider-setup.md#stations-the-host-polls) | Set up the local address or provider account for your model. |
+| [AcuRite and other radio sensors](docs/provider-setup.md#radio-example) | Forward readings from a compatible transmitter with rtl_433. |
+| [WeeWX](docs/weewx.md) | Send observations to StormDesk and bring over earlier records. |
 
-## Work on StormDesk
+### Keep a local archive
 
-[Run a local preview](CONTRIBUTING.md) · [Technical reference](docs/technical-reference.md) · [Report a problem](SUPPORT.md) · [Security](SECURITY.md) · [Release notes](CHANGELOG.md) · [MIT license](LICENSE)
+Leave **one** [desktop, Raspberry Pi or NAS](docs/hosting.md) running. It collects observations while your other screens sleep. Open the host’s address on a second device to [share the same history](docs/screens.md#one-station-several-screens). You can also [publish readings to Home Assistant over MQTT](docs/homeassistant.md) or [back up your station](docs/hosting.md#back-up-each-station).
+
+## Project links
+
+[Quick start](docs/quickstart.md) · [All documentation](docs/README.md) · [Troubleshooting](SUPPORT.md) · [Releases](https://github.com/d4vid87/stormdesk/releases/latest) · [Changelog](CHANGELOG.md)
+
+[Contribute](CONTRIBUTING.md) · [Technical reference](docs/technical-reference.md) · [Report a security issue](SECURITY.md) · [MIT license](LICENSE)

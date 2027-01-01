@@ -1,33 +1,43 @@
-# StormDesk field guide
+# StormDesk documentation
 
-[Open the dashboard](https://app.mystormdesk.com/) · [Download StormDesk](install.md) · [Project home](../README.md)
+[Open StormDesk](https://app.mystormdesk.com/) · [Downloads](install.md) · [Troubleshooting](../SUPPORT.md) · [Project home](../README.md)
 
-**First visit?** Pick **Find my weather**, enter a town or postcode and select a result. Check the place name before reading the forecast. If you already run StormDesk at home, open that host’s address on the new screen to see its station and archive.
+**First visit?** [Try a sample station](quickstart.md#try-the-sample) to see the difference between calm wind and a missing sensor. Or go straight to [your town](quickstart.md#use-your-location) or [your weather station](quickstart.md#connect-a-station).
+
+[![Try Wall in Broadcast. A simulated weather display with a large clock, temperature, wind and rain above an hourly forecast.](images/wall.webp)](https://mystormdesk.com/sample/?layout=wall&theme=broadcast)
+
+*Wall with the Broadcast theme. [Try all 15 layouts](layouts.md) using sample data.*
 
 ## Choose a setup
 
-| I want to… | Start with | How to tell it worked |
-| --- | --- | --- |
-| Check the weather without hardware | [Browser or Lite](screens.md#start-with-a-place) | Your town appears beside the forecast. |
-| Use a backyard sensor | [Station connections](provider-setup.md) | The latest observation time advances with the next report. |
-| Keep collecting while my phone sleeps | [A desktop or server host](hosting.md) | History gains readings after you close the phone’s browser. |
-| Put a display in the kitchen | [Wall and Pocket](screens.md#one-station-several-screens) | A layout change on the tablet leaves the desktop alone. |
-| Plan around wind and rain | [A day in Planner](forecast.md) | The selected day and the hourly detail show the same date. |
+| Start here | Then |
+| --- | --- |
+| [Browser, phone or Lite](install.md#open-in-a-browser) | [Set your place and units](quickstart.md#use-your-location) |
+| [Windows](install.md#windows), [macOS](install.md#macos) or [Linux](install.md#linux-appimage) | [Connect a station and check its first reading](provider-setup.md) |
+| [Android or Fire tablet](install.md#android-and-fire-tablets) | [Set up a wall display](screens.md#across-the-room) |
+| [Raspberry Pi](install.md#debian-ubuntu-and-raspberry-pi-os) or [Linux server](install.md#run-without-a-desktop-window) | [Run a collector without a desktop window](hosting.md#run-without-a-desktop) |
+| [Docker](hosting.md#docker-on-linux) or [Synology NAS](hosting.md#synology-with-portainer-or-dockhand) | [Open the owner screen](hosting.md#open-the-owner-screen) and [check the host](hosting.md#check-the-installation) |
 
-[![Wall in the Broadcast theme, with large temperature, clock, wind and rain readings above the hourly outlook](images/wall.webp)](screens.md#one-station-several-screens)
+## Read the weather
 
-*Station view on a wide display. The readings in these walkthroughs are simulated.*
+- **Plan an afternoon.** [Find two dry hours](forecast.md#choose-an-hour), [compare models](forecast.md#when-the-models-disagree) and [check the rain gauge afterward](forecast.md#after-the-rain).
+- **Follow a storm.** [Choose a radar site](technical-reference.md#read-radar-and-warnings-together), [configure warnings](provider-setup.md#forecasts-and-warnings) and [test sound and alerts](screens.md#check-alerts-and-sound).
+- **Look back.** [Review sensor history](technical-reference.md#archive-review-and-sensor-history), [repair a gap](provider-setup.md#archive-repair) and [back up the archive](hosting.md#back-up-each-station).
 
 ## Connect another system
 
-- **Receiving observations** — [WeeWX uploads](weewx.md) and [station protocols](provider-setup.md).
-- **Using observations elsewhere** — [Home Assistant, MQTT and automation examples](homeassistant.md).
-- **Sharing at home** — [Owner, editor and viewer access](technical-reference.md#sharing-a-read-only-dashboard) and [backup and recovery](hosting.md#back-up-each-station).
+| System | Guide |
+| --- | --- |
+| Weather station or radio sensor | [Tempest](provider-setup.md#tempest) · [Console uploads](provider-setup.md#consoles-that-send-readings) · [Local and cloud polling](provider-setup.md#stations-the-host-polls) · [rtl_433](provider-setup.md#radio-example) |
+| WeeWX | [Forward new observations](weewx.md) · [Import past readings](weewx.md#bring-over-past-readings) |
+| Home Assistant | [Publish over MQTT](homeassistant.md) · [Automation blueprints](homeassistant.md#blueprints) · [JSON API](homeassistant.md#the-json-api) |
+| Extra sensors and feeds | [PurpleAir](provider-setup.md#local-purpleair) · [River, pollen and camera](provider-setup.md#river-pollen-and-camera) |
+| Another display or station | [Share a dashboard](screens.md#one-station-several-screens) · [Manage several stations](hosting.md#manage-more-than-one-station) |
 
 ## Find a fix
 
-For a blank screen or stale readings, follow [the diagnostic steps](../SUPPORT.md). For slow drawing on Linux or a busy wall display, see [desktop performance](desktop-performance.md). For sensitive reports, read [the security policy](../SECURITY.md) before posting.
+[Blank window](desktop-performance.md#recover-a-blank-window) · [Old readings](../SUPPORT.md#the-weather-looks-old) · [Missing history](../SUPPORT.md#history-is-missing) · [Updates and recovery](install.md#updates-and-recovery) · [Get help](../SUPPORT.md)
 
 ## Look under the hood
 
-[Technical reference](technical-reference.md) · [Web deployment](web-deployment.md) · [Contributing](../CONTRIBUTING.md) · [Reproduce the screenshots](../scripts/README.md) · [Release history](../CHANGELOG.md)
+[Contribute](../CONTRIBUTING.md) · [Technical reference](technical-reference.md) · [Web deployment](web-deployment.md) · [Reproduce screenshots](../scripts/README.md) · [Security](../SECURITY.md) · [Release history](../CHANGELOG.md)

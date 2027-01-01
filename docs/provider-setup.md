@@ -1,21 +1,32 @@
-[Field guide](README.md) · [StormDesk](../README.md)
-
 # Choose where your weather comes from
 
-Start with **Find my weather** if all you need is a forecast. Choose **Bring my station** to see your own measurements. If someone already runs a collector at home, open its address in a browser. **Join my home** is for pairing a trusted editor.
+[Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
-[Connect a station](#connect-a-station) · [Check the first reading](#check-the-first-reading) · [Repair gaps](#archive-repair) · [Add weather sources](#add-weather-sources)
+For a forecast without equipment, [look up your town](quickstart.md#use-your-location). If a computer at home already collects the readings, [open its address on your screen](screens.md#one-station-several-screens).
 
 ## Connect a station
 
-Use **All tools** to reach the full dashboard from Station view. Open **Settings → My station → Station connection** to pick a brand. For a station without a Tempest account, also set its town or postcode under **Everyday → Weather location**. The location tells forecast and warning services where to look.
+On the welcome screen, choose **Bring my station** and pick a brand. For brands other than Tempest, enter your town or postcode and select the matching place. If you already have a dashboard, open **All tools → Settings** from Station view. Choose the brand under **My station → Station connection** and the location under **Everyday → Weather location**.
+
+| What do you have? | How to connect it |
+| --- | --- |
+| Tempest | [Use a personal token](#tempest) for cloud data and history, or [listen to the hub locally](hosting.md#tempest-on-the-lan) for live readings. |
+| Ecowitt, Wittboy or a console with custom Weather Underground uploads | [Send readings to a StormDesk host](#consoles-that-send-readings) on your network. |
+| Ambient Weather | Use [Custom server](#consoles-that-send-readings) if the console offers it. Otherwise [connect your Ambient Weather Network account](#stations-the-host-polls). |
+| Davis WeatherLink Live, KestrelMet 6000 or La Crosse | [Have StormDesk request readings](#stations-the-host-polls) from the device or account. |
+| AcuRite or another compatible radio transmitter | [Filter one transmitter with rtl_433](#radio-example) and send its reports to the host. |
+| WeeWX | [Forward observations or import older readings](weewx.md). |
+
+[Check the first reading](#check-the-first-reading) · [Repair gaps](#archive-repair) · [Add forecasts, warnings or sensors](#add-weather-sources)
 
 ### Tempest
 
-1. Create a personal use token at [Tempest](https://tempestwx.com/) under **Settings → Data Authorizations**. Keep it private.
-2. In **Bring my station**, choose **Tempest**, enter the token, select **Find stations** and choose your station.
-3. If you started with a location, use **My station → Tempest connection** instead. Enter the token and the number from your `tempestwx.com/station/…` address in **Station ID**. Leave **Device ID** blank for the lookup. Choose **Save changes**.
-4. Check the station name and reading time. The [Tempest API](https://weatherflow.github.io/Tempest/api/) uses a separate numeric device ID for sensor history. If history is missing, check that StormDesk found the sensor.
+Create a personal use token at [Tempest](https://tempestwx.com/) under **Settings → Data Authorizations**. Keep it private.
+
+- **First setup.** Choose **Tempest**, enter the token, select **Find stations** and choose your station.
+- **Existing dashboard.** Open **Settings → My station → Tempest connection**. Paste the token. In **Station ID**, enter the number from your `tempestwx.com/station/…` address. Leave **Device ID** blank for the lookup. Choose **Save changes**.
+
+Check the station name and reading time. The [Tempest API](https://weatherflow.github.io/Tempest/api/) uses a separate numeric device ID for sensor history. If history is missing, check that StormDesk found the sensor.
 
 A desktop on the same network as the Tempest hub can also listen for live broadcasts without a token. Cloud history requires account access. For automatic history sync, leave your desktop or server running and check **History → Almanac · all time**.
 
@@ -30,7 +41,7 @@ Run a [StormDesk host](hosting.md) on a computer the console can reach. A standa
 | Station brand | Where to enter the address |
 | --- | --- |
 | Ecowitt, including Wittboy and GW gateways | Open the gateway’s **Customized** upload in WSView Plus and choose the Ecowitt protocol. You can collect locally without an Ecowitt cloud key. |
-| Ambient Weather, including WS-2902, WS-2000 and WS-5000 | Use **Custom server** in awnet if your console firmware offers it. Otherwise try the Ambient cloud option below. |
+| Ambient Weather, including WS-2902, WS-2000 and WS-5000 | Use **Custom server** in awnet if your console firmware offers it. Otherwise try the [Ambient cloud option](#stations-the-host-polls). |
 | Weather Underground protocol | Use the console’s custom WU server. Verify that the console accepts HTTP and the host’s port. For a software uploader, follow the [WeeWX recipe](weewx.md). |
 | rtl_433, including compatible AcuRite transmitters | Forward one transmitter’s JSON reports to the address. See the [radio example](#radio-example). |
 
@@ -61,22 +72,28 @@ Look for `success` in the terminal. If no reports pass the filter, compare the e
 
 ### Stations the host polls
 
-Choose the brand, fill in its connection fields and select **Save changes**. Allow at least one polling cycle before checking the result.
+After choosing the brand and place, open **Settings → My station → Station connection**, fill in the fields for your model and select **Save changes**. Allow at least one polling cycle before [checking the result](#check-the-first-reading).
 
 | Source | What you need | Approximate interval |
 | --- | --- | --- |
-| Davis Vantage Pro2 or Vue via WeatherLink Live | Choose **Find it on my network** or enter the local address of a compatible WeatherLink Live device. | 10 seconds |
+| Davis Vantage Pro2 or Vue via WeatherLink Live | Choose **Find console** on the welcome screen or **Find it on my network** in Settings. You can also enter the local address of a compatible WeatherLink Live device. | 10 seconds |
 | Ambient Weather Network, including KestrelMet 6000 | Enter the account’s **AWN API key** and **AWN application key**. With several devices and no selected ID, the host uses the first one the account returns. Verify its measurements. | 1 minute |
 | La Crosse Technology | Enter your account email and password on a trusted editor. This unofficial integration depends on the vendor’s app service and can stop working if that service changes. | 2 minutes |
 
 ## Check the first reading
 
-Reopen **My station → Calibration & reporting → Station reporting** to refresh the report. Compare its latest time with the console. Then open **History** and check a known measurement. A forecast alone can appear before a station reports.
+1. **Check the source.** Compare the station name, observation time and a measurement such as outdoor temperature with your console or provider app. A forecast can appear before a station reports.
+2. **Watch a second report arrive.** For uploads and polls, reopen **Settings → My station → Calibration & reporting** to refresh **Station reporting**. Find your source and check how many seconds ago it reported. For a console set to 60 seconds, check again after two minutes. Look for a higher row count.
+3. **Check the archive.** On a host, open **History** for that station and find your measurement. If the time is advancing but the chart is empty, check the measurement and date range.
 
-- **Waiting for next write slot** means the host has received data. It spaces archive writes for these uploads and polls at least 55 seconds apart. The live wind display can change more often.
-- **Wrong ingest key** means the URL and the saved key differ. Copy the address again. A report for a different station can indicate a mismatched ID or MAC.
-- If **pressure differs from the console**, check the station elevation in **Calibration & reporting** and whether the console displays station pressure or sea-level pressure.
-- If **extra readings are missing**, open **History → Additional sensors**. Only supported fields in the upload appear. A battery flag, voltage and percentage are separate measurements.
+| What you see | What to check |
+| --- | --- |
+| No report from your console | Verify the host's LAN address, actual port and upload path in the console. Keep the host running. |
+| `ok · waiting for next write slot` | The host received data. It spaces archive writes for uploads and polls at least 55 seconds apart. Live wind can change more often. |
+| `wrong ingest key` | Copy **Point the console here** again, including the key. |
+| `report belongs to a different station` | Compare the active profile and saved device ID or MAC with the sender. |
+| Pressure differs from the console | Check the station elevation in **Calibration & reporting** and whether the console displays station pressure or sea-level pressure. |
+| Extra readings are missing | Open **History → Additional sensors**. Only supported fields in the upload appear. A battery flag, voltage and percentage are separate measurements. |
 
 To keep more than one station, choose **Remember this station** under **Calibration & reporting** before switching. Each saved profile has its own archive. The host collects for the active profile. Removing a profile leaves its archive on disk.
 

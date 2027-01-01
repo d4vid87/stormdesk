@@ -1,6 +1,6 @@
-[Field guide](README.md) · [StormDesk](../README.md)
-
 # Deploy the right StormDesk build
+
+[Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
 Choose the target before preparing a release. The browser app, public website and installed host have separate delivery paths. A changed GitHub guide alone requires no Pages deployment.
 
