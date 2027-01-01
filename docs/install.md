@@ -35,7 +35,7 @@ Download `SHA256SUMS.txt` from the same release. Compute the package hash on Lin
 
 Choose **Find my weather** and select your town. Check the place and the forecast time. For a personal station choose **Bring my station** and follow the [connection guide](provider-setup.md).
 
-The desktop window title shows the address for other screens. If a Linux window stays blank, close it and try `WD_RENDER=safe stormdesk` or `stormdesk --browser` to open the dashboard in your default browser. For the AppImage, substitute its executable path for `stormdesk`.
+The desktop window title shows the address for other screens. If a Linux window stays blank, quit the app and try `WD_RENDER=safe stormdesk` to retry the desktop window with safer rendering. Use `stormdesk --browser` to switch to your default browser. For the AppImage, substitute its executable path for `stormdesk`.
 
 ## Run without a desktop window
 

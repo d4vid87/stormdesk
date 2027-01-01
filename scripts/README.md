@@ -38,7 +38,7 @@ Check the rendered Markdown at phone and desktop widths. Keep important numbers 
 python3 scripts/serve-design-preview.py 8145
 ```
 
-Open the loopback address it prints. Add `?demo=alerts#desk` to try warnings or `?view=radar&motion=off` for the [recorded radar fixture](fixtures/README.md). The preview helper is separate from the screenshot script. Stop it with Ctrl+C.
+Open the loopback address it prints. Add `?demo=alerts#desk` to try warnings or `?motion=off#lab` for the [recorded radar fixture](fixtures/README.md). The preview helper is separate from the screenshot script. Stop it with Ctrl+C.
 
 ## Rebuild a historical release campaign
 

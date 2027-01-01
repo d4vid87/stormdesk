@@ -219,7 +219,7 @@ These are useful starting points when only one feature fails. Enabled features, 
 
 ## Troubleshooting
 
-Start with **Settings → Diagnostics**. Use **My station → Device health & diagnostics** to check host status and archive health. Review any copied support report before sharing it. Exclude tokens, full webhook URLs, precise locations and backups.
+Start with **Settings → More tools → Troubleshooting → Diagnostics**. Use **My station → Device health & diagnostics** to check host status and archive health. Review any copied support report before sharing it. Exclude tokens, full webhook URLs, precise locations and backups.
 
 | What changed | What to try |
 | --- | --- |
