@@ -810,7 +810,7 @@ export function riskAt(geojson, lat, lon) {
 // desktop app's own server fetches it instead; a static self-host has no such route and the card
 // links out rather than pretending.
 export function tropical() {
-  const srv = window.__WD_SRV ?? (window.location.protocol.startsWith('http') ? '' : null);
+  const srv = window.__WD_SRV ?? (hasLocalArchive() ? '' : null);
   if (srv == null) return Promise.reject(new Error('no server to proxy NHC'));
   return getJSON(`${srv}/proxy/nhc`);
 }
@@ -818,7 +818,7 @@ export function tropical() {
 // The US Drought Monitor, behind the same kind of proxy and for the same reason — neither it nor
 // the FCC county lookup it needs sends CORS headers. Nothing on a static host, as with NHC.
 export function droughtMonitor() {
-  const srv = window.__WD_SRV ?? (window.location.protocol.startsWith('http') ? '' : null);
+  const srv = window.__WD_SRV ?? (hasLocalArchive() ? '' : null);
   if (srv == null) return Promise.reject(new Error('no server to proxy the Drought Monitor'));
   return getJSON(`${srv}/proxy/drought`);
 }
