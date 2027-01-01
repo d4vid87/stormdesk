@@ -3,6 +3,21 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path, encoding = 'utf8') => readFile(new URL(`../${path}`, import.meta.url), encoding);
 const site = 'https://mystormdesk.com';
+const sharedPages = ['index.html', 'colors.html', 'compatibility.html', 'downloads.html', 'features.html',
+  'help.html', 'releases.html', 'guides/index.html', 'updates/index.html'];
+const preview = 'images/stormdesk-weather-desk-social.jpg';
+for (const page of sharedPages) {
+  const html = await read(page);
+  const tags = new Map(Array.from(html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g),
+    ([, name, content]) => [name, content]));
+  assert.equal(tags.get('og:image'), `${site}/${preview}`, page);
+  assert.equal(tags.get('twitter:image'), tags.get('og:image'), page);
+  assert.equal(tags.get('twitter:card'), 'summary_large_image', page);
+  assert.match(tags.get('og:image:alt'), /StormDesk.*radar/i, page);
+  assert.equal(tags.get('twitter:image:alt'), tags.get('og:image:alt'), page);
+}
+assert.equal((await read(preview, null)).readUInt16BE(0), 0xffd8, 'Weather desk preview is a JPEG');
+
 const sitemap = await read('sitemap.xml');
 assert.doesNotMatch(sitemap, /\.html<\/loc>|mystormdesk\.com\/lite\//, 'Sitemap lists canonical marketing pages');
 const { records } = JSON.parse(await read('promotion.json'));
