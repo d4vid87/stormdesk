@@ -953,6 +953,7 @@
   html body.station-open > main { width:100%; height:100%; padding:0; margin:0; max-width:none; }
   html body.station-open #station.page.active { display:block; padding:0; margin:0; width:100%; }
   #station > :is([role="status"],[role="alert"]) { margin:12vh auto 16px; padding:0 16px; text-align:center; font-size:18px; }
+  html body.station-open #station.page.active:has(> button) { padding:12vh 16px 0; text-align:center; font-size:18px; }
   #station > button { display:block; margin:24px auto; min-height:44px; padding:8px 20px;
     background:#c0ff32; color:#101610; border:0; border-radius:6px; font-weight:700; }
   #station > button:focus-visible { outline:3px solid currentColor; outline-offset:3px; box-shadow:0 0 0 6px #c0ff32; }

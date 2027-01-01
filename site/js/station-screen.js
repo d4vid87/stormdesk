@@ -1,4 +1,4 @@
-// The station screen is another view of this host. Keep collection, archives,
+// Station is the main view of this host. Keep collection, archives,
 // notifications, access checks and saved station configurations in one place.
 import { FIRST_RUN, settings, configured, hasSource, hasLocation } from './app.js';
 import { cacheContext } from './desk.js';
@@ -8,7 +8,7 @@ import { mount } from '../station/index.js';
 
 const byId = id => document.getElementById(id);
 
-export function initStationScreen({showSection, initialHash}) {
+export function initStationScreen({showSection, initialHash, radar}) {
   const section = byId('station');
   const viewer = window.__WD_PUBLIC || document.body.classList.contains('public');
   const prefix = viewer ? 'stormdesk.public.' : 'stormdesk.';
@@ -66,23 +66,20 @@ export function initStationScreen({showSection, initialHash}) {
     } catch { if (current()) lastHistory = ''; }
   }
 
-  const launch = document.createElement('button');
-  launch.id = 'station-open';
-  launch.type = 'button';
-  launch.textContent = 'Station view';
-  launch.onclick = () => {
-    remember('home', 'station');
-    showSection('station');
-    section.focus({preventScroll:true});
-  };
-  const controls = document.querySelector('.gauge-style-control');
-  (controls || byId('desk')).prepend(launch);
-  section.tabIndex = -1;
-  function exit() {
-    remember('home', 'desk');
-    showSection('desk');
-    launch.focus({preventScroll:true});
+  if (window.__WD_LEGACY_FIXTURE) {
+    const launch = document.createElement('button');
+    launch.id = 'station-open';
+    launch.type = 'button';
+    launch.textContent = 'Station view';
+    launch.onclick = () => {
+      remember('home', 'station');
+      showSection('station');
+      section.focus({preventScroll:true});
+    };
+    const controls = document.querySelector('.gauge-style-control');
+    (controls || byId('desk')).prepend(launch);
   }
+  section.tabIndex = -1;
   let attempt;
   function invalidateHistory() {
     ++request;
@@ -123,11 +120,14 @@ export function initStationScreen({showSection, initialHash}) {
         }
       };
       section.replaceChildren('Station view unavailable. ', retry);
+      retry.focus({preventScroll:true});
     }
     try {
       const instance = mount(container, {
         prefix, defaultLayout: FIRST_RUN ? 'console' : 'classic',
-        exit: () => { if (attempt === current) exit(); },
+        radar,
+        // Older cached renderers may still call exit. Keep focus in Station.
+        exit: () => { if (attempt === current) section.focus({preventScroll:true}); },
         history: hours => { if (attempt === current) return history(hours); },
         ready: () => {
           if (attempt !== current) return;
