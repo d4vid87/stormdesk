@@ -27,6 +27,7 @@
   <url type="bugtracker">https://github.com/d4vid87/stormdesk/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.15.3" date="2027-01-01"><description><p>Windows setup and uninstall now use the StormDesk tornado icon. The website’s left monitor refreshes to the current Station view for returning visitors.</p></description></release>
     <release version="4.15.2" date="2027-01-01"><description><p>StormDesk opens in Station view even if you saved the old dashboard as your home screen. Radar opens HookEcho without changing your layout. This release also fixes a potential D-Bus deadlock on Linux.</p></description></release>
     <release version="4.15.1" date="2026-12-31"><description><p>Forecast dates, clocks and three-digit temperatures stay readable in Station view with enlarged text.</p></description></release>
     <release version="4.15.0" date="2026-12-31"><description><p>Choose from 15 station layouts and 15 themes. Inspect wind and rain history and return to the full dashboard with All tools.</p></description></release>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { verifyWindowsIcons } from './verify-windows-icons.mjs';
 
 function read(file) {
   return readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -32,6 +33,10 @@ try {
   throw new Error(`${tauri} ${error.message}`);
 }
 check(tauri, config?.version);
+verifyWindowsIcons(config.bundle);
+const ico = readFileSync(new URL('../src-tauri/icons/icon.ico', import.meta.url));
+assert.ok(ico.length >= 6 && ico.readUInt32LE(0) === 0x00010000 && ico.readUInt16LE(4) > 1,
+  'Windows setup needs an ICO with multiple icon sizes');
 
 check('PKGBUILD', read('PKGBUILD').match(/^pkgver=([^\s]+)/m)?.[1]);
 

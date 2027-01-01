@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "StormDesk",
-  "version": "4.15.2",
+  "version": "4.15.3",
   "identifier": "io.github.davidmay87.stormdesk",
   "build": {
     "frontendDist": "../site"
@@ -47,6 +47,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    },
     "createUpdaterArtifacts": true
   },
   "plugins": {

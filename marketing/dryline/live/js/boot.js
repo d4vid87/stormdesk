@@ -1808,7 +1808,7 @@ if (monitor) {
   $('station').classList.add('active');
 }
 // Keep the complete desk usable even if an installed client is missing a new module.
-const stationScreen = (monitor || showSection) && $('station') ? import('./station-screen.js?v=station1').catch(() => null) : null;
+const stationScreen = (monitor || showSection) && $('station') ? import('./station-screen.js?v=station2').catch(() => null) : null;
 
 // --- keyboard ---
 //
