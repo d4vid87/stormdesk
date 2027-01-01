@@ -1,10 +1,20 @@
-[Field guide](README.md) · [StormDesk](../README.md)
-
 # Run a station host
 
-A **host** is the computer that keeps collecting readings after you close the dashboard on your phone. It can be a desktop, a Linux machine without a monitor or a NAS. A **screen** can be any browser on your home network.
+[Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
-Use one host for an archive. Give the host a stable LAN address before you program a console to send reports to it.
+A **host** is the computer that keeps collecting readings after you close the dashboard on your phone. Use one host per archive. If you already have one running, [connect another screen](screens.md#one-station-several-screens).
+
+| What stays on at home? | Choose one setup | Where to find the address |
+| --- | --- | --- |
+| Windows PC, Mac or Linux desktop | [Desktop app](#use-the-desktop-app) | Window title |
+| Linux server or 64-bit Raspberry Pi without a monitor | [Linux browser archive and user service](#run-without-a-desktop) | Terminal or service journal |
+| Linux machine running Docker | [Compose or Docker run](#docker-on-linux) | Container logs |
+| Synology NAS with Container Manager | [Portainer or Dockhand stack](#synology-with-portainer-or-dockhand) | Stack logs |
+
+Give the host a stable local network address before configuring a console. After startup, [open the owner screen](#open-the-owner-screen), [check that readings are saved](#check-the-installation) and [back up each station](#back-up-each-station).
+
+<details>
+<summary>How the devices connect</summary>
 
 ```mermaid
 flowchart LR
@@ -15,13 +25,14 @@ flowchart LR
     Host -->|Optional MQTT| Broker["Home Assistant broker"]
 ```
 
-[Desktop](#use-the-desktop-app) · [Linux server](#run-without-a-desktop) · [Docker](#docker-on-linux) · [Synology](#synology-with-portainer-or-dockhand) · [First connection](#open-the-owner-screen) · [Backups](#back-up-each-station) · [Troubleshooting](#check-the-installation)
+</details>
 
 ## Use the desktop app
 
 1. Use the [installation guide](install.md) to select and verify the desktop package for your computer.
 2. Start StormDesk and read the tablet address in the window title. Minimize the window to keep the collector running. Closing the app can stop collection.
 3. [Connect a station](provider-setup.md#connect-a-station) from the desktop window. Open the tablet address in another browser on the same network. The station name should match on both screens.
+4. [Check that the host saved the readings](#check-the-installation). The service and container instructions below are separate installation options.
 
 If a Linux desktop opens a blank window, see [renderer recovery](desktop-performance.md#recover-a-blank-window). The Linux browser package uses the system browser and starts the same collector. Extract it and run `./stormdesk-browser.sh` from that folder.
 
@@ -36,14 +47,14 @@ Exec=stormdesk
 
 ## Run without a desktop
 
-The Linux browser archive also contains the server executable. Extract it to a permanent directory. The following starts one foreground process and keeps its configuration and database together.
+Download the [Linux browser archive](install.md#choose-a-download) for your processor. Extract it and open a terminal in the folder containing `stormdesk`. Start one foreground process with its configuration and database together.
 
 ```sh
 mkdir -p "$HOME/.local/share/stormdesk-host"
 WD_DATA_DIR="$HOME/.local/share/stormdesk-host" ./stormdesk --headless
 ```
 
-Look for the line beginning with `stormdesk: http://`. Write down the port. Stop the foreground process before installing a service.
+Look for the line beginning with `stormdesk: http://`. Write down the address and port. For a trial, leave this terminal open and [connect as the owner](#open-the-owner-screen). To run at login, stop the foreground process with Ctrl+C before installing the service.
 
 For a user service, place the binary at `~/.local/bin/stormdesk`. Save this unit as `~/.config/systemd/user/stormdesk.service`. Use the same data directory for both launches.
 
@@ -67,7 +78,7 @@ systemctl --user enable --now stormdesk.service
 journalctl --user -u stormdesk.service -n 20
 ```
 
-If the service must survive logout, arrange user lingering on the host (`loginctl enable-linger "$USER"` on systems that allow it). Check the journal after the next boot. Serving the `site/` directory with a static HTTP server gives you a browser interface only. It cannot collect console uploads or run a station database.
+Check the journal for the current port and [open the owner screen](#open-the-owner-screen). If the service must survive logout, arrange user lingering on the host (`loginctl enable-linger "$USER"` on systems that allow it). Check the journal after the next boot. Serving the `site/` directory with a static HTTP server gives you a browser interface only. It cannot collect console uploads or run a station database.
 
 ## Docker on Linux
 
@@ -89,6 +100,8 @@ docker run -d --name stormdesk --restart unless-stopped \
   ghcr.io/d4vid87/stormdesk:latest
 docker logs --tail 20 stormdesk
 ```
+
+Find the line beginning with `stormdesk: http://` in the logs. Use the port from that line to [open the owner screen](#open-the-owner-screen).
 
 - **Host networking** lets the listener receive Tempest hub broadcasts on UDP 50222. Publishing a port on a bridged network alone does not deliver the subnet broadcast. No `ports` section is needed in host mode.
 - **Persistent storage** is the directory mounted at `/data`. Check write permissions and ownership support if the container exits at startup. A read-only mount or NAS access rule that prevents ownership changes will break the setup.
@@ -124,10 +137,19 @@ ssh -N -L 127.0.0.1:18088:127.0.0.1:8088 user@weather-host
 
 While that session is open, visit `http://127.0.0.1:18088/` on the workstation. This connects to the host over its own loopback interface. A browser opening the NAS address directly normally starts in viewer mode.
 
-1. Choose **Bring my station** or go to **Settings → My station**. Follow the [station instructions](provider-setup.md#connect-a-station). Confirm the location and press **Save changes**.
-2. If the console sends uploads, configure it with the **host’s LAN address** and actual port. A loopback address on a console refers to the console itself. Give each sender its own ingest key where supported. See [WeeWX](weewx.md) for a relay.
-3. Verify a recent observation with the correct source, then check **History** for the same station. A forecast alone does not establish that the station is sending data.
-4. For viewing, open the host’s LAN address directly. Use `http://weather-host:8088/public` on a dedicated guest screen. **Join my home** starts [editor pairing](technical-reference.md#sharing-a-read-only-dashboard) and requires a code from the host. Never expose the raw server directly to the internet.
+Choose **Bring my station** or open **Settings → My station**. Follow the [instructions for your device](provider-setup.md). Confirm the location and save your changes.
+
+### Which address goes where?
+
+Suppose the host reports `http://192.168.1.42:8088`. Replace the address and port below with your own. Use the loopback address `127.0.0.1` only on the host or through the SSH tunnel.
+
+| Device | Example | Purpose |
+| --- | --- | --- |
+| Console | `http://192.168.1.42:8088/ingest/YOUR_KEY` | Copy the [upload path and key](provider-setup.md#consoles-that-send-readings) from the owner screen. Use the host's LAN address even if you set it up over SSH. |
+| Phone or tablet | `http://192.168.1.42:8088/` | View the dashboard. To manage settings, [pair a trusted editor](screens.md#pair-an-editor). |
+| Guest screen | `http://192.168.1.42:8088/public` | Show the [read-only dashboard](technical-reference.md#sharing-a-read-only-dashboard). |
+
+Keep the server on a trusted network. Never expose it directly to the internet. Once the station reports, [test that the host is recording](#check-the-installation).
 
 ### Tempest on the LAN
 
@@ -183,7 +205,13 @@ The host retains recovery files named `pre-restore.wdbak` and, for a separate re
 
 ## Check the installation
 
-With the actual port substituted, this local check prints only the API revision, software version, unit system and latest observation timestamp.
+**Test collection with the phone closed.** Leave the desktop app, service or container running throughout this check.
+
+1. [Confirm the first reading](provider-setup.md#check-the-first-reading). Note the station name and observation time, then close the dashboard on your phone.
+2. Wait for several reports. For a console uploading once a minute, give it three minutes.
+3. Reopen the host’s address on your phone. In **All tools → History**, select a measurement the station sends, such as temperature. Look for a reading from the time the phone was closed. A new forecast alone cannot confirm that the host saved an observation.
+
+**Optional terminal check.** Run this on the host with `curl` and `jq`, substituting the actual port. The output shows only the API revision, software version, unit system and latest observation timestamp.
 
 ```sh
 curl --fail --silent --show-error http://127.0.0.1:8088/api/v1 |

@@ -1,27 +1,29 @@
-name: Suggest an improvement
-description: Describe a task that could be easier in StormDesk.
+name: Suggest a feature
+description: Describe the task you want to make easier and how you would use it.
 body:
   - type: markdown
     attributes:
       value: |
-        This is a public discussion. Please omit private station details, credentials and exact locations.
+        [Browse existing ideas](https://github.com/d4vid87/stormdesk/issues) or [look up a setting](https://github.com/d4vid87/stormdesk/blob/main/docs/README.md). This discussion is public. Leave out private station details, credentials and exact locations.
   - type: textarea
     id: task
     attributes:
       label: What are you trying to do?
-      description: Tell us which screen you use and what gets in your way.
-      placeholder: I read the kitchen display from across the room and need to see the next rain window.
+      description: Tell us when you reach for StormDesk, which screen you use and what gets in the way.
+      placeholder: I check the kitchen tablet from across the room before walking the dog. I can see the temperature, but the hourly rain chances are too small to read.
     validations:
       required: true
   - type: textarea
     id: outcome
     attributes:
-      label: What would a good result look like?
-      description: Give one example of how you would use the change.
+      label: How would you know the change works?
+      description: Give one concrete example. A sketch or a sentence is enough.
+      placeholder: On a 10-inch tablet in Wall layout, I could read the next three hours of rain chances from the doorway.
     validations:
       required: true
   - type: textarea
     id: workaround
     attributes:
       label: How do you handle it today?
-      description: Include any constraints, such as a small screen or a station without a rain gauge.
+      description: Mention any constraints that matter for your setup.
+      placeholder: Browser zoom makes the text larger, but the last two hours move off the screen.

@@ -1,6 +1,6 @@
-[Field guide](README.md) · [StormDesk](../README.md)
-
 # How StormDesk handles your weather
+
+[Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
 A temperature can come from a sensor in your yard, a model grid cell or a saved reading from the last time the network worked. Start with the **source**, **place** and **time** shown beside the value. Those three details explain many differences between screens.
 

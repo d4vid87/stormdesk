@@ -1,6 +1,6 @@
-[Field guide](README.md) · [StormDesk](../README.md)
-
 # Send WeeWX readings to StormDesk
+
+[Documentation](README.md) · [Quick start](quickstart.md) · [Get help](../SUPPORT.md)
 
 Keep WeeWX in charge of the instruments. Its [Weather Underground uploader](https://www.weewx.com/docs/5.2/reference/weewx-options/stdrestful/#wunderground) can deliver each new archive record to a StormDesk desktop or server on the same network. For measurements you already have on disk, go straight to [CSV import](#bring-over-past-readings).
 

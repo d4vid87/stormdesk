@@ -1,10 +1,18 @@
-[Field guide](../docs/README.md) · [Contributing](../CONTRIBUTING.md)
+# Maintain the StormDesk GitHub page
 
-# Capture StormDesk for GitHub
+[Documentation](../docs/README.md) · [Contributing](../CONTRIBUTING.md)
 
-Use [capture-field-guide.cjs](capture-field-guide.cjs) to regenerate the eight dashboard images in [docs/images](../docs/images). The script opens the application from this checkout in a temporary Chromium session. It supplies synthetic weather through the project’s fixture harness. It never needs a real station profile.
+## Update the download buttons
+
+After a release is public, list its assets with `gh release view --json tagName,assets --jq '.tagName, .assets[].name'`. Match the nine packages and `SHA256SUMS.txt` to [the install guide](../docs/install.md). Update the tag, file links and example commands there and in the [project README](../README.md) together. The version is part of each filename.
+
+Run `node scripts/check-community-guides.mjs` and `node scripts/check-field-guide.mjs` from the project root. The checks work offline. Before merging, open the four buttons on the rendered branch and confirm that GitHub serves the expected release files.
+
+The [buttons](../docs/downloads) use platform glyphs from [Phosphor Icons](https://github.com/phosphor-icons/core) under the [MIT license](../docs/downloads/Phosphor-LICENSE.txt). Keep the text alternatives in the README in sync with the artwork.
 
 ## Reproduce the screenshots
+
+[capture-station-samples.cjs](capture-station-samples.cjs) loads the interactive sample from this checkout and exports the five layout and theme combinations below. [capture-field-guide.cjs](capture-field-guide.cjs) captures eight more views from the dashboard using the project’s test fixtures. Both use synthetic weather and a temporary browser session.
 
 Run from the project root with Node.js, Chromium and Playwright. This example installs the browser driver outside the source tree. Use an existing installation instead if Node can already resolve `playwright`.
 
@@ -13,14 +21,18 @@ tools="$(mktemp -d)"
 npm install --prefix "$tools" --no-save playwright@1.62.1
 export NODE_PATH="$tools/node_modules"
 export CHROME="$(command -v chromium)"
+node scripts/capture-station-samples.cjs
 node scripts/capture-field-guide.cjs
 git status --short docs/images
 ```
 
-The command replaces the WebP files. Run it in a clean worktree. The script leaves the README header (`stormdesk.jpg`) untouched. GitHub stores the repository’s social preview separately.
+The commands replace the WebP files. Run them in a clean worktree. Both leave the README header (`stormdesk.jpg`) untouched. GitHub stores the repository’s social preview separately.
 
 | File | Inspect before committing |
 | --- | --- |
+| `console-phosphor.webp` | Greenville shows 78°F and the full compass fits next to the clock. |
+| `wind-sonar.webp`, `comfort-bauhaus.webp`, `rain-blueprint.webp` | Check the three images together on a narrow screen. Their readings should agree with Console. |
+| `models-copper.webp` | The hourly strip and the four forecast rows match the Model lab sample. |
 | `console.webp` | The clock, compass and full hourly strip fit. |
 | `wall.webp` | The Broadcast theme shows the three large readings and the hourly strip. |
 | `models.webp` | Model lab lists the comparison sources. Missing rain probabilities display dashes. |

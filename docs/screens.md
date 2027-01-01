@@ -1,45 +1,78 @@
-# Set up a screen
+# Set up a phone, desktop or wall display
 
-[Field guide](README.md) · [StormDesk](../README.md)
+[Documentation](README.md) · [Downloads](install.md) · [Get help](../SUPPORT.md)
+
+[Wall display](#across-the-room) · [Phone and Lite](#on-a-phone) · [Share a station](#one-station-several-screens) · [Test alerts](#check-alerts-and-sound)
 
 ## Start with a place
 
-1. Open [StormDesk](https://app.mystormdesk.com/). On the welcome screen select **Find my weather**.
-2. Enter a town or postcode and press **Find weather**. Check the region before choosing a result. If there are no matches, try a nearby town.
-3. Look for the selected location and a forecast. Until you [connect a station](provider-setup.md), the weather comes from a forecast service. A missing sensor value does not mean zero.
-
-Already set up? Open **Settings → Everyday** to change the location or units. **My station** holds the connection details. If a setting is hard to find, enter part of its name in **Find a setting**. Use **Save changes** for edited preferences.
-
-![Settings home with search and the six categories Everyday, Appearance, Alerts and sound, My station, Radar and More tools](images/settings.webp)
+Open [StormDesk](https://app.mystormdesk.com/) and choose **Find my weather**. Enter your town or postcode, press **Find weather** and select the right region. If you have a sensor or want to try sample data, [choose a starting point](quickstart.md).
 
 ## Find your way around
 
-In **Station view**, **Layout** changes which readings appear and **Theme** changes their appearance. Try **Console** with **Phosphor** to reproduce the [green display on the project page](../README.md). The choices stay on this screen. Reload to check them.
+**Station view** puts the current conditions and forecast on one screen. **Layout** changes the information you see. **Theme** changes its colors and type. Use the links below to try each combination with sample readings, then choose the same settings on your own screen.
 
-Choose **All tools** for the full **Weather**, **Radar** and **History** tabs. On Weather, **Station view** takes you back. An existing bookmark or customized display may take you directly to one of these views.
+| Try a layout | What to look for |
+| --- | --- |
+| [Console · Phosphor](https://mystormdesk.com/sample/?layout=console&theme=phosphor) | Check current conditions, then open the arrow beside Wind or Rain today for a chart. |
+| [Wall · Broadcast](https://mystormdesk.com/sample/?layout=wall&theme=broadcast) | Read the temperature, wind and rain from across a room. |
+| [Pocket · Lagoon](https://mystormdesk.com/sample/?layout=pocket&theme=lagoon) | Check gusts and rain without scrolling through a forecast. |
+| [Hourly · Alpine](https://mystormdesk.com/sample/?layout=hourly&theme=alpine) | Compare up to 12 upcoming hours. |
+| [Model lab · Sonar](https://mystormdesk.com/sample/?layout=models&theme=sonar) | Compare the next 24 hours across available forecasts. |
 
-## One station, several screens
+[Try all 15 layouts and themes](layouts.md), including Nightstand, Storm watch and Week in review.
 
-A [host](hosting.md) is the computer that receives and saves station readings. A screen displays them. Keep the host running, then open the address shown by the host on a second device on the same trusted network. For a guest display, use the host’s `/public` page.
-
-For a trusted editor, open **Settings → More tools → Household access → Pair another device** on the owner screen. On the new screen, select **Join my home**, enter the host address and six-digit code, then select **Pair**. Paired editors can read private settings and administer the host. [Review household access](technical-reference.md#sharing-a-read-only-dashboard).
+In the app, **All tools** opens the full dashboard with **Weather**, **Radar** and **History**. On **Weather**, select **Station view** to return. The app remembers your last choice on this screen. If an old bookmark keeps opening a different tab, save a new bookmark with `#station` for Station view or `#desk` for Weather.
 
 ### Across the room
 
-Choose **Layout → Wall** in Station view. Try **Broadcast** for bright digits against a dark background. Check the size from the doorway, then adjust the browser zoom or the screen’s text size. Leave the display awake and compare the observation time with the host after the next report.
+1. In **Station view**, select **Layout → Wall** and **Theme → Broadcast**. Check the digits from the doorway and adjust browser zoom until the wind and rain fit.
+2. Reload on that device. Confirm the layout returns and the observation time advances after the next station report.
+3. For a dedicated display, check the device’s sleep settings. If updates become sluggish, [adjust motion and refresh settings](desktop-performance.md#motion-eco-mode-and-pacing).
 
-The full dashboard also has a **Wall display** button. This display can open when the dashboard is idle. Under **Settings → Appearance → Display**, look for **Show Wall display after 5 minutes of inactivity**. Moving the pointer or tapping the screen ends an idle session.
+![Fort Worth in Wall layout with large temperature, wind compass and rain total above a row of hourly forecasts](images/wall.webp)
+
+*Wall with the Broadcast theme. In this sample, the wind is from the south at 7 mph with gusts to 15 mph.*
+
+**Want the screen to switch automatically?** The full dashboard has a separate **Wall display**. In **Settings → Appearance → Display**, enable **Show Wall display after 5 minutes of inactivity** and save. Leave **Weather** visible with dialogs closed and kiosk mode off. A tap or pointer movement returns you to the same spot. If you switched manually with the **Wall display** button, choose **Full dashboard** to exit.
 
 ### On a phone
 
-<p align="center"><img width="280" src="images/phone.webp" alt="Pocket in the Lagoon theme showing 72 degrees, wind, humidity, pressure and a link to radar on a phone"></p>
+<p align="center">
+  <img src="images/phone.webp" width="42%" alt="Pocket layout with the clock, current conditions and six compact readings">
+  <img src="images/lite.webp" width="42%" alt="Lite Today page with a forecast, wind, humidity, rain and five navigation tabs">
+</p>
 
-Choose **Layout → Pocket** for a quick reading. For up to 12 hours ahead, switch the layout to **Hourly**. If the browser struggles with the full dashboard, open [Lite](https://app.mystormdesk.com/lite/) or append `/lite/` to your host’s address. Use **Full dashboard** to return. [See Lite in action](../design/stormdesk-lite/SPECIFICATION.md).
+*Sample readings in Pocket on the left and Lite on the right. Both show 72°F with a forecast high of 74°F.*
+
+- **Pocket** keeps the Station controls and **Radar** link. Switch **Layout** to **Hourly** for the rest of the afternoon or **Ten day** for a longer view.
+- **[Lite](https://app.mystormdesk.com/lite/)** gives older browsers a simpler interface with Today, Forecast, Radar, History and More. To use your own host, append `/lite/` to its address. Tap **Full dashboard** to switch back. If the appliance keeps reopening Lite, try `/?full=1` at the host root. [Explore Lite](../design/stormdesk-lite/SPECIFICATION.md).
+
+## One station, several screens
+
+The [host](hosting.md) receives and stores readings. Keep it running. On another device on the same trusted network, open the address in the desktop window title. Check the station name and observation time against the host before choosing a layout. Each browser can keep a different layout and theme.
+
+| Who uses the screen? | How to connect |
+| --- | --- |
+| Someone checking the weather | Open the host’s ordinary address in an unpaired browser. With the default permissions, viewers can read weather and history while Settings stays hidden. |
+| Visitors using a shared tablet | Use a separate, unpaired browser profile and open `/public` on the host. For a radar screen, use `/public#lab`. Opening a public page leaves any existing editor session in that browser intact. |
+| Someone who manages the host | Pair a trusted editor using the steps below. Editors can read private settings, change configuration and restore backups. |
+
+### Pair an editor
+
+1. On the owner screen, select **Settings → More tools → Household access → Pair another device**.
+2. On the new device, open the host address. Choose **Join my home** at setup, or **All tools** if Station view hides the pairing form.
+3. Enter the host address, six-digit code and a device name. Select **Pair** within ten minutes. The code works once.
+4. On the owner screen, check **Paired devices**. You can revoke the device there. On an older host, [check the legacy access setting](technical-reference.md#sharing-a-read-only-dashboard) before sharing.
 
 ## Check alerts and sound
 
-Look at the alert status separately from the observation time. An unavailable alert feed tells you nothing about whether a warning exists. Open a bulletin to check its area and expiry. The National Weather Service feed covers US locations.
+Open the alert indicator to check its last update, area and expiration. The observation time and alert feed update separately. **Update failed** means StormDesk could not verify the current warnings. Check your official weather service directly. The app supports NWS for the US and ECCC for Canada.
 
-On an owner or editor screen, check **Settings → Alerts & sound → Notification categories → Severe weather alerts**. Under **Warnings & voice**, select **Read warnings and watches aloud** and press **Enable / Test voice**. Listen on the actual display. Check the device volume and browser sound permission if it stays silent. Keep the dashboard open. See the [technical reference](technical-reference.md) for Linux speech, alert rules and quiet hours.
+On the owner or editor screen, open **Settings → Alerts & sound**. Check **Notification categories → Severe weather alerts** and **Warnings & voice → Read warnings and watches aloud**. Press **Enable / Test voice** on the device you want to hear, then save. Keep the dashboard open. If the test is silent, check the device volume, browser sound permission and [voice settings](technical-reference.md#quiet-hours-and-speech).
 
-[Next — follow a day in Planner](forecast.md)
+![Settings home with six categories, a search box and Save changes](images/settings.webp)
+
+*In Settings, enter “voice” in Find a setting to narrow the category list. Use Save changes for edited preferences. Location and voice actions take effect immediately.*
+
+[Compare forecasts](forecast.md#when-the-models-disagree) · [Check a station feed](provider-setup.md#check-the-first-reading) · [Troubleshoot a blank display](desktop-performance.md#recover-a-blank-window)

@@ -1,11 +1,11 @@
-## What changes for someone using StormDesk?
+## What changes for the user?
 
-<!-- Describe the problem, the affected screen or setup and the result. Link related issues. -->
+<!-- Name the screen, setup or guide. Explain what happened before and what someone can do now. Link related issues. -->
 
-## How to verify it
+## How to try it
 
-<!-- Give the starting conditions and steps to reproduce the result. Include commands and outcomes. -->
+<!-- Give the starting state, steps and expected result. For a visual change, include before and after captures at the affected size using demo readings. -->
 
-## What still needs checking?
+## Checks and limits
 
-<!-- Mention untested devices or providers. Use demo readings in screenshots and omit private details. -->
+<!-- List commands and outcomes, any devices or providers you could not test, and any setup or upgrade steps. Keep keys, personal locations, station exports and raw support reports private. -->

@@ -1,0 +1,29 @@
+name: Improve a guide
+description: Flag a broken download, an unclear step or a missing example.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Documentation](https://github.com/d4vid87/stormdesk/blob/main/docs/README.md) · [Downloads](https://github.com/d4vid87/stormdesk/blob/main/docs/install.md)
+
+        Use links to public project pages. Leave out local addresses, credentials, location details and station identifiers.
+  - type: input
+    id: page
+    attributes:
+      label: Which page or section?
+      placeholder: Downloads, Linux packages
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Where did you get stuck?
+      description: Quote a short phrase or name the button. Include your device if it matters.
+      placeholder: I have a Raspberry Pi running a 64-bit operating system. I cannot tell which archive runs without a desktop.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would have helped?
+      placeholder: A command to check my system architecture and a matching filename.
