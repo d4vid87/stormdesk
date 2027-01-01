@@ -5,7 +5,7 @@ const read = (path, encoding = 'utf8') => readFile(new URL(`../${path}`, import.
 const site = 'https://mystormdesk.com';
 const sharedPages = ['index.html', 'colors.html', 'compatibility.html', 'downloads.html', 'features.html',
   'help.html', 'releases.html', 'guides/index.html', 'updates/index.html'];
-const preview = 'images/stormdesk-weather-desk-social.jpg';
+const preview = 'images/stormdesk-weather-desk-social.jpg?v=4153';
 for (const page of sharedPages) {
   const html = await read(page);
   const tags = new Map(Array.from(html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g),

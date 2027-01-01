@@ -4,6 +4,11 @@
 
 Before updating, [back up each station](docs/hosting.md#back-up-each-station). Update the computer that collects readings to get host changes. The hosted web dashboard updates separately. Only the newest release receives fixes. Keep earlier builds for rollback.
 
+## [4.15.3] - 2027-01-01
+
+- The Windows setup EXE and uninstaller now use the same tornado icon as the installed StormDesk app.
+- Returning visitors to mystormdesk.com now see the current Station view on the left monitor, with **Radar** as the only toolbar action. The shared link preview shows the same layout.
+
 ## [4.15.2] - 2027-01-01
 
 - StormDesk opens in Station view on the web and in installed apps, even if you saved the old dashboard as your home screen.

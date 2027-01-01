@@ -47,6 +47,7 @@ jobs:
       - run: node marketing/tests/promotion.mjs
       - run: node marketing/tests/dfw-display.mjs
       - run: node scripts/check-release-version.mjs
+      - run: node scripts/check-windows-icons.mjs
       - run: node scripts/check-shell-cache.mjs
       - run: node scripts/check-startup.mjs
       - run: node scripts/check-station-screen.mjs
@@ -54,6 +55,7 @@ jobs:
       - run: node scripts/check-station-tablet.mjs
       - run: node scripts/check-appimage-audio.mjs
       - run: node marketing/tests/station-gallery.mjs
+      - run: node marketing/tests/live-monitor-cache.mjs
       - run: node scripts/check-ui-lifecycle.mjs
       - run: node scripts/check-chart-performance.mjs
       - run: node scripts/check-radar-lifecycle.mjs
