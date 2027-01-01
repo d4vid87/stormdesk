@@ -1,46 +1,55 @@
-name: Bug report
-description: Something in StormDesk isn't working
+name: Report a problem
+description: Tell us where StormDesk behaved differently than you expected.
 labels: [bug]
 body:
-  - type: input
-    id: version
+  - type: markdown
     attributes:
-      label: StormDesk version
-      description: Settings → beside "Check for updates".
-      placeholder: "3.0.8"
-    validations:
-      required: true
+      value: |
+        This report is public. Leave out passwords, tokens, station IDs, addresses and precise locations. Keep raw reports, backups and settings files private. For a possible vulnerability, follow the [security policy](https://github.com/d4vid87/stormdesk/blob/main/SECURITY.md).
   - type: dropdown
-    id: install
+    id: screen
     attributes:
-      label: How is it installed?
+      label: Where did you see the problem?
       options:
-        - Windows (.msi)
-        - macOS (.dmg)
-        - Linux (.deb / .AppImage)
-        - Raspberry Pi
-        - Docker / headless
-        - Android (.apk)
-        - A browser pointed at another machine
+        - Hosted web dashboard
+        - StormDesk Lite
+        - Browser connected to a local host
+        - Windows desktop
+        - macOS desktop
+        - Linux desktop or Raspberry Pi
+        - Android or Fire tablet
+        - Docker, NAS or headless host
+        - Another setup
     validations:
       required: true
   - type: input
-    id: station
+    id: environment
     attributes:
-      label: Which weather station?
-      description: Brand and model, or "none — location only".
-      placeholder: "Ambient WS-2902B"
+      label: Version and device
+      description: Include the operating system, browser or package and host version if known.
+      placeholder: Android tablet, Chrome, viewing a Linux host
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Weather source
+      description: A brand and model or “forecast only” is enough.
   - type: textarea
-    id: what
+    id: reproduce
     attributes:
-      label: What happened?
-      description: What you expected, what you got, and what you had just done.
+      label: How can we reproduce it?
+      description: Start with the screen you opened and list what you selected.
+      placeholder: |
+        1. Open All tools and select History.
+        2. Choose the seven-day range.
+        3. Tap a point on the wind graph.
     validations:
       required: true
   - type: textarea
-    id: diag
+    id: result
     attributes:
-      label: Station reporting
-      description: >
-        If this is about a station that isn't reporting, paste or screenshot the
-        "Station reporting" lines from Settings — they say what arrived and when.
+      label: What happened, and what did you expect instead?
+      description: If timing matters, include the time zone and whether a retry helped. A written description is enough.
+    validations:
+      required: true

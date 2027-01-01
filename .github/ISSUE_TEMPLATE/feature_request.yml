@@ -1,0 +1,27 @@
+name: Suggest an improvement
+description: Describe a task that could be easier in StormDesk.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public discussion. Please omit private station details, credentials and exact locations.
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Tell us which screen you use and what gets in your way.
+      placeholder: I read the kitchen display from across the room and need to see the next rain window.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Give one example of how you would use the change.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: How do you handle it today?
+      description: Include any constraints, such as a small screen or a station without a rain gauge.

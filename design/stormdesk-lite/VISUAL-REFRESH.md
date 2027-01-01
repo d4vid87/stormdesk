@@ -1,18 +1,18 @@
-# Polished weather preview and Tempest repair
+[Lite guide](SPECIFICATION.md) · [Validation](VALIDATION.md)
 
-Review the separate clickable preview at https://app.mystormdesk.com/lite/preview/ . The approved visual design is now integrated with live readings at /lite/. The separate preview remains available with illustrative data.
+# Review the Today screen
 
-The preview uses original inline SVG, warm white/slate surfaces, amber accents, large readings, a dedicated measurement row, and labeled sample states. Appearance follows the device unless changed. Today, Forecast, Radar and More are interactive; radar links to the production viewer without loading it in the mockup. No credentials or weather requests are made by the preview.
+Use the [design preview](https://app.mystormdesk.com/lite/preview/) to discuss spacing and hierarchy with sample readings. Use [Lite](https://app.mystormdesk.com/lite/) for interaction and source checks. The [current capture](../../docs/images/lite.webp) comes from the shipping page with a simulated station.
 
-## Observation repair
+## Read from top to bottom
 
-Lite requests Tempest station observations independently of forecasts, every 60 seconds while visible and on return. Saved observation values survive provider failure and reload; forecast and station caches are separate and keyed by station/location and units. Readings are labeled Live, Delayed after five minutes, Offline on failure, or Waiting before a first reading. Missing station measurements stay unavailable. Browsing another town uses a saved place and exposes Return to my station without overwriting station identity. Station metadata repairs coordinates overwritten by the earlier URL parsing bug.
+1. **Place and source.** A long name should leave room for the location control and the route back to the full dashboard.
+2. **Current conditions.** The measured temperature is largest. The apparent temperature, high, low and rain probability need their own labels. Check that a late observation still has a visible age.
+3. **Measurements.** Compare wind direction, speed, gusts, humidity and accumulated rain. Check wide numbers in both unit systems.
+4. **Navigation.** Each destination should be reachable by touch or keyboard. Keep the active tab identifiable when color alone is hard to distinguish.
 
-## Validation
+## Try the edges
 
-- `node scripts/check-lite-readings.mjs`: observations override forecast measurements; missing and zero values differ; station and forecast outages are independent; last readings persist; town browsing preserves station identity; missing/invalid URL coordinates are ignored and valid zero coordinates work.
-- Lite rendered-state and browser compatibility checks pass.
-- Preview rendered at 360, 768 and 1366 pixels in light/dark themes. Desktop and mobile sample screenshots are in `docs/stormdesk-lite-preview-*.png`.
-- Native labeled controls and visible focus styling support keyboard navigation.
-- The user's open hosted browser showed Connect station, so private Tempest readings could not be compared with a live authenticated response. Connect Tempest on that origin to complete that account-specific check. No credentials were read or logged.
-- Performance benchmarking was excluded as requested.
+Inspect at phone, tablet and desktop widths in light and dark modes. Increase the text size and try a long warning. Verify the warning remains readable and the controls stay within reach. Test an interrupted refresh independently from an empty first visit. Returning to the station after browsing a town should bring back the station name and readings.
+
+Share only a [reproducible demo capture](../../scripts/README.md). Include the viewport and the step that exposed the problem.

@@ -1,22 +1,28 @@
-# Stormdesk Lite validation
+[Lite guide](SPECIFICATION.md) · [Contributing](../../CONTRIBUTING.md)
 
-## Completed checks
+# Check Lite before a release
 
-- Live Lite JavaScript parses without bundling or third-party dependencies.
-- Forecast-only startup, location search, weather refresh, cached fallback, unit conversion, and theme selection use the existing provider and settings modules.
-- Server mode reads normalized observations from `/api/v1`; stale observations remain visible and missing values stay unavailable.
-- NWS warning text is treated as text, not executable markup.
-- Tempest credentials are validated before they are saved. Ecowitt setup verifies that a StormDesk host is present.
-- Protected hosts support the existing pairing-code flow and revocable editor token.
-- Radar does not request its still image until Radar opens, and the interactive iframe is created only after Play. Leaving Radar destroys the iframe.
-- Advanced destinations route to the existing full StormDesk implementations without initializing them in Lite.
-- Browser compatibility, Lite rendered-state checks, Rust tests, and the existing nine-screen CI self-test pass.
+From the repository root, run the relevant checks with Node.js and Chromium. Set `CHROME` to your Chromium executable if necessary.
 
-## Operational checks after deployment
+```sh
+node scripts/check-browser-compat.mjs
+node scripts/check-stormdesk-lite.mjs
+node scripts/check-lite-readings.mjs
+node scripts/check-lite-history.mjs
+node scripts/check-lite-lifecycle.mjs
+```
 
-- `https://app.mystormdesk.com/lite/` returns the production Lite interface.
-- `https://mystormdesk.com/lite` redirects to that interface.
-- The marketing homepage links to Lite and serves its screenshot and GIF assets.
-- The repository and deployment remain reproducible from `main`.
+## Repeat the visible steps
 
-Hardware performance validation is excluded from completion.
+| Action | Expected result |
+| --- | --- |
+| Open `/lite/` in a clean profile and choose a place | Today shows the place you selected and a forecast once the request finishes. |
+| Change units and reopen the page | The reading converts and the browser remembers the choice. |
+| Compare zero wind with an absent reading in a fixture | Calm or zero stays distinguishable from unavailable wind. |
+| Switch places and inspect History | A chart from the previous place never appears as a reading for the new one. |
+| Open Radar, try playback where available, then leave | The viewer stops when you leave the tab. A constrained screen can still use the still image. |
+| Choose **Full dashboard** | The browser reaches the full interface even if the device normally starts in Lite. |
+
+Record the browser, viewport, source and result. Label fixture runs separately from a physical device trial. A simulated appliance user agent can exercise routing, but gives no measurement of that device’s graphics performance.
+
+[Rebuild the example screens](../../scripts/README.md) · [Report a failure](../../SUPPORT.md)

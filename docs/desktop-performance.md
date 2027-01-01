@@ -1,47 +1,96 @@
-# StormDesk desktop performance review
+[Field guide](README.md) · [StormDesk](../README.md)
 
-The largest steady cost on the tested Linux desktop was painting a mostly unchanged forecast. Its 4.13.3 AppImage used WebKitGTK 2.50.4. A full-screen weather window stayed visible on a second monitor even when another window had focus. Animated SVG images, CSS effects and the rain canvas continued running. The 4.13.5 main branch at `46ccbc4` had the same dashboard files as 4.13.3.
+# Keep a desktop or wall screen responsive
 
-## Measurements
+First check whether the dashboard can get weather. Then check whether the device can draw it. A working forecast in a browser on the same host is a useful way to separate those two problems.
 
-These figures describe one NVIDIA RTX 4080 running Wayland at 3840 × 2160 with 1.5× scaling. The dashboard had 2560 × 1440 logical pixels. CPU figures use 100% for one logical core. They include the GTK host and its WebKit web process.
+| What you see | Try first |
+| --- | --- |
+| Empty Linux window, station still reporting | [Use the browser or Safe renderer](#recover-a-blank-window) |
+| High CPU use when the screen is unattended | [Compare motion settings](#motion-eco-mode-and-pacing) |
+| Large clock appears after five minutes | [Choose how Wall display starts](#wall-display) |
+| Silent voice test | [Check Linux speech](technical-reference.md#linux-speech) |
+| Missing or old readings in both windows | [Check the host and station](hosting.md#check-the-installation) |
 
-| Controlled replay with Full motion | Before | Local build |
-| --- | ---: | ---: |
-| CPU while idle, window still focused | 103.7% | 4.3% |
-| CPU with animation active | 104.6% | 116.0% |
-| Animation frame callbacks per second while active | 15.1 | 40.9 |
-| CPU time per active frame callback | 69.5 ms | 28.4 ms |
+## Recover a blank window
 
-The idle workload consumed about 96% less CPU. During interaction the renderer delivered roughly 2.7 times as many callbacks, using about 11% more CPU in total. Callback counts measure the browser's opportunity to draw. They do not measure displayed frames, input latency, network responsiveness, GPU power or battery life.
+1. Wait about 20 seconds on Linux. If the embedded window never signals that it is ready, the desktop app tries to open the dashboard in your default browser. You can also use **Open dashboard in browser** from the tray.
+2. If needed, quit the app from the tray, then run `stormdesk --browser`. With an AppImage, use the executable path in place of `stormdesk`. This launches the collector and opens a browser on the actual local port.
+3. To test the embedded window again, stop the browser-mode process first. Start one copy with `WD_RENDER=safe stormdesk` or `stormdesk --render safe`. For an AppImage in the current directory, use `WD_RENDER=safe ./StormDesk_*_amd64.AppImage` with only one matching file present.
+4. Compare the launch line beginning with `stormdesk: render=` with a normal launch. If Safe works, keep that environment assignment in the desktop launcher and retest after restarting. The **Window rendering** control also offers Safe for the next launch. Check the startup line to verify which mode took effect.
 
-The comparison used a separate Wayland session and the same synthetic ten-day forecast, including showers and a thunderstorm, from `scripts/serve-design-preview.py`. The original used the bundled WebKitGTK with DMABUF disabled. The local variant used host WebKitGTK 2.54.3 with GPU rendering and the shared rain canvas. A GTK web view loaded each version with Full motion and a requestAnimationFrame counter. After startup, two five-second samples ran with motion active, followed by a transition interval, three idle samples, and one active sample after pointer input. CPU came from process CPU time divided by elapsed time. The counter itself ran during idle. This measures the combined changes to rendering and application code.
+If WebKit itself is unavailable, use the separate [Linux browser package](install.md) or a [headless server](hosting.md#run-without-a-desktop). Both can keep the local station archive.
 
-On the installed dashboard, three subsequent ten-second idle samples measured 3.1%, 2.9% and 3.3% of a core, including the network process. The original app had averaged approximately one core over the first 23 minutes of its session. Those live observations cover different intervals. Use the controlled comparison above for before-and-after estimates.
+### What each switch does
 
-## Changes
+The Linux launcher checks `WD_RENDER`, then `--render`, then its saved configuration. The [renderer selection](../src-tauri/src/lib.rs) happens before the first window opens.
 
-- On Linux WebKit, Full motion pauses decorative weather artwork after 12 seconds without input or on loss of window focus. Pointer movement, a click, scrolling, typing or renewed focus restarts the artwork. The clock, weather updates, gauge activity, alerts and radar scheduling remain independent. **Settings → Appearance → Motion → Continuous** keeps visible artwork moving for wall displays. Hidden pages and reduced-motion preferences still take priority.
-- Desktop WebKit shares the forecast rain canvas even when GPU rendering is available. The current conditions image switches to its static counterpart when the desk is resting.
-- Numeric transitions skip text writes when the value displayed to the user has not changed. The raw observation still advances. Local wind widgets paint the newest sample when opened. Gauges still receive every rapid wind event. Device status changes no longer rebuild unrelated astronomy content.
-- The coverage endpoint uses independent SQLite aggregates in one statement. On 2,628,000 synthetic minute observations, a seven-run median dropped from 122.19 ms to 0.77 ms. This result applies only to the coverage query. Another test of the five-year daily summary cache measured about 3 seconds cold and 0.06 ms cached.
-- The archive browser test now uses a completed calendar year. The old UTC fixture could send a date in the future to a browser in a US time zone.
+| Mode | Effect |
+| --- | --- |
+| `auto` | Disables the WebKit DMABUF renderer. For an AppImage on detected Intel or AMD graphics, it also turns off compositing. |
+| `safe` | Disables both paths regardless of vendor. A busy CPU can be the cost of software rendering. |
+| `gpu` | Leaves those WebKit overrides unset by StormDesk. Try it only where the graphics stack works reliably. |
 
-## Local packaging and recovery
+`WD_PREFER_GPU=1` selects the GPU path in Auto. An explicit Safe choice takes precedence. A driver or packaging change can affect the result, so include the package type and renderer line when [reporting a display problem](../SUPPORT.md).
 
-The standard portable AppImage build remains available. The extra local package is intended for a machine where the host graphics stack has been verified. With the normal Linux build prerequisites, Docker and squashfs-tools installed, run these from the project root.
+## Motion, eco mode and pacing
 
-```sh
-scripts/build-appimage.sh
-scripts/build-local-webkit.sh
-```
+Use **All tools → Settings → Appearance** on the affected screen. Change one control at a time, return to Weather and compare the same forecast at the same window size.
 
-The local variant is written to `src-tauri/target/appimage-ubuntu/release/bundle/appimage/StormDesk-local.AppImage`. It uses system libraries on Wayland when the executable's dependencies resolve. Otherwise it starts the portable runtime. The launcher sets `WD_PREFER_GPU=1` for the system path. Explicit Safe mode still takes precedence. To test the portable fallback after quitting, launch the local AppImage with `WD_BUNDLED_WEBKIT=1`. A subsequent upstream update may replace this local build.
+- **Auto** selects Lite motion for an active Eco setting or a detected software renderer. Otherwise it uses Full.
+- **Full** draws weather effects. On Linux WebKit and limited renderers, decorative art can rest after 12 seconds without interaction or when the window loses focus. Move the pointer or refocus the window to wake it. The clock, station feed and alerts have separate schedules.
+- **Continuous**, where available, keeps Full artwork active while visible. It can raise steady CPU usage on an unattended screen.
+- **Lite** keeps smaller transitions while reducing effects. **Off** removes motion. Under ordinary settings the operating system’s reduced-motion request or the e-ink palette selects Off.
+- **Eco mode** changes how often work runs. Auto selects it when the browser reports four logical cores or fewer. It doubles many polling intervals and hides clock seconds. Overnight pacing can slow updates further. Storm mode can restore normal polling. Some jobs, including the clock and local packet checks, have their own cadence.
+
+For a temporary comparison, load `/?motion=off#desk`, `/?motion=lite#desk` or `/?motion=full#desk`. Remove the query to return to saved preferences. These explicit test values override the usual reduced-motion selection. Browser compatibility mode can still force Off.
+
+A still radar image on Weather is expected with Eco or reduced effects. Select it to open Radar. A constrained device may keep a snapshot there as well. Confirm its receipt time before comparing it with current station readings.
 
 ## Wall display
 
-Pin the distance-readable view with **Settings → Appearance → Keep Wall display on this screen**. The working display takes its readings from the existing forecast, station updates and gauge calculations. It uses static artwork, updates the visible clock once per minute and keeps the existing alert banner. Choose **Full dashboard** to restore the normal layout.
+Two controls serve different purposes. **Station view → Layout → Wall** changes the station layout. **All tools → Weather → Wall display** opens the full dashboard’s distance view with a large clock, readings, daily ranges and hourly weather. The latter uses static artwork and updates the displayed clock each minute.
 
-**Forecast & sky** switches to Wall display after five minutes without input by default. This uses a single timeout and a timestamp updated on input. It runs on visible dashboards even when another window has focus. It skips dialogs, radar, other sections, kiosk mode and rotation. Input wakes the dashboard and restores the scroll position. This temporary view never changes the saved layout. Turn off **Show Wall display after 5 minutes of inactivity** under **Settings → Appearance** to opt out on this screen.
+| Use case | Setting on this screen |
+| --- | --- |
+| Always show the distance view | Choose **Keep Wall display on this screen** in Appearance, or open `/?wall=1`. |
+| Return to the regular view | Choose **Full dashboard**. |
+| Use a temporary display when idle | Enable **Show Wall display after 5 minutes of inactivity**. A tap, key or pointer movement returns to the previous position. |
+| Control startup on a desktop | Launch with `WD_WALL_DISPLAY=1` to pin or `WD_WALL_DISPLAY=0` to unpin. Subsequent launches keep the saved choice. |
 
-Use the **Wall display** button on Weather to pin the view. Launch with `WD_WALL_DISPLAY=1` or open `?wall=1` to pin it explicitly. Launch the desktop with `WD_WALL_DISPLAY=0` to unpin it without changing the idle preference. Ordinary launches keep the saved choice. The measurements above were taken on the standard dashboard before adding Wall display.
+The temporary switch is on by default for a visible Weather outlook. It skips other sections, open dialogs, radar, kiosk mode and automatic rotation. A window can still be visible while another window has focus. The idle switch leaves the saved layout and pin choice alone.
+
+## Measurements
+
+The following historical comparison is useful for interpreting CPU measurements. It predates Wall display. It compares **two complete rendering configurations** on one Linux machine and does not estimate the performance of a current release on your hardware.
+
+| Full motion, same forecast | Original portable build | Local experimental build |
+| --- | ---: | ---: |
+| Idle CPU with the window focused | 103.7% | 4.3% |
+| CPU during interaction | 104.6% | 116.0% |
+| Animation callbacks per second while active | 15.1 | 40.9 |
+| CPU time per active callback | 69.5 ms | 28.4 ms |
+
+The idle change saved almost a logical core. Active CPU increased while callback frequency rose by a factor of 2.7. A callback is an opportunity for the browser to draw. It tells us little on its own about displayed frame rate, latency, GPU power or battery life.
+
+**How the comparison was made**
+
+- One RTX 4080 drove a 3840 × 2160 Wayland display at 1.5× scale, giving the dashboard 2560 × 1440 logical pixels. CPU combined the GTK host and WebKit web process, with 100% equal to one logical core.
+- The 4.13.3 AppImage used WebKitGTK 2.50.4 with DMABUF disabled. The dashboard files matched commit `46ccbc4`. The local variant used WebKitGTK 2.54.3 from the system, GPU rendering and a shared canvas for rain.
+- The [preview server](../scripts/serve-design-preview.py) supplied identical simulated weather for ten days. The test counted animation callbacks during two five-second active samples, an idle transition, three idle samples and one sample after pointer input. The counter kept running throughout.
+- A separate installed-session check that also counted the network process recorded 3.1%, 2.9% and 3.3% in ten-second idle intervals. Its sampling window differed from the controlled run.
+
+Archive timing is a separate measurement. With 2,628,000 synthetic minute readings, a coverage query using independent SQLite aggregates took a median of 0.77 ms over seven runs, down from 122.19 ms. In another trial the first five-year daily summary took about three seconds and the cached result took 0.06 ms. Neither timing measures the time to paint a chart.
+
+## Local packaging and recovery
+
+For a machine-specific WebKit comparison on x86-64 Linux, start with the normal native build dependencies, Docker and `squashfs-tools`. Run from the repository root with a single portable AppImage in the build output.
+
+```sh
+bash scripts/build-appimage.sh
+bash scripts/build-local-webkit.sh
+```
+
+The [second script](../scripts/build-local-webkit.sh) produces `src-tauri/target/appimage-ubuntu/release/bundle/appimage/StormDesk-local.AppImage`. On Wayland it tries system WebKitGTK when the executable can resolve its libraries. Otherwise it uses the bundled runtime. Launch with `WD_BUNDLED_WEBKIT=1` for a controlled fallback comparison.
+
+Keep this variant local and unsigned. An upstream update can replace it. For a reproducible report, record the release, graphics vendor, renderer mode, scaling, visible layout and whether the screen had focus during each sample.

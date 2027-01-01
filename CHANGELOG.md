@@ -1,8 +1,8 @@
-# StormDesk release notes
+# StormDesk release history
 
-[Current downloads](https://github.com/d4vid87/stormdesk/releases/latest) · [Open StormDesk](https://app.mystormdesk.com/) · [Upgrade and setup](README.md#install-stormdesk)
+[Get the current build](https://github.com/d4vid87/stormdesk/releases/latest) · [Choose a package](docs/install.md) · [Read the field guide](docs/README.md)
 
-The current release supersedes every earlier build. Older versions are deprecated and retained for rollback. Their original release notes appear below for reference.
+Before updating, [back up each station](docs/hosting.md#back-up-each-station). Update the computer that collects readings to get host changes. The hosted web dashboard updates separately. Only the newest release receives fixes. Keep earlier builds for rollback.
 
 ## [4.15.1] - 2026-12-31
 
