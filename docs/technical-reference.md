@@ -16,7 +16,7 @@ A temperature can come from a sensor in your yard, a model grid cell or a saved 
 
 ## Quick start
 
-Open [the dashboard](https://app.mystormdesk.com/). Use **Find my weather** to try a location or **Bring my station** for a sensor. For read-only viewing, open the host’s address directly. **Join my home** starts editor pairing and requires a code from the host. A place alone is enough for a forecast. A station adds measured conditions and access to the history that source can supply.
+Open [the dashboard](https://app.mystormdesk.com/). The first screen lets you [connect Tempest](provider-setup.md#tempest), choose **Other stations** for another sensor or choose **Use a location** for a forecast. For read-only viewing, open the host’s address directly. **Join my home** starts editor pairing and requires a code from the host. A station adds measured conditions and access to the history that source can supply.
 
 Follow the [first-screen walkthrough](screens.md) or [connect a station](provider-setup.md#connect-a-station). For a worked example of comparing an hourly forecast with observations, see [Follow a day from forecast to rainfall](forecast.md).
 

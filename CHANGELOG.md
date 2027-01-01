@@ -4,6 +4,12 @@
 
 Before updating, [back up each station](docs/hosting.md#back-up-each-station). Update the computer that collects readings to get host changes. The hosted web dashboard updates separately. Only the newest release receives fixes. Keep earlier builds for rollback.
 
+## [4.15.4] - 2027-01-01
+
+- First-time setup on the web and in installed apps now opens in the Station console. **Get your token** shows where to find a personal use token. Select **Open Tempest settings** to get one.
+- Copy your token, return to StormDesk and select **Paste**, then **Find stations**. On **Choose your station**, pick a station by name. When it’s ready, select **Open Station view**.
+- For a different weather source, choose **Other stations**, **Use a location** or **Join my home**.
+
 ## [4.15.3] - 2027-01-01
 
 - The Windows setup EXE and uninstaller now use the same tornado icon as the installed StormDesk app.

@@ -6,7 +6,7 @@
 
 ## Start with a place
 
-Open [StormDesk](https://app.mystormdesk.com/) and choose **Find my weather**. Enter your town or postcode, press **Find weather** and select the right region. If you have a sensor or want to try sample data, [choose a starting point](quickstart.md).
+Open [StormDesk](https://app.mystormdesk.com/) and choose **Use a location**. Enter your town or postcode, press **Find weather** and select the right region. If you have a sensor or want to try sample data, [choose a starting point](quickstart.md).
 
 ## Find your way around
 
@@ -69,7 +69,7 @@ The [host](hosting.md) receives and stores readings. Keep it running. On another
 ### Pair an editor
 
 1. On the owner screen, select **Settings → More tools → Household access → Pair another device**.
-2. On the new device, open the host’s ordinary address and find **Viewer mode**. If the welcome screen appears, choose **Join my home**. The guest page at `/public` hides the pairing form.
+2. On the new device, open the host’s ordinary address and find **Viewer mode**. If **Connect your Tempest** appears, choose **Join my home**. The guest page at `/public` hides the pairing form.
 3. Enter the host address, six-digit code and a device name. Select **Pair** within ten minutes. The code works once.
 4. On the owner screen, check **Paired devices**. You can revoke the device there. On an older host, [check the legacy access setting](technical-reference.md#sharing-a-read-only-dashboard) before sharing.
 

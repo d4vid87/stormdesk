@@ -130,15 +130,23 @@ pub fn run_headless() {
 }
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
-pub fn open_browser(port: u16) -> bool {
-    let url = format!("http://127.0.0.1:{port}");
+fn browser_command() -> std::process::Command {
     #[cfg(target_os = "linux")]
-    let result = std::process::Command::new("xdg-open").arg(&url).spawn();
+    let command = std::process::Command::new("xdg-open");
     #[cfg(target_os = "macos")]
-    let result = std::process::Command::new("open").arg(&url).spawn();
+    let command = std::process::Command::new("open");
     #[cfg(target_os = "windows")]
-    let result = std::process::Command::new("cmd").args(["/C", "start", "", &url]).spawn();
-    result.is_ok()
+    let command = {
+        let mut cmd = std::process::Command::new("cmd");
+        cmd.args(["/C", "start", ""]);
+        cmd
+    };
+    command
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+pub fn open_browser(port: u16) -> bool {
+    browser_command().arg(format!("http://127.0.0.1:{port}")).spawn().is_ok()
 }
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]

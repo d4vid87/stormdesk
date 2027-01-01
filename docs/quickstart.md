@@ -16,20 +16,20 @@ Like this layout? In the live app, choose **Layout → Console** and **Theme →
 
 ## Use your location
 
-1. [Open StormDesk](https://app.mystormdesk.com/) and select **Find my weather**. A forecast works without a StormDesk account or a sensor.
+1. [Open StormDesk](https://app.mystormdesk.com/) and select **Use a location** below the Tempest setup. A forecast works without a StormDesk account or a sensor.
 2. Enter a town or postcode, select **Find weather**, then choose the matching region in the results. If the list is empty, try the nearest larger town.
-3. Look for **Your weather is ready**. The **Station reading** step says **not required** because you chose a place. If the forecast fails to load, select the result again to retry.
+3. Look for **Your weather is ready**. The **Station reading** step says **not required** because you chose a place. If the forecast fails to load, select **Retry weather check**. Choose **Open Station view** to continue.
 4. When Station view opens, check the place name above the temperature. **Estimate** identifies conditions from a forecast service. Read across **Hourly forecast** to find the next temperature change. Choose **Layout → Planner** to see the hourly and daily forecasts together.
 
-**Already past the welcome screen?** Open **Settings → Everyday → Weather location** to change places. Use **Region & units** for the clock and measurement system, then choose **Save changes**. Use **°F** or **°C** in the Station header to change units on this screen only.
+**Already past setup?** Open **Settings → Everyday → Weather location** to change places. Use **Region & units** for the clock and measurement system, then choose **Save changes**. Use **°F** or **°C** in the Station header to change units on this screen only.
 
 ## Connect a station
 
-On the welcome screen, choose **Bring my station** and select the brand under **Weather station**. If you started with a town, open **Settings → My station** instead.
+The first screen is **Connect your Tempest**. For another brand, choose **Other stations** and select your model. If you started with a town or chose **Explore without setup**, open **Settings → My station**.
 
 | Where your readings come from | First step |
 | --- | --- |
-| [Tempest](provider-setup.md#tempest) | Enter your personal use token, choose **Find stations** and select your station. Keep the token private. |
+| [Tempest](provider-setup.md#tempest) | Choose **Open Tempest settings** to get a personal use token. Copy it, return to StormDesk and choose **Paste**. Select **Find stations**, choose your station and select **Open Station view**. |
 | [A console that sends readings](provider-setup.md#consoles-that-send-readings) | Run a [desktop or server host](hosting.md) on your network. Choose the brand and town, then configure the console to upload to that host. The public web app cannot receive those uploads. |
 | [A device StormDesk polls](provider-setup.md#stations-the-host-polls) | Check the address or provider credentials for your model. For WeatherLink Live, try **Find console** on the host. |
 | [WeeWX](weewx.md) | Set up the StormDesk receiver, then configure WeeWX to forward the observations. |

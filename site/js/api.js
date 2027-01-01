@@ -154,12 +154,6 @@ export function station(id = settings().stationId) {
   return getJSON(`${SWD}/stations/${id}?${qs({ token: settings().token })}`);
 }
 
-// Every station the token can see. The setup wizard's whole job: a station ID is a number
-// nobody has memorised, and it is right there in the account.
-export function stations() {
-  return getJSON(`${SWD}/stations?${qs({ token: settings().token })}`);
-}
-
 export function normalizeStationObs(body) {
   const aliases = { air_temp: 'air_temperature', rh: 'relative_humidity', wind_dir: 'wind_direction', local_day_precip_accumulation: 'precip_accum_local_day' };
   return { ...body, obs: (body.obs || []).map(row => {
