@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://mystormdesk.com/updates/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>StormDesk 4.15.4 · Station console setup</title>
+      <description>Learn where to get your Tempest token, choose your station by name and check its first reading before you open Station view.</description>
+      <link>https://mystormdesk.com/releases#v4-15-4</link>
+      <guid isPermaLink="false">urn:stormdesk:stormdesk-release-4-15-4</guid>
+      <pubDate>Fri, 01 Jan 2027 20:14:58 GMT</pubDate>
+    </item>
+    <item>
       <title>StormDesk 4.15.3 · Windows installer icon</title>
       <description>The Windows setup program and uninstaller now show the StormDesk tornado. The left monitor on mystormdesk.com refreshes to the current Station view for returning visitors.</description>
       <link>https://mystormdesk.com/releases#v4-15-3</link>

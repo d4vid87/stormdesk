@@ -40,8 +40,8 @@ assert.doesNotMatch(read('dryline/live/index.html') + read('dryline/live/js/stat
 assert.doesNotMatch(read('help.html'), /All tools|Customize desk/i);
 assert.doesNotMatch(read('releases.html'), /All tools/i);
 assert.match(read('sample/console.js'), /append\(clone\('radar'\)\)/);
-assert.match(read('updates/feed.xml'), /mystormdesk\.com\/releases#v4-15-3/);
-assert.match(read('releases.html'), /id="v4-15-3"/);
+assert.match(read('updates/feed.xml'), /mystormdesk\.com\/releases#v4-15-4/);
+assert.match(read('releases.html'), /id="v4-15-4"/);
 assert.doesNotMatch(home, /\/sample\/|assets\/gallery\/|carbon-preview/);
 assert.match(home, /<link rel="canonical" href="https:\/\/mystormdesk\.com\/">/);
 assert.match(read('dryline/pages.js'), /https:\/\/app\.hookecho\.io\/\?dock=focus/);
