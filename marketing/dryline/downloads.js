@@ -41,7 +41,7 @@ function downloadMarkup(){
 
 // StormDesk embeds the release number in each filename. Keep verified links
 // available immediately, including when GitHub's API is blocked or rate-limited.
-const bundledRelease={version:'4.15.2'}
+const bundledRelease={version:'4.15.3'}
 function readStormRelease(data){
  const version=/^v(\d+\.\d+\.\d+)$/.exec(data?.tag_name)?.[1]
  if(!version||!Array.isArray(data.assets))return null
