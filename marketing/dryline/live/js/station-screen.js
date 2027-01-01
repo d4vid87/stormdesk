@@ -6,7 +6,7 @@ import { coords, settings, configured } from './app.js';
 import { cacheContext } from './desk.js';
 import * as api from './api.js';
 import { observeStation } from './station-snapshot.js';
-import { mount } from '../station/index.js?v=station1';
+import { mount } from '../station/index.js?v=station2';
 
 const byId = id => document.getElementById(id);
 
