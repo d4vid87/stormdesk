@@ -1,229 +1,136 @@
-# StormDesk and Home Assistant
+[Field guide](README.md) · [StormDesk](../README.md)
 
-StormDesk publishes your station to Home Assistant over MQTT, evaluates your alert rules
-server-side, and reads Home Assistant entities back onto the dashboard. None of it needs a browser
-to be open, and none of it needs a cloud account.
+# Connect StormDesk to Home Assistant
 
-- [What you get](#what-you-get)
-- [Publishing the station](#publishing-the-station)
-- [The entities](#the-entities)
-- [Alerts](#alerts)
-- [Radar card](#radar-card)
-- [Reading Home Assistant back](#reading-home-assistant-back)
-- [Blueprints](#blueprints)
-- [The JSON API](#the-json-api)
-- [When it doesn't work](#when-it-doesnt-work)
+A computer running [StormDesk](hosting.md) can feed station readings to Home Assistant while every display sleeps. Choose the connection that suits your station.
 
-## What you get
+| Goal | Start here |
+| --- | --- |
+| Discover a station with a saved ID as one device | [Publish over MQTT](#publishing-the-station) |
+| Read a single measurement, including from a station without an ID | [Use the JSON feed](#the-json-api) |
+| Send a notification based on wind, rain or an alert | [Try an automation](#blueprints) |
+| Inspect Home Assistant entities from StormDesk | [Read entity states](#reading-home-assistant-back) |
 
-One Home Assistant device with fifteen sensors under it, discovered automatically, surviving a
-restart of either side. No custom component to install and nothing to add to
-`configuration.yaml` — the discovery topics are retained, so Home Assistant finds the device on
-its own.
-
-**Everything on the wire is SI**: °C, m/s, hPa, mm. Always, whatever the dashboard is set to
-display. A units switch on the dashboard must never rewrite months of Home Assistant history, and
-Home Assistant converts for display anyway.
+Work from the desktop or a paired editor on a trusted network. In Station view, open **All tools** first. Keep credentials and exported settings private.
 
 ## Publishing the station
 
-Settings → **Home Assistant** → *Publish the station*.
+1. Confirm a recent observation in **History**. Check that the host has a nonempty station ID in [`/api/v1`](#the-json-api). The MQTT publisher needs this ID to name its topics. Saving a non-Tempest brand in the current settings form clears the ID. In that case use the REST example below.
+2. Connect the [Home Assistant MQTT integration](https://www.home-assistant.io/integrations/mqtt/) to your broker and enable discovery. Note the discovery prefix, normally `homeassistant`.
+3. In StormDesk, open **Settings → More tools → Home Assistant & MQTT → Publish the station**. Enter the broker address, username, password and matching prefix. Use `mqtts://broker.example:8883` for TLS or `mqtt://192.168.1.10:1883` for plain MQTT on a trusted LAN. Substitute your broker’s address.
+4. Choose **Test both**. This saves the connection details and asks the broker to acknowledge a retained `online` message. Read the **broker** result. The separate **Home Assistant** result can report a missing URL if you only publish.
+5. Choose **Save changes**. In Home Assistant, find the station device under the MQTT integration. Compare its temperature and update time with the next archived reading.
 
-| Field | What goes in it |
+The broker account needs permission to publish to the station and discovery topics. A successful status test alone cannot confirm discovery permissions. A WebSocket listener (`ws://` or `wss://`) uses the browser publisher, which depends on an open page. Use the MQTT listener for unattended collection.
+
+### The entities
+
+For station ID `4312`, the host sends temperature to `stormdesk/4312/temp`. Its discovery record is `homeassistant/sensor/wd_4312_temp/config` with the default prefix. The host announces 15 measurement sensors and four derived or event sensors. Only available readings generate values.
+
+| Topic suffix | Meaning and units on the broker |
 | --- | --- |
-| MQTT broker | `mqtt://192.168.1.10:1883`, or `mqtts://…` for TLS. A bare hostname works too. |
-| MQTT username / password | Only if your broker asks for them. |
-| Discovery prefix | `homeassistant` unless you changed it in Home Assistant's MQTT settings. |
+| `temp`, `humidity`, `pressure` | °C, percent, hPa |
+| `wind_avg`, `wind_gust`, `wind_lull`, `wind_dir` | Three speeds in m/s and direction in degrees |
+| `rain`, `day_rain` | Interval amount and daily total in mm |
+| `uv`, `solar`, `lux` | UV index, irradiance in W/m², illuminance in lx |
+| `battery`, `strikes`, `strike_dist` | Volts, strike count, distance in km |
+| `feels_like`, `pressure_trend` | Apparent temperature in °C and a trend based on a pressure reading at least three hours earlier |
+| `alert`, `rule` | Alert title and last custom rule title |
+| `status` | Connection availability, separate from the sensors. The broker publishes `offline` on unexpected disconnect. |
 
-Then press **Test both**. It connects for real and waits for the broker to acknowledge a
-published message, rather than just checking that the socket opened — a broker that rejects your
-password accepts the TCP connection first, which is why "it connected" was never worth reporting.
-
-Mosquitto with no authentication needs nothing beyond a listener. With authentication, whatever
-user you give StormDesk needs write access to `stormdesk/#` and to your discovery prefix.
-
-> **`ws://` is a different listener.** Older versions of StormDesk published from the browser
-> over a WebSocket, so the setting wanted a `ws://` URL and your broker needed
-> `protocol websockets`. Publishing moved into the server, which speaks plain MQTT — if you are
-> upgrading, change the address to `mqtt://` and the port from 9001 to 1883. StormDesk says so
-> if you leave a `ws://` address there.
-
-Topics, if you want them directly:
-
-```
-stormdesk/<station id>/temp          retained, °C
-stormdesk/<station id>/wind_avg      retained, m/s
-stormdesk/<station id>/day_rain      retained, mm
-stormdesk/<station id>/status        online | offline   (offline is the broker's last will)
-homeassistant/sensor/wd_<station id>_temp/config           retained discovery
-```
-
-Discovery is re-sent every fifteen minutes, so a broker that lost its retained set — a fresh
-container, a `mosquitto -c` with no persistence — gets it back without anyone restarting anything.
-
-Changing your station ID leaves the old device's retained configs on the broker. Clear them with
-one `mosquitto_pub -t 'homeassistant/sensor/wd_<old id>_temp/config' -r -n` per topic, if the
-duplicate device bothers you.
-
-## The entities
-
-Fifteen sensors straight off the archive:
-
-`temperature` · `humidity` · `pressure` · `wind` · `gust` · `wind lull` · `wind direction` ·
-`uv` · `solar` · `lux` · `rain` · `day rain` · `battery` · `strikes` · `strike distance`
-
-and four more that Home Assistant would otherwise need a template sensor per house to work out:
-
-| Entity | What it is |
-| --- | --- |
-| `feels_like` | Heat index above 27 °C, wind chill below 10 °C, the plain reading between — the same two formulas the dashboard's hero uses, so they agree. |
-| `pressure_trend` | A word: `falling rapidly`, `falling`, `steady`, `rising`, `rising rapidly`. |
-| `alert` | The headline of the worst NWS warning in force. Empty when nothing is out. |
-| `rule` | The last of your own alert rules to fire, as the text you would have seen on the dashboard. |
-
-The first thirteen carry `expire_after`, so a station that stops reporting shows as unavailable
-rather than serving a frozen number forever. `alert` and `rule` deliberately do not: a quiet
-fortnight is not a fault, and an alert sensor that went unavailable is an automation that silently
-stopped working.
-
-`configuration_url` on the device links back to the dashboard, so the Home Assistant device page
-has a way in.
-
-## Alerts
-
-The rules you write under Settings → **Alert rules** are evaluated by the StormDesk server, not
-by the page. That is the whole point: a tablet that sleeps at midnight used to be a house with no
-frost warning.
-
-The server watches the archive, applies the same thresholds, the same hold times, the same
-AND conditions and the same re-arm behaviour the dashboard applies, and pushes through every
-channel you have configured — ntfy, a webhook, and the `rule` topic on the broker. It also polls
-the National Weather Service and pushes severe warnings the same way. The page stops pushing when
-it notices the server is doing it, so nothing arrives twice.
-
-**Test push channels**, in the notifications section of Settings, sends one real notification down
-every configured channel. Real on purpose: a test that takes a different path to your phone than
-the alerts do tests nothing.
-
-Static self-hosts — the site served by a plain web server with no StormDesk process behind it —
-have no server to do this, and the page keeps evaluating rules itself while it is open.
-
-## Radar card
-
-Add a [Picture card](https://www.home-assistant.io/dashboards/picture/) in your dashboard editor
-and paste this configuration in **Show code editor**. The card displays a still image and opens
-StormDesk's Radar tab when tapped, so it works in narrow mobile layouts.
-
-```yaml
-type: picture
-image: https://radar.weather.gov/ridge/standard/KLWX_0.gif
-alt_text: Latest National Weather Service radar for Sterling, Virginia
-tap_action:
-  action: url
-  url_path: "http://stormdesk-nas:8088/#lab"
-```
-
-Replace `KLWX` with [your NWS radar station](https://radar.weather.gov/) and update the alt text.
-Use the StormDesk address your phone can reach. For access away from home, use your existing
-HTTPS proxy or VPN. Reload the Home Assistant dashboard to request a fresh image. The image
-shows the scan timestamp, and the interactive radar opens in StormDesk.
-
-## Reading Home Assistant back
-
-Settings → **Home Assistant** → *Read entities back*. Paste the Home Assistant URL and a
-long-lived access token (Home Assistant → your profile → Security → Long-lived access tokens),
-then press **List entities** and tick what you want on the dashboard.
-
-The list is fetched by the StormDesk server, which means two things worth knowing:
-
-- The token stays on the server. It is never sent to a browser.
-- **You no longer need `cors_allowed_origins` in `configuration.yaml`.** Home Assistant sends no
-  CORS headers unless its YAML says to, which is why this used to fail for most people until they
-  edited a config file. The request is same-origin now.
-
-A static self-host still takes the old path — the browser calls Home Assistant directly — and
-still needs the CORS block:
-
-```yaml
-http:
-  cors_allowed_origins:
-    - http://tauri.localhost
-    - http://<the LAN address of the dashboard>
-```
-
-This is read-only, deliberately. Turning things on and off is Home Assistant's job; a dashboard on
-a LAN with no authentication that can throw a socket would sink the trust model this app
-documents.
+StormDesk retains sensor messages and repeats discovery every 15 minutes. Archive-based sensors have a 30-minute expiry. The two alert topics have no such timer. Check timestamps before relying on retained values. Changing the dashboard’s units leaves the published units unchanged.
 
 ## Blueprints
 
-Three importable automations live in [`blueprints/automation/stormdesk`](../blueprints/automation/stormdesk).
-In Home Assistant: Settings → Automations & scenes → Blueprints → **Import blueprint**, and paste
-the URL of the raw file.
+Open a file below and copy its GitHub URL. In Home Assistant, go to **Settings → Automations & scenes → Blueprints → Import blueprint**. Paste the URL and preview it. After [importing the blueprint](https://www.home-assistant.io/docs/automation/using_blueprints/), select it, choose the station’s MQTT sensor and save an automation. Enter thresholds in the units **Home Assistant** displays.
 
-| Blueprint | What it does |
+| Blueprint | What will happen |
 | --- | --- |
-| [`severe-alert-critical-push`](../blueprints/automation/stormdesk/severe-alert-critical-push.yaml) | Sends a critical notification — one that overrides silent mode and Do Not Disturb — when the `alert` sensor picks up a warning. |
-| [`wind-gust-threshold`](../blueprints/automation/stormdesk/wind-gust-threshold.yaml) | Runs anything you like when gusts stay over a number, and optionally something else when they drop back. |
-| [`daily-rain-skip-irrigation`](../blueprints/automation/stormdesk/daily-rain-skip-irrigation.yaml) | Waters at a set time unless your own gauge says the garden already got some. |
+| [Gust threshold](../blueprints/automation/stormdesk/wind-gust-threshold.yaml) | Runs an action after gusts stay above the threshold for the hold time. An optional second action runs after they stay below it for the same time. |
+| [Rain and irrigation](../blueprints/automation/stormdesk/daily-rain-skip-irrigation.yaml) | Checks **day rain** at the scheduled time. Only a value strictly above the threshold skips watering. An equal or unavailable value takes the watering branch. |
+| [Critical phone notification](../blueprints/automation/stormdesk/severe-alert-critical-push.yaml) | Requests a high-priority notification on a companion-app phone when the alert sensor changes to a usable, nonempty value. The blueprint does not filter by severity. |
 
-Thresholds are typed in the unit the sensor shows in Home Assistant. 10 m/s is about 22 mph;
-5 mm is about a fifth of an inch.
+Test both branches with notifications before connecting equipment. For instance, with a 5 mm irrigation threshold, a reading of 5 mm waters and 6 mm skips. If the unavailable case is unsuitable, add a separate availability check before using the automation.
+
+### Alerts
+
+In StormDesk, **Settings → Alerts & sound → Custom alert rules** configures the thresholds and hold times the host checks. The host also checks the official feed for the home location. Notification categories and quiet hours affect delivery.
+
+> [!WARNING]
+> **Push delivery → Test push channels** can send a real notification through ntfy, a webhook and the MQTT `alert` topic. An automation listening there can fire during the test. Check what it controls first.
+
+The host can clear `alert` with an empty message when warnings end. A retained title can be old or come from a test. Check the [official warning source](provider-setup.md#forecasts-and-warnings) for current conditions.
 
 ## The JSON API
 
-`GET /api/v1` on the dashboard's own address. Named fields, SI, no credentials, and a version
-number that means it. Everything else this server answers is shaped for the page and free to
-change with it; this one is not.
+Read `GET /api/v1` from the host’s address. This works independently of MQTT. The host can also advertise `_stormdesk._tcp` over mDNS with `path=/api/v1` and its version.
 
-```json
-{
-  "api": 1,
-  "version": "3.2.0",
-  "units": "si",
-  "station": { "id": "12345", "name": "Home", "source": "", "lat": 41.87, "lon": -72.8 },
-  "current": {
-    "at": 1787537000,
-    "temp": 20.1, "humidity": 54, "pressure": 1013.2,
-    "wind_avg": 2.1, "wind_gust": 4.4, "wind_dir": 190,
-    "uv": 0.4, "solar": 33, "rain": 0, "day_rain": 1.2,
-    "feels_like": 20.1, "pressure_trend": "steady"
-  },
-  "forecast": { "days": [ { "at": 1787529600, "high_c": 27.4, "low_c": 14.1, "precip_chance": 10, "wmo_code": 3 } ] },
-  "health": { "wll": { "at": 1787536980, "ok": true, "what": "ok · waiting for next write slot", "rows": 412 } }
-}
+```sh
+curl -fsS http://192.168.1.20:8088/api/v1 |
+  jq '{api, units, id: .station.id, time: .current.at, temperature: .current.temp}'
 ```
 
-`current` is the newest row of the archive. A field the station does not measure is `null`, not
-missing. The forecast is five days from open-meteo, cached for fifteen minutes.
+Expect `api` to be `1` and `units` to be `si`. The response includes station coordinates and device health. Keep it on a trusted network. The endpoint requires no editor credentials.
 
-The dashboard also announces itself on the LAN over mDNS as `_stormdesk._tcp`, with `version`
-and `path=/api/v1` in its TXT record, so something looking for it does not have to be told an
-address.
+- `current` holds the newest usable archive row. Check `at` in Unix seconds. Missing measurements can be `null`, derived fields can be absent and an empty archive returns `current: null`.
+- `forecast.days` contains up to five Open-Meteo days, cached for 15 minutes. The forecast can be `null`. This feed is independent of the dashboard’s ten-day view.
+- `health` reports source activity and errors. When a value stops changing, check the source’s time and row count.
 
-## When it doesn't work
+### One temperature sensor without a broker
 
-**No device appears in Home Assistant.** Check Settings → *Test both* first. If the broker is
-green, check that Home Assistant's own MQTT integration points at the same broker, and that the
-discovery prefix matches on both sides.
+Add a [REST integration](https://www.home-assistant.io/integrations/rest/) entry to Home Assistant’s `configuration.yaml`. Replace the host address. If you already have a `rest:` section, append the list item to it. Check the configuration before restarting Home Assistant.
 
-**Sensors appear and immediately go unavailable.** That is `expire_after` doing its job: nothing
-has been written to the archive recently. Settings → Diagnostics shows what each station source
-last did.
+```yaml
+rest:
+  - resource: "http://192.168.1.20:8088/api/v1"
+    scan_interval: 60
+    sensor:
+      - name: "Garden air temperature"
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: >-
+          {% set sample = value_json.current | default({}, true) %}
+          {{ sample.temp is number and sample.at is number
+             and 0 <= as_timestamp(now()) - sample.at <= 1800 }}
+        value_template: "{{ value_json.current.temp | default(none) }}"
+```
 
-**Everything is 32 °F / 0 °C, or the numbers look scaled.** Home Assistant is being told SI and
-converting. If a number looks converted twice, check you have not also left the old browser-side
-publisher running — an older StormDesk tab open somewhere will publish to the same topics. The
-current version stands down when it sees the server publishing, but a tab from before 3.2.0 will
-not.
+After a poll, compare **Garden air temperature** with the JSON reading. The example marks missing, future or over-30-minute-old observations unavailable. It follows whichever station the host currently collects.
 
-**A `mqtts://` broker won't connect.** StormDesk uses the system trust store. A self-signed
-broker certificate needs to be trusted by the machine StormDesk runs on.
+## Reading Home Assistant back
 
-## A note on exposure
+1. Open **Settings → More tools → Home Assistant & MQTT → Read entities back**. Enter your Home Assistant base URL, such as `http://homeassistant.local:8123`, and a [long-lived access token](https://developers.home-assistant.io/docs/api/rest/) from your profile’s **Security** page.
+2. Choose **List entities**. This saves the URL and token and requests states through the host. Search for an entity, compare its current value with Home Assistant and tick its box.
+3. Select **Save changes**. Reopen **Entities to show** to check the IDs. StormDesk reads state only. The current Weather layout hides the older entity panel, so use the picker to verify the connection.
 
-StormDesk's LAN routes assume a trusted LAN: `/config` serves the settings blob, and
-`/ha/states` will list your Home Assistant entities to anything that can reach the port. That is
-the documented model. `/public` and `/config-public` are the only pair meant for the open
-internet, and a public tunnel needs an access policy in front of it before anything else. See the
-README's self-hosting section.
+The host route normally avoids cross-origin setup. A standalone page or browser fallback can contact Home Assistant directly with the token. Add only the trusted dashboard origin, including its scheme and port, to **CORS allowed origins** in [Home Assistant’s HTTP settings](https://www.home-assistant.io/integrations/http/) if you need this path. A static page also requires manual entry of entity IDs.
+
+**Broker topics to show** uses the WebSocket client and accepts one line per topic, such as `greenhouse/air | Greenhouse | °C`.
+
+## Radar card
+
+Add a [Picture card](https://www.home-assistant.io/dashboards/picture/) and edit its YAML. Replace `KTLX` with your [NWS radar site](https://radar.weather.gov/), update the description and use a host URL your phone can reach.
+
+```yaml
+type: picture
+image: "https://radar.weather.gov/ridge/standard/KTLX_0.gif"
+alt_text: "Oklahoma City area radar from Twin Lakes"
+tap_action:
+  action: url
+  url_path: "http://192.168.1.20:8088/#lab"
+```
+
+Check the timestamp on the still image. Tap it to open StormDesk’s interactive Radar view.
+
+## Diagnose a missing device or reading
+
+| Symptom | Next check |
+| --- | --- |
+| Broker test passes but no device appears | Compare broker addresses and discovery prefixes. Check write access for the discovery topics. |
+| MQTT device appears twice after a station change | Look for retained configuration under the previous ID. Have the broker administrator remove only those obsolete records. |
+| Some values go unavailable | Check the measurement in **History**. A working connection cannot supply fields a sensor omits. |
+| TLS connection fails | Check that the broker name matches its certificate and that the host trusts the issuing authority. |
+| Entity list fails | Confirm editor access, the Home Assistant address as seen from the host, and the token. A broker password and an API token serve different connections. |
+
+[Station setup](provider-setup.md) · [Host setup](hosting.md)

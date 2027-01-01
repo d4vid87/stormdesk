@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Setup help
-    url: https://github.com/d4vid87/stormdesk#other-weather-stations
-    about: Per-brand station setup, Docker, and the read-only dashboard — also in the app under Settings → Help.
+  - name: Set up a station or a display
+    url: https://github.com/d4vid87/stormdesk/blob/main/docs/README.md
+    about: Choose a setup, find a station protocol or connect another screen.
+  - name: Troubleshoot missing weather
+    url: https://github.com/d4vid87/stormdesk/blob/main/SUPPORT.md
+    about: Check a connection, an old forecast or a gap in station history.
+  - name: Report a security concern
+    url: https://github.com/d4vid87/stormdesk/blob/main/SECURITY.md
+    about: Read how to request a private channel before sharing technical details.
