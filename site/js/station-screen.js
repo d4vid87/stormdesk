@@ -4,11 +4,11 @@ import { FIRST_RUN, settings, configured, hasSource, hasLocation } from './app.j
 import { cacheContext } from './desk.js';
 import * as api from './api.js';
 import { observeStation } from './station-snapshot.js';
-import { mount } from '../station/index.js';
+import { mount } from '../station/index.js?v=menus-4155';
 
 const byId = id => document.getElementById(id);
 
-export function initStationScreen({showSection, initialHash, radar}) {
+export function initStationScreen({showSection, initialHash, radar, bindAppearance}) {
   const section = byId('station');
   const viewer = window.__WD_PUBLIC || document.body.classList.contains('public');
   const prefix = viewer ? 'stormdesk.public.' : 'stormdesk.';
@@ -152,6 +152,7 @@ export function initStationScreen({showSection, initialHash, radar}) {
         return;
       }
       screen = instance;
+      bindAppearance?.(container.shadowRoot);
       feed.refresh();
     } catch (error) {
       console.warn('Could not open the station view.', error);

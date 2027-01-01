@@ -265,12 +265,19 @@ export function renderTrack() {
   snapshot(fc);
   recordForecast(fc);
   const ch = changes(fc);
-  $('changes').innerHTML = ch.age == null
-    ? '<div class="muted">No prior snapshot yet — needs ~20h of history.</div>'
-    : (ch.items.length
-        ? `<div class="muted" style="font-size:12px">vs ${ch.age}h ago</div>`
-          + ch.items.map((i) => `<div><b>${i.day}</b> ${i.text}</div>`).join('')
-        : `<div class="muted">Steady — no notable change vs ${ch.age}h ago.</div>`);
+  const panel = $('changes');
+  panel.textContent = ch.age == null
+    ? 'The first comparison needs about 20 hours of forecast history.'
+    : ch.items.length ? `Compared with the forecast from ${ch.age}h ago`
+      : `No notable changes since the forecast from ${ch.age}h ago.`;
+  for (const item of ch.items) {
+    const row = document.createElement('div');
+    row.className = 'forecast-delta';
+    const day = document.createElement('b');
+    day.textContent = item.day;
+    row.append(day, item.text);
+    panel.append(row);
+  }
 
   // The diff reruns on every forecast fetch and the numbers wander by a degree between them, so
   // an id carrying the text announced the same change again and again — ten banners for one day.

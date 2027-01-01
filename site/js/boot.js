@@ -1,5 +1,6 @@
 import { initSetup } from './setup.js';
-import { organizeSettings, updateSettingsHome } from './settings-home.js';
+import { organizeSettings, updateSettingsHome, bindAppearance, saveAppearance,
+  resetAppearance } from './settings-home.js?v=menus-4155';
 import { safeMode } from './compat.js';
 import { testVoice } from './app.js';
 import './storm-watch.js';
@@ -528,26 +529,38 @@ const openDrawer = (open) => {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-labelledby', 'settings-title');
-  const title = el.querySelector(':scope > h2');
-  if (title) title.id = 'settings-title';
+  // Keep live warnings and the banner test reachable while the rest of the app is inert.
+  const notices = $('notif-stack');
+  if (open) el.insertBefore(notices, $('settings-home'));
+  else if (notices.parentNode === el) el.parentNode.prepend(notices);
   document.querySelectorAll('main > :not(#drawer)').forEach((node) => node.toggleAttribute('inert', open));
   document.querySelector('body > header')?.toggleAttribute('inert', open);
   $('station-switch')?.toggleAttribute('inert', open);
   $('pair-viewer')?.toggleAttribute('inert', open);
   if (open) {
-    el.querySelector('input, select, button')?.focus();
+    el.querySelector('.settings-close')?.focus({ preventScroll: true });
   } else {
-    drawerReturn?.focus?.();
+    resetAppearance();
+    drawerReturn?.focus?.({ preventScroll: true });
     drawerReturn = null;
   }
 };
 
 document.addEventListener('keydown', (e) => {
   const drawer = $('drawer');
-  if (e.key === 'Escape' && drawer.classList.contains('open')) openDrawer(false);
-  if (e.key === 'Tab' && drawer.classList.contains('open')) {
+  if (!drawer.classList.contains('open') || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if ($('settings-search')?.value && $('settings-search').getClientRects().length) {
+      $('settings-search').value = '';
+      $('settings-search').dispatchEvent(new Event('input'));
+      $('settings-search').focus();
+    } else $('btn-close').click();
+    return;
+  }
+  if (e.key === 'Tab') {
     const focusable = [...drawer.querySelectorAll('button,input,select,textarea,summary,a[href]')]
-      .filter((x) => !x.disabled && !x.hidden && x.offsetParent !== null);
+      .filter((x) => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden');
     const first = focusable[0], last = focusable.at(-1);
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
@@ -670,9 +683,10 @@ $('btn-save').onclick = async () => {
     haEntities: $('set-ha-entities').value.trim(),
     hiddenTabs: [...document.querySelectorAll('#tab-toggles input')].filter((c) => !c.checked).map((c) => c.dataset.tab),
   });
+  saveAppearance();
   applyTabs();
   initKiosk();
-  if (!hasSource()) {
+  if (!hasSource() && !hasLocation()) {
     notify({
       title: 'Setup incomplete',
       body: 'A Tempest token + station ID, or another brand of station reporting to this server. '
@@ -1641,13 +1655,13 @@ initRules();
 const initialHash = location.hash;
 const showSection = initNav();
 // Fetch in parallel with configuration. Never switch dashboards on a failed import.
-const stationScreen = showSection && $('station') ? import('./station-screen.js').catch(() => null) : null;
+const stationScreen = showSection && $('station') ? import('./station-screen.js?v=menus-4155').catch(() => null) : null;
 
 // --- keyboard ---
 //
 // Keep keyboard shortcuts out of forms and the Station controls.
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
+  if (e.defaultPrevented || $('drawer').classList.contains('open') || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
   // The detail slide-over owns Escape while it is open, or one press closed it and left kiosk.
   if (e.key === 'Escape' && document.getElementById('detail')?.classList.contains('open')) return;
   const el = document.activeElement;
@@ -1698,7 +1712,7 @@ pulled.then(() => {
         stationScreen, new Promise(resolve => { timer = setTimeout(resolve, 3500, null); }),
       ]);
       if (module) return module.initStationScreen({
-        showSection, initialHash, radar: window.__TAURI__ ? openStationRadar : undefined,
+        showSection, initialHash, bindAppearance, radar: window.__TAURI__ ? openStationRadar : undefined,
       });
     } catch (error) { console.warn('Station view unavailable.', error); }
     finally { clearTimeout(timer); }

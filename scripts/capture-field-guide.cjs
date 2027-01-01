@@ -85,7 +85,8 @@ async function capture() {
     await shot('console', '.station .hourly', 7);
     await page.setViewportSize(desktop);
     await page.locator('.station [data-action="settings"]').click();
-    await page.locator('[data-settings-category="appearance"]').waitFor();
+    await page.locator('[data-settings-category="alerts"]').click();
+    await page.locator('#settings-alerts summary').filter({hasText:'Notification categories'}).click();
     await shot('settings');
     await page.locator('.settings-close').click();
     await select('wall', 'broadcast', 850);

@@ -40,6 +40,15 @@ export function applyTheme(root, theme) {
   }
 }
 
+export function applyMenuTheme(target, id) {
+  const theme = themes.find(theme => theme.id === id) ?? themes[0];
+  target.dataset.stationTheme = theme.id;
+  for (const [key, value] of Object.entries(theme.tokens)) {
+    target.style.setProperty('--sd-' + key.slice(2), value);
+  }
+  return theme;
+}
+
 export const layoutOptions = `
 <optgroup label='Everyday'>
 <option value='console' class='sd-full sd-enhanced'>Console</option>

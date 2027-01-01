@@ -12,6 +12,10 @@ Open [StormDesk](https://app.mystormdesk.com/) and choose **Use a location**. En
 
 **Station view** is the starting screen after setup. **Layout** changes the information you see. **Theme** changes its colors and type. Use the links below to try each combination with sample readings, then choose the same settings on your own screen.
 
+Open **Settings → Appearance** to preview all 15 themes. **Save changes** applies your choice to Station, Settings, radar controls and in-app notices on this screen. **Close** discards a preview. The layout and theme controls at the top of Station still apply immediately.
+
+Use **Find a setting** to jump to a submenu. On a phone, tap **All settings** to return to the list. To turn forecast banners on or off, search for **Forecast changes** and select **Notification categories**. The switch applies immediately.
+
 | Try a layout | What to look for |
 | --- | --- |
 | [Console · Phosphor](https://mystormdesk.com/sample/?layout=console&theme=phosphor) | Check current conditions, then open the arrow beside Wind or Rain today for a chart. |
@@ -79,8 +83,8 @@ Open the alert indicator to check its last update, area and expiration. The obse
 
 On the owner or editor screen, open **Settings → Alerts & sound**. Check **Notification categories → Severe weather alerts** and **Warnings & voice → Read warnings and watches aloud**. Press **Enable / Test voice** on the device you want to hear, then save. Keep the dashboard open. If the test is silent, check the device volume, browser sound permission and [voice settings](technical-reference.md#quiet-hours-and-speech).
 
-![Settings home with six categories, a search box and Save changes](images/settings.webp)
+![Alerts and sound settings with Forecast changes under Notification categories](images/settings.webp)
 
-*In Settings, enter “voice” in Find a setting to narrow the category list. Use Save changes for edited preferences. Location and voice actions take effect immediately.*
+*Search for “voice” to jump to Warnings & voice. Voice actions and notification switches take effect immediately. Select Save changes to keep other edits.*
 
 [Compare forecasts](forecast.md#when-the-models-disagree) · [Check a station feed](provider-setup.md#check-the-first-reading) · [Troubleshoot a blank display](desktop-performance.md#recover-a-blank-window)

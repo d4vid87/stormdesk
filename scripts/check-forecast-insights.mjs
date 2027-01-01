@@ -63,6 +63,7 @@ now = forecastTimeAt;
 class Element {
   constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ''; this.handlers = {}; this.classList = { add() {} }; }
   append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children = nodes; }
   getClientRects() { return this.visible === false ? [] : [{}]; }
   addEventListener(name, handler) { this.handlers[name] = handler; }
 }
@@ -152,6 +153,21 @@ const pending = insights.renderDayForecastRange(modelHost, start, end);
 config.lon = -86; finish(makeModels()); await pending;
 assert.equal(insights.dayForecastRange(start, end).available, false, 'Requests completing after location switch are discarded');
 assert.equal(modelHost.textContent, 'Loading model comparison…', 'An old request cannot write to a changed context');
+
+// Each changed day gets a readable row, including those beyond the former two-day summary.
+const prior = fc();
+prior.forecast.daily = [0, 1, 2].map(i => ({ ...prior.forecast.daily[0], day_start_local: start + i * 86400 }));
+const updated = structuredClone(prior);
+track.clearAll();
+track.snapshot(prior);
+now += 5 * 60e3;
+for (const day of updated.forecast.daily) { day.air_temp_high = 77; day.precip_probability = 40; }
+await emit('wd:forecast', updated);
+const rows = host.children[0].children[2];
+assert.equal(rows?.children.length, 3, 'List every changed day in the comparison');
+assert.match(rows.children[2].children[1].textContent, /high 70→77°F.*rain 0%→40%/);
+await emit('wd:forecast', { ...updated, _cached: true });
+assert.equal(rows.children.length, 0, 'A saved forecast must not retain the last fresh change rows');
 
 // Existing climatology cache must coalesce calls and never leak values across location/units.
 let resolveNormals, calls = 0;

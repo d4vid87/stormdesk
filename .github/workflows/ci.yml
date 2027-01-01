@@ -88,6 +88,7 @@ jobs:
       - run: node scripts/check-first-run.mjs
       - run: node scripts/check-places.mjs
       - run: node scripts/check-themes.mjs
+      - run: node scripts/check-menu-theme.mjs
       - run: node scripts/check-field-instruments.mjs
       - run: node scripts/check-gauge-icons.mjs
       - run: node scripts/check-browser-compat.mjs

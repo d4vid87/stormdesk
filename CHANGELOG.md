@@ -4,6 +4,12 @@
 
 Before updating, [back up each station](docs/hosting.md#back-up-each-station). Update the computer that collects readings to get host changes. The hosted web dashboard updates separately. Only the newest release receives fixes. Keep earlier builds for rollback.
 
+## [4.15.5] - 2027-01-01
+
+- **Settings** and its submenus now use your Station theme on the web and in installed apps. Browse by section or search for a setting. Your saved preferences carry over.
+- In **Settings → Appearance**, preview any of the 15 Station themes or choose a layout. Select **Save changes** to keep your choices on this screen.
+- **Forecast changes** and other in-app notifications now match the colors and fonts in Station view.
+
 ## [4.15.4] - 2027-01-01
 
 - First-time setup on the web and in installed apps now opens in the Station console. **Get your token** shows where to find a personal use token. Select **Open Tempest settings** to get one.
